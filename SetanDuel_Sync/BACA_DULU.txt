@@ -1,0 +1,8 @@
+Folder ini tersambung langsung ke game "setan duel" lewat Script Sync di Roblox Studio.
+
+Shared  = ReplicatedStorage > Shared                         (Config, aturan duel)
+Server  = ServerScriptService > Server                       (koin, data, toko)
+Client  = StarterPlayer > StarterPlayerScripts > Client      (tampilan, efek, suara)
+
+Jangan ganti nama atau hapus 3 folder itu selama tersambung.
+Berkas yang disimpan di sini langsung masuk ke Studio, begitu juga sebaliknya. Pemain baru melihatnya setelah kamu Publish.

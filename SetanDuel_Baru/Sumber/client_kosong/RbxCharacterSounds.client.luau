@@ -1,0 +1,1 @@
+-- Sengaja kosong: mematikan suara langkah bawaan Roblox. Suara langkah setan diatur di Config.Suara.
