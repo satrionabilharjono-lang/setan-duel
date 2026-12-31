@@ -187,14 +187,17 @@ local function hitungPass(p, nama, G)
 		simpanSegera(p)
 	end
 end
-local function periksaGamepass(p)
+local function periksaGamepass(p) -- -> true kalau semua gamepass terjawab
+	local lengkap = true
 	for nama, G in Config.Gamepass do
 		if G.Id > 0 then
+			local terjawab = false
 			for k = 1, 3 do
 				local ok, ya = pcall(function()
 					return MarketplaceService:UserOwnsGamePassAsync(p.UserId, G.Id)
 				end)
 				if ok then
+					terjawab = true
 					if ya and p.Parent then
 						dapatGamepass(p, nama)
 						task.spawn(hitungPass, p, nama, G)
@@ -203,8 +206,10 @@ local function periksaGamepass(p)
 				end
 				task.wait(k * 2)
 			end
+			lengkap = lengkap and terjawab
 		end
 	end
+	return lengkap
 end
 
 ------------------------------------------------------------------ buka & tutup sesi data
@@ -275,6 +280,15 @@ local function cekTingkat(d, menangLama)
 	end
 	return baru
 end
+local passDiperiksa = {} -- [pemain] = true setelah Roblox menjawab gamepass apa saja yang ia punya
+local function dariPass(id) -- skin yang ikut di sebuah gamepass
+	for _, G in Config.Gamepass do
+		if G.Karakter and table.find(G.Karakter, id) then
+			return true
+		end
+	end
+	return false
+end
 local function rapikan(p, d) -- isian yang barangnya sudah tidak ada di Config tidak boleh merusak apa pun
 	for _, k in { "Koin", "Menang", "Kalah", "Runtun", "MenangHari", "BotHari", "Belanja" } do
 		d[k] = math.max(angka(d[k]), 0)
@@ -285,7 +299,7 @@ local function rapikan(p, d) -- isian yang barangnya sudah tidak ada di Config t
 		end
 	end
 	for dasar, id in table.clone(d.Skin) do
-		if not (Config.Skin[id] and Config.Skin[id].Untuk == dasar and d.Punya[id]) then
+		if not (Config.Skin[id] and Config.Skin[id].Untuk == dasar and (Kemajuan.punya(p, id) or not passDiperiksa[p] and dariPass(id))) then
 			d.Skin[dasar] = nil
 		end
 	end
@@ -342,7 +356,17 @@ local function muat(p)
 	pindahkanLama(p, d)
 	rapikan(p, d)
 	pasangAtribut(p)
-	task.spawn(periksaGamepass, p)
+	task.spawn(function()
+		if not periksaGamepass(p) then
+			return -- Roblox tidak menjawab: skin dari paket dibiarkan terpasang
+		end
+		passDiperiksa[p] = true
+		local kini = hidup(p)
+		if kini then
+			rapikan(p, kini)
+			pasangAtribut(p)
+		end
+	end)
 	for _, fn in menunggu[p] or {} do
 		fn(d)
 	end
@@ -734,7 +758,7 @@ function Kemajuan.mulai(wadah)
 				task.spawn(kirimPeringkat, p)
 				o:EndSession() -- menyimpan lalu melepas kunci data
 			end
-			profil[p], gamepass[p], menunggu[p] = nil, nil, nil
+			profil[p], gamepass[p], menunggu[p], passDiperiksa[p] = nil, nil, nil, nil
 			admin[p], simpanLalu[p], berhasil[p] = nil, nil, nil
 			task.delay(30, function()
 				for _, q in PAPAN do

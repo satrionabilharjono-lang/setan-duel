@@ -26,6 +26,7 @@ end
 
 ------------------------------------------------ tanah untuk arena lain dan lobi: bentuknya lebih sederhana, bahannya berbeda
 local M = Enum.Material
+local LUAS = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config).Lobi.Luas or 0 -- lobi yang melebar; rumus tingginya juga dipakai server/Pelataran
 local LAIN = {
 	Desa = { benih = 1.77, dalam = 35.5, bukit = 92, tinggi = 30, dasar = M.Grass, corak = M.LeafyGrass, basah = M.Ground, jalan = true },
 	Pasar = { benih = 3.14, dalam = 35.5, bukit = 104, tinggi = 26, dasar = M.Ground, corak = M.Grass, basah = M.Mud, jalan = true },
@@ -34,7 +35,7 @@ local LAIN = {
 	Pantai = { benih = 8.62, dalam = 35.5, bukit = 96, tinggi = 26, dasar = M.Sand, corak = M.Sand, basah = M.Ground, laut = true },
 	Kuburan = { benih = 9.99, dalam = 35.5, bukit = 90, tinggi = 34, dasar = M.Grass, corak = M.LeafyGrass, basah = M.Mud, jalan = true },
 	Stasiun = { benih = 11.36, dalam = 35.5, bukit = 112, tinggi = 30, dasar = M.Ground, corak = M.Grass, basah = M.Mud },
-	Lobi = { benih = 7.25, dalam = 50.5, bukit = 72, tinggi = 46, dasar = M.Grass, corak = M.LeafyGrass, basah = M.Ground },
+	Lobi = { benih = 7.25, dalam = 50.5 + LUAS, bukit = 72 + LUAS, tinggi = 46, dasar = M.Grass, corak = M.LeafyGrass, basah = M.Ground },
 }
 local LAUT = -1.1 -- tinggi permukaan air di pantai
 local function buatLain(q)

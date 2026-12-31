@@ -105,15 +105,21 @@ function Bilah.buat(atas, kiri, geser, y, hemat)
 	lempeng(mx, my, 80, 80, HITAM, 8, 0, { bulat = true, tepi = rgb(196, 190, 176), tebal = 1.2, tembus = 0.55 }).BackgroundTransparency = 1
 
 	-- hiasan naga: lengkung besi yang meruncing (garis luar gelap, badan besi, kilap). lancip = bagian yang tebal lalu menipis ke ujung
+	-- Path2D tidak ikut UIScale. Titiknya ditulis sebagai pecahan ukuran bar, dan tebalnya disesuaikan tiap ukuran bar berubah
+	local garis = {}
+	local function SKALA(x, y)
+		return UDim2.fromScale(x / LEBAR, y / 74)
+	end
 	local function garisLengkung(titik, tebal, warna, z, geser)
 		local p = Instance.new("Path2D")
 		p.Color3, p.Thickness, p.ZIndex = warna, tebal, z
 		p.Parent = induk
+		table.insert(garis, { p = p, t = tebal })
 		local daftar = {}
 		for i, t in titik do
 			local a, b = titik[i - 1] or t, titik[i + 1] or t
 			local gx, gy = (b[1] - a[1]) / 6 * M, (b[2] - a[2]) / 6
-			daftar[i] = Path2DControlPoint.new(PX(X(t[1] + geser), t[2] + geser), PX(-gx, -gy), PX(gx, gy))
+			daftar[i] = Path2DControlPoint.new(SKALA(X(t[1] + geser), t[2] + geser), SKALA(-gx, -gy), SKALA(gx, gy))
 		end
 		p:SetControlPoints(daftar)
 	end
@@ -165,6 +171,17 @@ function Bilah.buat(atas, kiri, geser, y, hemat)
 	if not ada then -- versi Roblox tanpa Path2D: tanpa hiasan, barnya tetap utuh
 		warn("[SetanDuel] Hiasan bar darah: " .. tostring(galat))
 	end
+
+	local function tebalkan()
+		local k = induk.AbsoluteSize.X / LEBAR
+		if k > 0 then
+			for _, g in garis do
+				g.p.Thickness = math.max(g.t * k, 0.6)
+			end
+		end
+	end
+	induk:GetPropertyChangedSignal("AbsoluteSize"):Connect(tebalkan)
+	tebalkan()
 
 	-------------------------------------------------------------- dua bola ronde di kiri bawah medali
 	local ronde = {}

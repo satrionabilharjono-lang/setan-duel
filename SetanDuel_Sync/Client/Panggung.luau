@@ -185,7 +185,7 @@ function P.TungTung(o, c)
 			jarumTuju = i / ketukan
 			local dada = (w.dasar * CF(0, 1.2, -0.4)).Position
 			if not rekaman then
-				Efek.suara("Ketuk", dada, 0.9, w.nama)
+				Efek.suara("Ketuk", nil, 1.5 + 0.06 * i, w.nama) -- tanpa letak: selalu terdengar jelas dari kamera mana pun, makin lama makin keras
 			end
 			Efek.semburan(dada, { umur = 0.35, laju = 14, sebar = 180, besar = 0.35, warna = KUNING, jumlah = 8 })
 			Efek.gelombang(tengah + V3(0, 0.15, 0), 5 + i * 1.3, MERAH, 0.5, 0.45)
@@ -205,7 +205,7 @@ function P.TungTung(o, c)
 			j.Color, j.Material = MERAH, NEON
 		end
 		if not rekaman then
-			Efek.suara("Ketuk", w.dasar.Position, 1.2, w.nama)
+			Efek.suara("Ketuk", nil, 2.4, w.nama)
 			Efek.suara("Gemuruh")
 		end
 		Efek.gelombang(tengah + V3(0, 0.15, 0), R, MERAH, 0.8, 0.25)

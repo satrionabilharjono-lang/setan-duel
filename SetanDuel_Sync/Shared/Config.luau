@@ -60,6 +60,7 @@ Config.UrutanPeta = { "Desa", "Pasar", "Candi", "Hutan", "Sakit", "Pantai", "Kub
 
 Config.Lobi = {
 	Folder = "Lobi", Kelelawar = true, Sinar = true, Daun = true,
+	Luas = 26, -- lobi melebar sekian stud ke segala arah (0 = ukuran asli). Isinya diatur server/Pelataran
 	Jalan = 16, -- laju jalan avatar
 	Lari = 25, -- laju saat menahan Shift (HP: otomatis kalau stik didorong penuh)
 	JedaMulai = 3.2, -- detik layar "Lawan ditemukan" sebelum duel dimulai
@@ -116,7 +117,7 @@ end
 -- Harga di layar diambil langsung dari Roblox. Saran cuma catatan. Kunci di kiri (DuaKali, Koin400, ...) jangan diganti.
 Config.Gamepass = { -- Creator Dashboard > game-mu > Monetization > Passes
 	DuaKali = { Id = 2133978154, Saran = 199, Nama = "2x Koin", Info = "Semua koin dari duel jadi dua kali lipat, selamanya." },
-	Legenda = { Id = 2134570408, Saran = 349, Nama = "Paket Legenda", Info = "Langsung punya Akang Akang dan Zeus.", Karakter = { "Jawara", "Zeus" } },
+	Legenda = { Id = 2134570408, Saran = 349, Nama = "Paket Legenda", Info = "Akang Akang dan Zeus, lengkap dengan skin Akang Rungkad dan Hades.", Karakter = { "JawaraSlot", "Jawara", "Zeus", "ZeusHades" } }, -- karakter dan skin yang didapat; urutannya = letaknya di panggung lobi,
 }
 Config.UrutanGamepass = { "DuaKali", "Legenda" }
 Config.Produk = { -- Creator Dashboard > game-mu > Monetization > Developer Products. Boleh dibeli berkali-kali

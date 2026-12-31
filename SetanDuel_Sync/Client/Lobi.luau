@@ -22,6 +22,7 @@ local Podium = require(script.Parent.Podium)
 local Panel = require(script.Parent.Panel)
 local Potret = require(script.Parent.Potret)
 local Lemari = require(script.Parent.Lemari)
+local Legenda = require(script.Parent.Legenda)
 local C, JUDULB, ISIB = A.C, A.JUDULB, A.ISIB
 local buat, kotak, teks, garis, tween, sudut = A.buat, A.kotak, A.teks, A.garis, A.tween, A.sudut
 local V2, NS, NK = Vector2.new, NumberSequence.new, NumberSequenceKeypoint.new
@@ -600,6 +601,13 @@ local function lepasAltar()
 	end
 end
 
+------------------------------------------------------------------ panggung Paket Legenda
+local panggung = Legenda.pasang(lokasi, HP, function()
+	aksi.lemari()
+end, function()
+	return aksi.sibuk()
+end)
+
 ------------------------------------------------------------------ lingkaran cahaya yang naik dari bawah saat pijakan diinjak
 local lingkarHidup = {}
 local function lingkarInjak(pijakan, warna)
@@ -877,6 +885,7 @@ RunService.PreSimulation:Connect(function(dt)
 	if altar then
 		altar.wujud:langkah(dt)
 	end
+	panggung.langkah(dt)
 	local b = saya.Character
 	local h = b and not b:GetAttribute("Karakter") and b:FindFirstChildOfClass("Humanoid")
 	local a = h and b:FindFirstChild("HumanoidRootPart")
@@ -954,6 +963,7 @@ function Lobi.tampil(ya)
 		end
 		task.delay(0.9, kabarGelar)
 		pasangAltar()
+		panggung.tampil(true)
 		petunjuk.Text = not HP and UserInputService.KeyboardEnabled and "Berdiri di lingkaran gerbang untuk duel.  Shift: lari" or "Berdiri di lingkaran gerbang untuk duel."
 		gerak.Position = UDim2.fromOffset(0, 130)
 		tween(gerak, 0.5, { Position = UDim2.fromOffset(0, 0) })
@@ -964,6 +974,7 @@ function Lobi.tampil(ya)
 	else
 		Lobi.berhentiCari()
 		lepasAltar()
+		panggung.tampil(false)
 	end
 end
 function Lobi.pasang(a)

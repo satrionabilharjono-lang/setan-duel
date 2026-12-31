@@ -306,7 +306,7 @@ Isian.SuaraKarakter = {
 		Asap = "", -- khas Dukun: asap kemenyan mengepul (adegan masuk)
 		KerisMuncul = "", -- khas Dukun: keris-keris muncul (adegan masuk)
 		Tawa = "", -- [2] khas Dukun: tertawa jahat (adegan masuk)
-		Sembur = "", -- [1] khas Dukun: "hoek cuih", meludah tepat sebelum semburan air kembang (klik kanan)
+		Sembur = "81846881293078", -- [1] khas Dukun: "hoek cuih", meludah tepat sebelum semburan air kembang (klik kanan)
 	},
 	Tuyul = {
 		Masuk = "", -- jongkok menghitung koin
@@ -374,7 +374,7 @@ Isian.SuaraKarakter = {
 		Auman = "", -- [2] khas Akang: roh macan putih mengaum
 	},
 	JawaraSlot = { -- skin Akang Rungkad
-		JackpotUlti = "", -- [1] bunyi jackpot yang mengiringi ultimatenya
+		JackpotUlti = "135444841142297", -- [1] bunyi jackpot yang mengiringi ultimatenya
 	},
 	Zeus = {
 		Masuk = "", -- adegan masuk Zeus
