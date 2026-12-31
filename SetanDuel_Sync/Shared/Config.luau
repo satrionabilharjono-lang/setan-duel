@@ -222,7 +222,9 @@ Config.Ultimate = {
 	JedaBangun = 1.1, -- detik kebal untuk korban setelah adegan selesai
 	Jejak = { Warna = Color3.fromRGB(255, 26, 30), Inti = Color3.fromRGB(255, 176, 150), Lama = 0.42, Lebar = 1 }, -- jejak merah bawaan; tiap karakter bisa punya sendiri
 	--[[ urutan kamera adegan penutup. t = mulai di bagian ke berapa (0..1), sudut = 0 dari belakang penyerang, 90 dari samping, 180 dari belakang korban,
-		jarak/tinggi dalam stud, fov, lihat = "Serang" / "Korban" / "Tengah", putar = derajat per detik, maju = stud per detik mendekat ]]
+		jarak/tinggi dalam stud, fov, putar = derajat per detik, maju = stud per detik mendekat, naik = stud per detik ke atas, gulir = miring (derajat),
+		keFov = fov di akhir potongan, halus = detik peralihan dari potongan sebelumnya (kosong = langsung berganti),
+		lihat = "Serang" / "Korban" / "Tengah" / "Wajah" (penyerang) / "Atas" / "Langit" / "Ledakan" / "Naga" / "Pesawat". Semuanya mengikuti badan yang sedang terbang ]]
 	Kamera = {
 		{ t = 0, sudut = 150, jarak = 6.4, tinggi = 0.3, fov = 48, lihat = "Serang", putar = -9, maju = 0.8 },
 		{ t = 0.24, sudut = 82, jarak = 8.4, tinggi = 1.0, fov = 52, lihat = "Tengah", putar = 13, maju = 0.6 },
@@ -303,6 +305,7 @@ Config.TingkatGrafik = {
 	Sedang = { Bayangan = "Sedang", Efek = "Sedang", Detail = "Sedang", Suasana = true, EfekLayar = true },
 	Tinggi = { Bayangan = "Penuh", Efek = "Penuh", Detail = "Tinggi", Suasana = true, EfekLayar = true },
 }
+Config.GrafikAwalHP = "Rendah" -- mode Otomatis di HP dimulai dari sini supaya lancar. Pemain bisa menaikkannya sendiri di Pengaturan
 Config.FPSMinimal = 30 -- mode Otomatis menurunkan grafik kalau rata-rata FPS di bawah ini
 
 Config.Bot = {
@@ -339,8 +342,14 @@ Config.Karakter = {
 			Ringan3 = { Judul = "Putar Kafan", Damage = 10, Postur = 16, Kena = { 0.34 }, Selesai = 0.86, Lanjut = 0.62, Jangkauan = 6.6, Sudut = 180, Dorong = 15, Stun = 0.55, Maju = 3.2 },
 			Berat = { Judul = "Tendang Dua Kaki", Info = "mementalkan lawan", Damage = 18, Postur = 28, Kena = { 0.56 }, Selesai = 1.12, Lanjut = 0.90, Jangkauan = 7, Sudut = 50, Dorong = 20, Stun = 0.70, Maju = 6.5 },
 			Jurus = { Judul = "LONCAT KUBUR", Info = "hentak area sekitar", Damage = 18, Postur = 30, Kena = { 0.74 }, Selesai = 1.30, Lanjut = 1.10, Jangkauan = 7.5, Sudut = 180, Dorong = 16, Stun = 0.75, Maju = 15, Jeda = 9, BisaParry = false },
-			Ultimate = { Judul = "LIANG LAHAT", Info = "muncul dari tanah", Damage = 10, Postur = 20, Kena = { 1.35 }, Selesai = 2.15, Lanjut = 1.95, Jangkauan = 6.8, Sudut = 180, Dorong = 0, Stun = 0.7, Maju = 0, MunculDetik = 1.05, Jejak = { Bagian = { "Head", "LowerTorso" }, Busur = { { 20, 380, -6, 4, 0.9, 2 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
-			Sinema = { Lama = 3.0, Kena = { 0.62, 1.20, 2.05 }, Damage = { 7, 8, 13 }, Jarak = 4.3 }, -- adegan penutup: Damage tiap hantaman mengikuti urutan Kena
+			Ultimate = { Judul = "LIANG LAHAT", Info = "muncul dari tanah, kombo di udara", Damage = 10, Postur = 20, Kena = { 1.35 }, Selesai = 2.15, Lanjut = 1.95, Jangkauan = 6.8, Sudut = 180, Dorong = 0, Stun = 0.7, Maju = 0, MunculDetik = 1.05, Jejak = { Bagian = { "Head", "LowerTorso" }, Busur = { { 20, 380, -6, 4, 0.9, 2 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
+			Sinema = { Lama = 4.2, Kena = { 0.7, 1.2, 1.65, 2.1, 3 }, Damage = { 4, 4, 5, 5, 10 }, Jarak = 4.3, Kamera = { -- kombo di udara: kamera ikut naik dan berputar
+				{ t = 0, sudut = 118, jarak = 8.5, tinggi = -1.2, fov = 52, lihat = "Tengah", putar = 12, maju = 0.4 },
+				{ t = 0.143, sudut = 74, jarak = 9.5, tinggi = -3.6, fov = 64, lihat = "Korban", putar = 26, gulir = 7, halus = 0.14 },
+				{ t = 0.269, sudut = 88, jarak = 8.6, tinggi = 0.4, fov = 56, lihat = "Tengah", putar = 74, gulir = -8, halus = 0.3 },
+				{ t = 0.56, sudut = 24, jarak = 7.5, tinggi = 6, fov = 58, lihat = "Tengah", putar = 30, gulir = 10 },
+				{ t = 0.674, sudut = 64, jarak = 13, tinggi = -0.2, fov = 56, lihat = "Tengah", putar = -7, maju = 0.8 },
+			} },
 		},
 	},
 	Kuntilanak = {
@@ -360,8 +369,14 @@ Config.Karakter = {
 			Ringan3 = { Judul = "Silang Cakar", Damage = 11, Postur = 15, Kena = { 0.36 }, Selesai = 0.88, Lanjut = 0.64, Jangkauan = 7, Sudut = 75, Dorong = 13, Stun = 0.55, Maju = 4 },
 			Berat = { Judul = "Tusukan Kuku", Info = "jangkauan jauh", Damage = 17, Postur = 28, Kena = { 0.58 }, Selesai = 1.14, Lanjut = 0.92, Jangkauan = 8, Sudut = 40, Dorong = 17, Stun = 0.70, Maju = 7 },
 			Jurus = { Judul = "JERITAN", Info = "menembus tangkisan", Damage = 15, Postur = 34, Kena = { 0.70 }, Selesai = 1.45, Lanjut = 1.20, Jangkauan = 13, Sudut = 50, Dorong = 18, Stun = 0.85, Maju = 0, Jeda = 10, BisaParry = false },
-			Ultimate = { Judul = "TAWA TENGAH MALAM", Info = "menukik dari langit", Damage = 9, Postur = 20, Kena = { 1.25 }, Selesai = 2.05, Lanjut = 1.85, Jangkauan = 7.6, Sudut = 80, Dorong = 0, Stun = 0.7, Maju = 7, MunculDetik = 0.95, Jejak = { Bagian = { "RightHand", "LeftHand" }, Busur = { { 14, 166, -34, 4, 1.3, 1 }, { 166, 14, 34, 4, 1.3, 1 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
-			Sinema = { Lama = 3.1, Kena = { 0.55, 0.90, 1.25, 2.10 }, Damage = { 5, 5, 6, 13 }, Jarak = 4.2 }, -- adegan penutup: Damage tiap hantaman mengikuti urutan Kena
+			Ultimate = { Judul = "TAWA TENGAH MALAM", Info = "terbang menyambar sambil tertawa", Damage = 9, Postur = 20, Kena = { 1.25 }, Selesai = 2.05, Lanjut = 1.85, Jangkauan = 7.6, Sudut = 80, Dorong = 0, Stun = 0.7, Maju = 7, MunculDetik = 0.95, Jejak = { Bagian = { "RightHand", "LeftHand" }, Busur = { { 14, 166, -34, 4, 1.3, 1 }, { 166, 14, 34, 4, 1.3, 1 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
+			Sinema = { Lama = 4.3, Kena = { 0.85, 1.45, 2.15, 3.25 }, Damage = { 5, 5, 6, 13 }, Jarak = 4.2, Kamera = { -- miring dan melayang mengikuti sambarannya, lalu wajahnya saat tertawa
+				{ t = 0, sudut = 140, jarak = 9.5, tinggi = -1.2, fov = 60, lihat = "Tengah", putar = -20, gulir = 12 },
+				{ t = 0.151, sudut = 96, jarak = 10.5, tinggi = 0.4, fov = 60, lihat = "Tengah", putar = 34, gulir = -14, halus = 0.25 },
+				{ t = 0.36, sudut = 40, jarak = 12.5, tinggi = -1.2, fov = 66, lihat = "Tengah", putar = -24, gulir = 9 },
+				{ t = 0.544, sudut = 166, jarak = 5.4, tinggi = -0.3, fov = 42, lihat = "Wajah", putar = 5, maju = 0.7, gulir = -9 },
+				{ t = 0.705, sudut = 46, jarak = 10, tinggi = 2.4, fov = 60, lihat = "Tengah", putar = -14, maju = -0.3, gulir = 5 },
+			} },
 		},
 	},
 	Genderuwo = {
@@ -381,11 +396,18 @@ Config.Karakter = {
 			Ringan3 = { Judul = "Angkat Tinju", Damage = 11, Postur = 19, Kena = { 0.42 }, Selesai = 1.0, Lanjut = 0.74, Jangkauan = 6.8, Sudut = 55, Dorong = 16, Stun = 0.62, Maju = 3.4 },
 			Berat = { Judul = "Godam", Info = "paling sakit", Damage = 18, Postur = 36, Kena = { 0.70 }, Selesai = 1.35, Lanjut = 1.10, Jangkauan = 7.2, Sudut = 55, Dorong = 22, Stun = 0.80, Maju = 4.5, Kebal = true },
 			Jurus = { Judul = "HENTAK BUMI", Info = "gempa melingkar", Damage = 13, Postur = 34, Kena = { 0.78 }, Selesai = 1.50, Lanjut = 1.25, Jangkauan = 10.5, Sudut = 180, Dorong = 20, Stun = 0.85, Maju = 0, Jeda = 10.5, BisaParry = false, Kebal = true },
-			Ultimate = { Judul = "AMUK RIMBA", Info = "terjangan lalu amukan", Damage = 11, Postur = 24, Kena = { 1.10 }, Selesai = 2.0, Lanjut = 1.8, Jangkauan = 7.6, Sudut = 70, Dorong = 0, Stun = 0.7, Maju = 9, Jejak = { Bagian = { "RightHand" }, Busur = { { 10, 170, -12, 4.2, 1.3, 2.6 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
-			Sinema = { Lama = 3.2, Kena = { 0.70, 1.20, 2.15 }, Damage = { 7, 8, 14 }, Jarak = 4.8 }, -- adegan penutup: Damage tiap hantaman mengikuti urutan Kena
+			Ultimate = { Judul = "AMUK RIMBA", Info = "diinjak, diangkat, dilempar", Damage = 11, Postur = 24, Kena = { 1.10 }, Selesai = 2.0, Lanjut = 1.8, Jangkauan = 7.6, Sudut = 70, Dorong = 0, Stun = 0.7, Maju = 9, Jejak = { Bagian = { "RightHand" }, Busur = { { 10, 170, -12, 4.2, 1.3, 2.6 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
+			Sinema = { Lama = 4.6, Kena = { 0.95, 1.5, 3.15 }, Damage = { 7, 8, 14 }, Jarak = 4.8, Kamera = { -- dari bawah: badannya terasa raksasa
+				{ t = 0, sudut = 132, jarak = 9, tinggi = -0.6, fov = 54, lihat = "Tengah", putar = -12, maju = 0.5 },
+				{ t = 0.126, sudut = 140, jarak = 8.8, tinggi = -3.6, fov = 64, lihat = "Tengah", putar = 7, maju = 0.5, gulir = 5 },
+				{ t = 0.374, sudut = 126, jarak = 12, tinggi = -3.4, fov = 60, lihat = "Serang", putar = -14, maju = 0.6, keFov = 70 },
+				{ t = 0.622, sudut = 70, jarak = 15.5, tinggi = -0.6, fov = 62, lihat = "Tengah", putar = -8, halus = 0.2 },
+				{ t = 0.787, sudut = 142, jarak = 8.5, tinggi = -3, fov = 54, lihat = "Wajah", putar = 5, maju = 0.7, gulir = -4 },
+			} },
 		},
 	},
 	TungTung = {
+		Mata = Vector3.new(0.34, 1.33, -0.86), -- letak mata merahnya di ultimate, terhadap leher (X = jarak dari tengah). Geser kalau kurang pas
 		Nama = "TUNG TUNG",
 		Julukan = "Pentungan Sahur",
 		Cerita = "Jangkauan pentungan panjang. Pukulannya beruntun dan berirama.",
@@ -402,8 +424,16 @@ Config.Karakter = {
 			Ringan3 = { Judul = "Putar Pentungan", Damage = 10, Postur = 17, Kena = { 0.38 }, Selesai = 0.92, Lanjut = 0.68, Jangkauan = 7.2, Sudut = 180, Dorong = 15, Stun = 0.56, Maju = 3 },
 			Berat = { Judul = "Kentrung", Info = "hantaman dari atas", Damage = 17, Postur = 31, Kena = { 0.62 }, Selesai = 1.22, Lanjut = 0.98, Jangkauan = 7.4, Sudut = 50, Dorong = 18, Stun = 0.72, Maju = 5.5 },
 			Jurus = { Judul = "TUNG TUNG TUNG", Info = "tiga pukulan berirama", Damage = 5, Postur = 9, Kena = { 0.46, 0.82, 1.24 }, Selesai = 1.72, Lanjut = 1.48, Jangkauan = 7.4, Sudut = 60, Dorong = 7, Stun = 0.52, Maju = 10, Jeda = 10.5, BisaParry = false },
-			Ultimate = { Judul = "WAKTUNYA SAHUR", Info = "ayunan pembangun kampung", Damage = 10, Postur = 22, Kena = { 1.20 }, Selesai = 2.05, Lanjut = 1.85, Jangkauan = 8.2, Sudut = 90, Dorong = 0, Stun = 0.7, Maju = 7, Jejak = { Bagian = { "Senjata" }, Busur = { { 4, 176, -14, 4.6, 1.2, 2.2 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
-			Sinema = { Lama = 3.1, Kena = { 0.65, 1.10, 2.05 }, Damage = { 7, 8, 13 }, Jarak = 4.4 }, -- adegan penutup: Damage tiap hantaman mengikuti urutan Kena
+			Ultimate = { Judul = "WAKTUNYA SAHUR", Info = "menyeret lawan ke jam sahur", Damage = 10, Postur = 22, Kena = { 1.20 }, Selesai = 2.05, Lanjut = 1.85, Jangkauan = 8.2, Sudut = 90, Dorong = 0, Stun = 0.7, Maju = 7, Jejak = { Bagian = { "Senjata" }, Busur = { { 4, 176, -14, 4.6, 1.2, 2.2 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
+			Sinema = { Lama = 6.1, Kena = { 3.2, 3.5, 3.8, 4.15, 5 }, Damage = { 4, 4, 5, 5, 10 }, Jarak = 4.4, Kamera = { -- alam sahur: ketukan demi ketukan, mata merah, baru kombonya
+				{ t = 0, sudut = 134, jarak = 7, tinggi = -0.4, fov = 48, lihat = "Serang", putar = 9, maju = 0.5 },
+				{ t = 0.128, sudut = 222, jarak = 8, tinggi = -2.2, fov = 58, lihat = "Serang", putar = -7, gulir = -8 },
+				{ t = 0.262, sudut = 30, jarak = 15, tinggi = 7, fov = 70, lihat = "Tengah", putar = 16, maju = 1.5 },
+				{ t = 0.418, sudut = 146, jarak = 4.6, tinggi = 0, fov = 42, lihat = "Wajah", maju = 0.9, gulir = 5 },
+				{ t = 0.503, sudut = 86, jarak = 9.5, tinggi = 0.4, fov = 58, lihat = "Tengah", putar = 30, gulir = 5 },
+				{ t = 0.664, sudut = 58, jarak = 12.5, tinggi = -2.6, fov = 64, lihat = "Tengah", putar = 12, gulir = -6 },
+				{ t = 0.807, sudut = 44, jarak = 11, tinggi = 2.6, fov = 58, lihat = "Tengah", putar = -8, maju = -0.5 },
+			} },
 		},
 	},
 	Ustadz = {
@@ -423,8 +453,15 @@ Config.Karakter = {
 			Ringan3 = { Judul = "Sapuan Lengan", Damage = 11, Postur = 16, Kena = { 0.36 }, Selesai = 0.88, Lanjut = 0.64, Jangkauan = 6.8, Sudut = 90, Dorong = 16, Stun = 0.55, Maju = 3.4 },
 			Berat = { Judul = "Dorong Telapak", Info = "mendorong sangat jauh", Damage = 18, Postur = 29, Kena = { 0.56 }, Selesai = 1.14, Lanjut = 0.92, Jangkauan = 9.5, Sudut = 40, Dorong = 42, Stun = 0.75, Maju = 1.5 },
 			Jurus = { Judul = "BACAAN", Info = "membakar lawan", Damage = 13, Postur = 20, Kena = { 0.80 }, Selesai = 1.44, Lanjut = 1.18, Jangkauan = 13, Sudut = 45, Dorong = 6, Stun = 0.70, Maju = 0, Jeda = 10, BisaParry = false, Bakar = { Damage = 2, Lama = 3 } },
-			Ultimate = { Judul = "CAHAYA FAJAR", Info = "sorot cahaya yang membakar", Damage = 10, Postur = 20, Kena = { 1.30 }, Selesai = 2.1, Lanjut = 1.9, Jangkauan = 10.5, Sudut = 60, Dorong = 0, Stun = 0.7, Maju = 1.5, Jejak = { Bagian = { "RightHand", "LeftHand" }, Busur = { { 30, 150, -6, 4.4, 1.3, 2 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
-			Sinema = { Lama = 3.0, Kena = { 0.85, 1.95 }, Damage = { 10, 15 }, Jarak = 5.2, Bakar = { Damage = 2, Lama = 2 } }, -- adegan penutup: Damage tiap hantaman mengikuti urutan Kena
+			Ultimate = { Judul = "CAHAYA FAJAR", Info = "awan terbelah, cahaya turun", Damage = 10, Postur = 20, Kena = { 1.30 }, Selesai = 2.1, Lanjut = 1.9, Jangkauan = 10.5, Sudut = 60, Dorong = 0, Stun = 0.7, Maju = 1.5, Jejak = { Bagian = { "RightHand", "LeftHand" }, Busur = { { 30, 150, -6, 4.4, 1.3, 2 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
+			Sinema = { Lama = 4.9, Kena = { 2.7, 3.7 }, Damage = { 10, 15 }, Jarak = 5.2, Bakar = { Damage = 2, Lama = 2 }, Kamera = { -- tenang dan megah: kamera bergerak pelan, langitnya yang jadi pemeran
+				{ t = 0, sudut = 130, jarak = 8, tinggi = -0.8, fov = 50, lihat = "Serang", putar = 9, maju = 0.7 },
+				{ t = 0.2, sudut = 36, jarak = 12, tinggi = -3.4, fov = 74, lihat = "Atas", putar = 7 },
+				{ t = 0.433, sudut = 140, jarak = 5.8, tinggi = -0.2, fov = 44, lihat = "Wajah", maju = 0.5, putar = 5 },
+				{ t = 0.514, sudut = 52, jarak = 14.5, tinggi = 4, fov = 62, lihat = "Tengah", putar = -7, maju = 0.8 },
+				{ t = 0.653, sudut = 130, jarak = 10, tinggi = -3, fov = 60, lihat = "Serang", putar = 10 },
+				{ t = 0.735, sudut = 72, jarak = 16, tinggi = 2.2, fov = 62, lihat = "Tengah", putar = -10, maju = -0.8 },
+			} },
 		},
 	},
 	Dukun = {
@@ -444,8 +481,13 @@ Config.Karakter = {
 			Ringan3 = { Judul = "Tusuk Keris", Damage = 11, Postur = 14, Kena = { 0.36 }, Selesai = 0.88, Lanjut = 0.64, Jangkauan = 7, Sudut = 50, Dorong = 13, Stun = 0.55, Maju = 4.4 },
 			Berat = { Judul = "Sembur", Info = "semburan air kembang", Damage = 17, Postur = 30, Kena = { 0.60 }, Selesai = 1.16, Lanjut = 0.94, Jangkauan = 9, Sudut = 45, Dorong = 14, Stun = 0.72, Maju = 1.5 },
 			Jurus = { Judul = "SANTET", Info = "luka terus menguras nyawa", Damage = 10, Postur = 22, Kena = { 0.84 }, Selesai = 1.46, Lanjut = 1.22, Jangkauan = 15, Sudut = 45, Dorong = 4, Stun = 0.70, Maju = 0, Jeda = 9, BisaParry = false, Luka = { Damage = 1, Lama = 4 } },
-			Ultimate = { Judul = "KERIS TERBANG", Info = "lempar satu, lima menyusul", Damage = 9, Postur = 18, Kena = { 1.05 }, Selesai = 1.95, Lanjut = 1.75, Jangkauan = 24, Sudut = 180, Dorong = 0, Stun = 0.7, Maju = 0, Proyektil = { Jenis = "KerisMerah", Laju = 52, Radius = 2.2, Umur = 0.5 }, Jejak = { Bagian = { "Senjata" }, Busur = { { 10, 168, -34, 3.6, 1.2, 1.4 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
-			Sinema = { Lama = 3.1, Kena = { 0.70, 0.95, 1.20, 2.05 }, Damage = { 5, 5, 6, 12 }, Jarak = 5.4 }, -- adegan penutup: Damage tiap hantaman mengikuti urutan Kena
+			Ultimate = { Judul = "KERIS TERBANG", Info = "lima keris, lalu satu raksasa", Damage = 9, Postur = 18, Kena = { 1.05 }, Selesai = 1.95, Lanjut = 1.75, Jangkauan = 24, Sudut = 180, Dorong = 0, Stun = 0.7, Maju = 0, Proyektil = { Jenis = "KerisMerah", Laju = 52, Radius = 2.2, Umur = 0.5 }, Jejak = { Bagian = { "Senjata" }, Busur = { { 10, 168, -34, 3.6, 1.2, 1.4 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
+			Sinema = { Lama = 4.4, Kena = { 1.15, 1.55, 1.95, 3.15 }, Damage = { 5, 5, 6, 12 }, Jarak = 5.4, Kamera = { -- berputar seperti asap, lalu menengadah ke keris raksasa
+				{ t = 0, sudut = 142, jarak = 8, tinggi = -1, fov = 54, lihat = "Serang", putar = -26, gulir = 7 },
+				{ t = 0.234, sudut = 64, jarak = 9.5, tinggi = 1.4, fov = 60, lihat = "Tengah", putar = 62, gulir = -7, halus = 0.2 },
+				{ t = 0.468, sudut = 138, jarak = 8.6, tinggi = -2.6, fov = 62, lihat = "Serang", putar = 9, maju = 0.5, keFov = 70 },
+				{ t = 0.645, sudut = 42, jarak = 14, tinggi = 1.6, fov = 64, lihat = "Tengah", putar = -9, maju = 0.5, gulir = 4 },
+			} },
 		},
 	},
 	Tuyul = {
@@ -470,8 +512,14 @@ Config.Karakter = {
 			Jurus = { Judul = "KEMBARAN", Info = "menyerang dari sisi lain", Damage = 0, Postur = 0, Kena = { 0.34 }, Selesai = 0.66, Lanjut = 0.46, Jangkauan = 15, Sudut = 180, Dorong = 0, Stun = 0, Maju = 0, Jeda = 11, BisaParry = false,
 				-- kembaran berlari memutar ke sisi lain lawan lalu mencakar. Hancur kalau dipukul, atau kalau Tuyul aslinya kena pukul
 				Kembaran = { Serang = 1.05, Habis = 1.5, Jarak = 3.4, Damage = 9, Postur = 18, Jangkauan = 5, Dorong = 6, Stun = 0.62 } },
-			Ultimate = { Judul = "PESTA KOIN GAIB", Info = "sekali kena, dikuras habis", Damage = 9, Postur = 18, Kena = { 0.98 }, Selesai = 1.85, Lanjut = 1.65, Jangkauan = 6.4, Sudut = 80, Dorong = 0, Stun = 0.7, Maju = 13, Jejak = { Bagian = { "RightHand" }, Busur = { { 0, 185, -18, 4.2, 1.1, 2.2 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
-			Sinema = { Lama = 3.2, Kena = { 0.55, 0.85, 1.15, 2.15 }, Damage = { 5, 5, 6, 12 }, Jarak = 4.0 },
+			Ultimate = { Judul = "PESTA KOIN GAIB", Info = "secepat kilat, dikuras habis", Damage = 9, Postur = 18, Kena = { 0.98 }, Selesai = 1.85, Lanjut = 1.65, Jangkauan = 6.4, Sudut = 80, Dorong = 0, Stun = 0.7, Maju = 13, Jejak = { Bagian = { "RightHand" }, Busur = { { 0, 185, -18, 4.2, 1.1, 2.2 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
+			Sinema = { Lama = 4.4, Kena = { 0.95, 1.3, 1.65, 2, 3.1 }, Damage = { 4, 4, 4, 5, 11 }, Jarak = 4, Kamera = { -- secepat kilat: kamera ikut berputar dan kewalahan mengejarnya
+				{ t = 0, sudut = 122, jarak = 6.8, tinggi = -0.4, fov = 54, lihat = "Serang", putar = 16 },
+				{ t = 0.1, sudut = 96, jarak = 9.6, tinggi = 2.8, fov = 68, lihat = "Korban", putar = 88, gulir = 10, halus = 0.3 },
+				{ t = 0.486, sudut = 130, jarak = 6, tinggi = -0.7, fov = 50, lihat = "Serang", maju = 1.6, gulir = -5 },
+				{ t = 0.632, sudut = 78, jarak = 11, tinggi = -0.4, fov = 76, lihat = "Korban", keFov = 62, gulir = 4 },
+				{ t = 0.8, sudut = 212, jarak = 11.5, tinggi = 1.2, fov = 58, lihat = "Tengah", putar = -14 },
+			} },
 		},
 	},
 	Jawara = {
@@ -493,14 +541,19 @@ Config.Karakter = {
 			Berat = { Judul = "Tepak Maung", Info = "telapak berat, maju cepat", Damage = 17, Postur = 30, Kena = { 0.58 }, Selesai = 1.14, Lanjut = 0.92, Jangkauan = 7.2, Sudut = 50, Dorong = 19, Stun = 0.72, Maju = 7.5 },
 			Jurus = { Judul = "TERKAMAN MAUNG", Info = "melompat, dua cakaran", Damage = 7, Postur = 13, Kena = { 0.62, 0.92 }, Selesai = 1.42, Lanjut = 1.18, Jangkauan = 7, Sudut = 65, Dorong = 8, Stun = 0.52, Maju = 13, Jeda = 10, BisaParry = false },
 			Ultimate = { Judul = "MAUNG BODAS", Info = "roh macan putih menerkam", Damage = 10, Postur = 20, Kena = { 1.12 }, Selesai = 1.98, Lanjut = 1.78, Jangkauan = 7.6, Sudut = 75, Dorong = 0, Stun = 0.7, Maju = 10, Jejak = { Bagian = { "RightHand", "LeftHand" }, Busur = { { 12, 168, -24, 4.1, 1.3, 1.5 }, { 168, 12, 24, 4.1, 1.1, 1.1 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
-			Sinema = { Lama = 3.1, Kena = { 0.55, 0.90, 1.25, 2.10 }, Damage = { 5, 5, 5, 12 }, Jarak = 4.4 },
+			Sinema = { Lama = 3.1, Kena = { 0.55, 0.9, 1.25, 2.1 }, Damage = { 5, 5, 5, 12 }, Jarak = 4.4, Kamera = { -- roh macan bangkit di belakangnya
+				{ t = 0, sudut = 122, jarak = 8, tinggi = -0.8, fov = 54, lihat = "Tengah", putar = 16, maju = 0.5, gulir = 5 },
+				{ t = 0.252, sudut = 100, jarak = 8.6, tinggi = 0.6, fov = 56, lihat = "Tengah", putar = -26, gulir = -4, halus = 0.2 },
+				{ t = 0.439, sudut = 140, jarak = 10.5, tinggi = -2.2, fov = 60, lihat = "Serang", putar = 7, maju = 1 },
+				{ t = 0.655, sudut = 46, jarak = 10, tinggi = 1.8, fov = 60, lihat = "Tengah", putar = -12, maju = -0.4 },
+			} },
 		},
 	},
 	Zeus = {
 		Nama = "ZEUS",
 		Julukan = "Penguasa Langit",
 		Cerita = "Menguasai jarak. Lembing petir dilempar dari jauh, sambarannya jatuh dari langit.",
-		Harga = 3000,
+		Harga = 3500,
 		Warna = Color3.fromRGB(232, 226, 206),
 		Aura = Color3.fromRGB(104, 178, 255),
 		Emas = Color3.fromRGB(255, 214, 110),
@@ -515,8 +568,15 @@ Config.Karakter = {
 			Ringan3 = { Judul = "Palu Langit", Damage = 11, Postur = 17, Kena = { 0.39 }, Selesai = 0.92, Lanjut = 0.67, Jangkauan = 6.9, Sudut = 65, Dorong = 15, Stun = 0.56, Maju = 3.2 },
 			Berat = { Judul = "Lembing Petir", Info = "dilempar dari jauh", Damage = 14, Postur = 25, Kena = { 0.60 }, Selesai = 1.18, Lanjut = 0.96, Jangkauan = 24, Sudut = 180, Dorong = 15, Stun = 0.66, Maju = 0, Proyektil = { Jenis = "Petir", Laju = 50, Radius = 1.9, Umur = 0.48 } },
 			Jurus = { Judul = "SAMBARAN LANGIT", Info = "petir jatuh di atas lawan", Damage = 8, Postur = 13, Kena = { 0.84, 1.14 }, Selesai = 1.62, Lanjut = 1.38, Jangkauan = 15, Sudut = 60, Dorong = 6, Stun = 0.60, Maju = 0, Jeda = 10.5, BisaParry = false },
-			Ultimate = { Judul = "MURKA OLYMPUS", Info = "langit runtuh menghukum", Damage = 10, Postur = 22, Kena = { 1.24 }, Selesai = 2.1, Lanjut = 1.9, Jangkauan = 10, Sudut = 70, Dorong = 0, Stun = 0.7, Maju = 3, Jejak = { Bagian = { "RightHand" }, Busur = { { -10, 128, 84, 4.4, 1.4, 2.2 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
-			Sinema = { Lama = 3.2, Kena = { 0.70, 1.10, 1.50, 2.25 }, Damage = { 5, 5, 6, 13 }, Jarak = 5.6 },
+			Ultimate = { Judul = "MURKA OLYMPUS", Info = "naga petir turun dari langit", Damage = 10, Postur = 22, Kena = { 1.24 }, Selesai = 2.1, Lanjut = 1.9, Jangkauan = 10, Sudut = 70, Dorong = 0, Stun = 0.7, Maju = 3, Jejak = { Bagian = { "RightHand" }, Busur = { { -10, 128, 84, 4.4, 1.4, 2.2 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
+			Sinema = { Lama = 5.6, Kena = { 2.6, 3.05, 3.5, 4.4 }, Damage = { 5, 5, 6, 13 }, Jarak = 5.6, Kamera = { -- naganya diperkenalkan dulu dari langit, baru menyambar
+				{ t = 0, sudut = 134, jarak = 10, tinggi = -3, fov = 60, lihat = "Serang", putar = 9, naik = -0.4 },
+				{ t = 0.139, sudut = 24, jarak = 13, tinggi = -1.6, fov = 66, lihat = "Naga", putar = 8 },
+				{ t = 0.345, sudut = 150, jarak = 7, tinggi = -1.4, fov = 48, lihat = "Wajah", maju = 0.8, gulir = -4 },
+				{ t = 0.43, sudut = 74, jarak = 15, tinggi = 1, fov = 66, lihat = "Tengah", putar = 24, gulir = 4 },
+				{ t = 0.645, sudut = 136, jarak = 12, tinggi = -1.4, fov = 72, lihat = "Naga", putar = -6 },
+				{ t = 0.75, sudut = 58, jarak = 17, tinggi = 4, fov = 66, lihat = "Tengah", putar = -7, maju = -0.8 },
+			} },
 		},
 	},
 	Rasdi = {
@@ -539,12 +599,13 @@ Config.Karakter = {
 			Berat = { Judul = "Sleding Tekel", Info = "meluncur menyapu kaki lawan", Damage = 13, Postur = 27, Kena = { 0.50 }, Selesai = 1.20, Lanjut = 0.98, Jangkauan = 6.2, Sudut = 50, Dorong = 11, Stun = 0.72, Maju = 11 },
 			-- Tinta = pandangan lawan yang kena ternoda tinta selama ini (detik). Hanya di layarnya, tidak mengurangi nyawa
 			Jurus = { Judul = "PENGHITAMAN", Info = "siraman tinta hitam", Damage = 9, Postur = 18, Kena = { 0.58 }, Selesai = 1.22, Lanjut = 0.96, Jangkauan = 12, Sudut = 42, Dorong = 8, Stun = 0.6, Maju = 0, Jeda = 10, BisaParry = false, Tinta = 2.4 },
-			Ultimate = { Judul = "RUDAL NGAWI", Info = "digebuk dulu, baru dirudal", Damage = 10, Postur = 20, Kena = { 1.14 }, Selesai = 2.0, Lanjut = 1.8, Jangkauan = 7.8, Sudut = 75, Dorong = 0, Stun = 0.7, Maju = 9, Jejak = { Bagian = { "RightHand" }, Busur = { { 6, 172, -10, 4.2, 1.2, 1.6 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
-			Sinema = { Lama = 4.7, Kena = { 0.50, 0.80, 1.10, 2.90 }, Damage = { 5, 5, 5, 13 }, Jarak = 4.6, Kamera = {
-				{ t = 0, sudut = 150, jarak = 6.4, tinggi = 0.3, fov = 48, lihat = "Serang", putar = -9, maju = 0.8 },
-				{ t = 0.11, sudut = 82, jarak = 8.4, tinggi = 1.0, fov = 52, lihat = "Tengah", putar = 13, maju = 0.6 },
-				{ t = 0.285, sudut = 38, jarak = 11, tinggi = -1.4, fov = 68, lihat = "Langit", putar = 6, maju = 0.5 }, -- dari bawah: rudalnya turun dari langit
-				{ t = 0.567, sudut = 62, jarak = 21, tinggi = 4, fov = 66, lihat = "Ledakan", putar = 6, maju = -3 }, -- mundur jauh: ledakannya terlihat utuh
+			Ultimate = { Judul = "RUDAL NGAWI", Info = "digebuk, lalu pesawatnya datang", Damage = 10, Postur = 20, Kena = { 1.14 }, Selesai = 2.0, Lanjut = 1.8, Jangkauan = 7.8, Sudut = 75, Dorong = 0, Stun = 0.7, Maju = 9, Jejak = { Bagian = { "RightHand" }, Busur = { { 6, 172, -10, 4.2, 1.2, 1.6 } } }, BisaParry = false, BisaBlok = false, Kebal = true },
+			Sinema = { Lama = 5.6, Kena = { 0.5, 0.8, 1.1, 3.9 }, Damage = { 5, 5, 5, 13 }, Jarak = 4.6, Kamera = { -- menunjuk langit, pesawat pengebom melintas, rudalnya jatuh, lalu ledakan utuh dari jauh
+				{ t = 0, sudut = 118, jarak = 9, tinggi = 0.2, fov = 54, lihat = "Tengah", putar = -12, maju = 0.6 },
+				{ t = 0.225, sudut = 142, jarak = 6.2, tinggi = -0.6, fov = 48, lihat = "Serang", putar = 5, maju = 0.4 },
+				{ t = 0.336, sudut = 30, jarak = 10, tinggi = -1.6, fov = 70, lihat = "Pesawat", putar = 5 },
+				{ t = 0.5, sudut = 38, jarak = 11, tinggi = -1.4, fov = 68, lihat = "Langit", putar = 6, maju = 0.5 },
+				{ t = 0.664, sudut = 62, jarak = 18, tinggi = 1, fov = 66, lihat = "Ledakan", putar = 6, maju = -1.4 },
 			} },
 		},
 	},
@@ -595,12 +656,18 @@ Config.Skin = {
 		Isi = { { "Topi santa", "Merah, berbulu putih, ada bolanya." }, { "Badai salju", "Hentakan dan amukannya menyebar salju." } },
 	},
 	JawaraSlot = {
+		KameraUlti = { -- dari belakang bahunya, supaya layar mesin slot raksasanya terlihat (artinya sama dengan Sinema.Kamera)
+			{ t = 0, sudut = 62, jarak = 9.5, tinggi = -0.6, fov = 58, lihat = "Tengah", putar = 10, gulir = 4 },
+			{ t = 0.27, sudut = 78, jarak = 10.5, tinggi = 0.4, fov = 58, lihat = "Tengah", putar = -26, gulir = -4, halus = 0.2 },
+			{ t = 0.415, sudut = 34, jarak = 12, tinggi = -0.6, fov = 62, lihat = "Korban", putar = 8, maju = 1.4 },
+			{ t = 0.655, sudut = 52, jarak = 11.5, tinggi = 1.8, fov = 62, lihat = "Tengah", putar = -12, maju = -0.4 },
+		},
 		Untuk = "Jawara", Nama = "AKANG RUNGKAD", Harga = 1500, Langka = "Legenda",
 		Julukan = "Pecandu Mesin Slot",
 		Cerita = "Tabungan ludes, motor melayang. Kini mesinnya dia lempar ke kamu.",
 		Warna = Color3.fromRGB(190, 70, 220), Aura = Color3.fromRGB(255, 200, 74),
-		Isi = { { "Skill mesin slot", "Tarik tuas, tiga gulungan, koin menyembur." }, { "Ultimate RUNGKAD", "Mesin raksasa roboh menimpa lawan." } },
-		Judul = { Berat = { "Tiga Ceri", "tiga gulungan, satu tepakan" }, Jurus = { "JACKPOT PALSU", "7 7 7, koin menghantam" }, Ultimate = { "RUNGKAD", "mesin raksasa menimpa lawan" } }, -- hanya nama skillnya
+		Isi = { { "Skill mesin slot", "Tarik tuas, tiga gulungan, koin menyembur." }, { "Ultimate RUNGKAD", "7 7 7! Jackpot raksasa roboh menimpa lawan." } },
+		Judul = { Berat = { "Tiga Ceri", "tiga gulungan, satu tepakan" }, Jurus = { "JACKPOT PALSU", "7 7 7, koin menghantam" }, Ultimate = { "RUNGKAD", "7 7 7, jackpot menimpa lawan" } }, -- hanya nama skillnya
 	},
 	MayorDauf = {
 		Untuk = "Rasdi", Nama = "MAYOR DAUF", Harga = 1500, Langka = "Legenda",
@@ -609,7 +676,7 @@ Config.Skin = {
 		Warna = Color3.fromRGB(116, 132, 78), Aura = Color3.fromRGB(176, 220, 96), Redup = Color3.fromRGB(226, 226, 220),
 		Isi = { { "Seragam loreng", "Baret merah, sepatu lapangan, tanpa pangkat asli." }, { "Jurus sendiri", "Ranjau dan RPG, bukan sleding dan tinta. Mainnya jarak jauh." } },
 		Beda = true, -- cara mainnya beda dengan karakter aslinya (disebut di Shop)
-		Judul = { Ultimate = { "RUDAL NUKLIR NGAWI", "digebuk dulu, baru dinuklir" } },
+		Judul = { Ultimate = { "RUDAL NUKLIR NGAWI", "digebuk, lalu pesawatnya datang" } },
 		Gerak = { -- skill yang angkanya sendiri, bukan salinan karakter asli
 			-- Tanam = benda diam di lantai: aktif setelah Siap detik, meledak kalau lawan masuk Radius, hilang setelah Umur. Hanya satu di arena
 			Berat = { Judul = "Ranjau", Info = "tanam, meledak kalau diinjak", Damage = 9, Postur = 18, Kena = { 0.40 }, Selesai = 1.08, Lanjut = 0.90, Jangkauan = 7, Sudut = 180, Dorong = 13, Stun = 0.58, Maju = 0, BisaParry = false, Proyektil = { Jenis = "Ranjau", Tanam = true, Depan = 4.4, Siap = 0.35, Laju = 0, Radius = 2.5, Umur = 7 } },
@@ -815,6 +882,7 @@ Config.SuaraBawaan = {
 		Jeritan = { { Id = "9114037509", Vol = 1.42, Pitch = 1.15, Mulai = 1.3, Akhir = 2.4 }, { Id = "9113985848", Vol = 1.48, Pitch = 1 } },
 		LeherPatah = { { Id = { "9113542363", "9113540587" }, Vol = 0.96, Pitch = 1.05, Acak = 0.06 } },
 		Melayang = { { Id = "9120697819", Vol = 0.46, Pitch = 1.1, Mulai = 0.4 } },
+		Tawa = { { Id = "9114396841", Vol = 0.95, Pitch = 1.02 }, { Id = "9114398155", Vol = 0.6, Pitch = 0.95, Tunda = 0.25 } }, -- tertawa di tengah adegan penutup
 	},
 	Genderuwo = {
 		Masuk = { { Id = "9120704346", Vol = 0.56, Pitch = 1.2, Mulai = 0.5 } },
@@ -878,6 +946,7 @@ Config.SuaraBawaan = {
 		Menang = { { Id = "9120793912", Vol = 0.96, Pitch = 1, Mulai = 0.12 } },
 		Kalah = { { Id = "9126263691", Vol = 1.88, Pitch = 0.6 }, { Id = "9120794340", Vol = 0.34, Pitch = 0.5 } },
 		Diam = { { Id = { "9126267420", "9120885223" }, Vol = 0.24, Pitch = 1.1, Acak = 0.06 } },
+		Sahur = "diam", -- rekaman "tung tung sahur" (isi di Isian). Kosong = tiap ketukan memakai Ketuk
 		Ketuk = { { Id = "9120793912", Vol = 1.33, Pitch = 0.78, Mulai = 0.12 }, { Id = "9120794340", Vol = 0.74, Pitch = 0.62 }, { Id = "9125514674", Vol = 0.23, Pitch = 0.9 } },
 	},
 	Ustadz = {
@@ -945,6 +1014,7 @@ Config.SuaraBawaan = {
 		Asap = { { Id = "9114157322", Vol = 1.24, Pitch = 0.75 }, { Id = "9114444052", Vol = 0.72, Pitch = 0.7, Mulai = 0.2 } },
 		KerisMuncul = { { Id = "9119747138", Vol = 0.3, Pitch = 1.2 }, { Id = "9119749145", Vol = 0.34, Pitch = 1.1 } },
 		Tawa = { { Id = "9116239118", Vol = 0.66, Pitch = 0.92 } },
+		Sembur = "diam", -- suara meludah tepat sebelum semburannya keluar (isi di Isian)
 	},
 	Tuyul = {
 		Masuk = { { Id = "9113759325", Vol = 0.59, Pitch = 1.1 } },
@@ -1044,9 +1114,9 @@ Config.SuaraBawaan = {
 		Ember = { { Id = "9125514674", Vol = 0.35, Pitch = 1.5 } },
 		Siram = { { Id = "9120585530", Vol = 0.9, Pitch = 1.25, Akhir = 2.2, Acak = 0.05 }, { Id = "9120716440", Vol = 0.5, Pitch = 0.9, Mulai = 0.15 } },
 		Sirene = { { Id = "9113073796", Vol = 0.55, Pitch = 1.1, Akhir = 2.4 } },
+		Pesawat = { { Id = "9120021539", Vol = 0.45, Pitch = 0.5, Akhir = 2.4 }, { Id = "9120716440", Vol = 0.8, Pitch = 0.4, Mulai = 0.1 } }, -- pesawat pengebom melintas
 		Rudal = { { Id = "9120021539", Vol = 0.55, Pitch = 0.6, Akhir = 1.6 }, { Id = "9120716440", Vol = 0.9, Pitch = 0.45, Mulai = 0.1, Tunda = 0.5 }, { Id = "9119661508", Vol = 0.5, Pitch = 0.5 } },
 		Nuklir = { { Id = "9114224354", Vol = 1.3, Pitch = 0.62, Akhir = 5 }, { Id = "9114221862", Vol = 1, Pitch = 0.6 }, { Id = "9125404320", Vol = 1, Pitch = 0.5 }, { Id = "9120021539", Vol = 0.8, Pitch = 0.55, Tunda = 0.25, Akhir = 4 } },
-		Stempel = { { Id = "9114086455", Vol = 0.95, Pitch = 1.05 }, { Id = "9125514674", Vol = 0.6, Pitch = 0.7 } },
 		Detak = { { Id = "9119717523", Vol = 0.8, Pitch = 0.8, Acak = 0.02 } },
 		Koper = { { Id = "9114086455", Vol = 1, Pitch = 0.7 }, { Id = "9120769331", Vol = 0.6, Pitch = 0.8, Mulai = 0.25 }, { Id = "9125404320", Vol = 0.8, Pitch = 0.7 } },
 	},
@@ -1066,6 +1136,7 @@ Config.SuaraBawaan = {
 		MesinMuncul = { { Id = "9125404320", Vol = 0.75, Pitch = 0.7 }, { Id = "9125881620", Vol = 0.4, Pitch = 0.9, Mulai = 0.8 } },
 		KoinTumpah = { { Id = { "9113849011", "9125444505" }, Vol = 0.95, Pitch = 1.1, Acak = 0.1 }, { Id = "9113848728", Vol = 0.6, Pitch = 1.25, Tunda = 0.09 } },
 		Jackpot = { { Id = "9126073001", Vol = 0.8, Pitch = 1.35 }, { Id = "9114630450", Vol = 0.6, Pitch = 1.5 }, { Id = "9125444505", Vol = 0.9, Pitch = 1.05, Tunda = 0.08 } },
+		JackpotUlti = { { Id = "9126073001", Vol = 0.8, Pitch = 1.35 }, { Id = "9114630450", Vol = 0.6, Pitch = 1.5 }, { Id = "9125444505", Vol = 0.9, Pitch = 1.05, Tunda = 0.08 } }, -- RUNGKAD kena: jackpot
 		Zonk = { { Id = "9126267420", Vol = 0.8, Pitch = 0.5 }, { Id = "9114352428", Vol = 0.6, Pitch = 0.75, Mulai = 0.6 } },
 		Rungkad = { { Id = "9114086455", Vol = 0.95, Pitch = 0.75 }, { Id = "9120769331", Vol = 0.6, Pitch = 0.75, Mulai = 0.25 }, { Id = "9113849011", Vol = 1, Pitch = 1, Tunda = 0.12 } },
 	},

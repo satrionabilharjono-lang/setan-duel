@@ -6,7 +6,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local SetelanSpec = require(Shared.SetelanSpec)
 local Hemat = require(script.Parent.Hemat)
-local Setelan = { nilai = {}, otomatis = Hemat.aktif and "Sedang" or "Tinggi" }
+local Setelan = { nilai = {}, otomatis = Hemat.aktif and Config.GrafikAwalHP or "Tinggi" }
 local V = Setelan.nilai
 local TURUNAN = { "Bayangan", "Efek", "Detail", "Suasana", "EfekLayar" } -- diisi oleh tingkat grafik
 local pendengar = {}

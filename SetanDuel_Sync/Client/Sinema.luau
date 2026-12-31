@@ -13,8 +13,9 @@ local Efek = require(script.Parent.Efek)
 local Kamera = require(script.Parent.Kamera)
 local Layar = require(script.Parent.Layar)
 local Suara = require(script.Parent.Suara)
+local Sorot = require(script.Parent.Sorot)
+local Panggung = require(script.Parent.Panggung)
 local V3 = Vector3.new
-local sin, cos, rad = math.sin, math.cos, math.rad
 local Sinema = { aktif = false }
 local kini
 
@@ -23,42 +24,13 @@ local function tinggiBadan(nama)
 	return s.Atas - s.Bawah + (Config.Karakter[nama].Gaya == "Melayang" and 1 or 0)
 end
 
--- letak kamera pada detik t setelah adegan mulai
-local function kamera(o, t)
-	local daftar, lama = o.kamera, o.sampai - o.t0
-	local k = 1
-	for i, s in daftar do
-		if t >= s.t * lama then
-			k = i
-		end
-	end
-	local s = daftar[k]
-	local sejak = t - s.t * lama
-	local a, b = o.cf[o.oleh].Position, o.cf[3 - o.oleh].Position
-	local ke = V3(b.X - a.X, 0, b.Z - a.Z).Unit
-	local kanan = V3(-ke.Z, 0, ke.X)
-	local ha, hb = tinggiBadan(o.karakter[o.oleh]), tinggiBadan(o.karakter[3 - o.oleh])
-	local lantai = o.pusat.Y
-	local fokus
-	if s.lihat == "Serang" then
-		fokus = V3(a.X, lantai + ha * 0.75, a.Z)
-	elseif s.lihat == "Korban" then
-		fokus = V3(b.X, lantai + hb * 0.55, b.Z)
-	elseif s.lihat == "Ledakan" then
-		fokus = V3(b.X, lantai + 8, b.Z)
-	else
-		fokus = V3((a.X + b.X) / 2, lantai + math.max(ha, hb) * 0.56, (a.Z + b.Z) / 2)
-	end
-	local sudut = rad(s.sudut + (s.putar or 0) * sejak) * o.sisi
-	local jarak = math.max(s.jarak - (s.maju or 0) * sejak, 2.5)
-	local pos = fokus + (kanan * sin(sudut) - ke * cos(sudut)) * jarak + V3(0, s.tinggi, 0)
-	pos = V3(pos.X, math.max(pos.Y, lantai + 0.9), pos.Z)
-	if s.lihat == "Langit" then -- mendongak ke langit, lalu mengikuti benda yang jatuh sampai ke korban
-		local habis = (daftar[k + 1] and daftar[k + 1].t or 1) * lama - s.t * lama
-		local u = math.clamp(sejak / habis, 0, 1)
-		fokus = V3(b.X, lantai + 2.5 + 15 * (1 - u ^ 1.8), b.Z)
-	end
-	return pos, fokus, s.fov
+-- letak kamera pada detik t setelah adegan mulai: mengikuti badan keduanya (juga saat terbang) dan benda di panggungnya
+local function kamera(o)
+	local a, b = o.wujud[o.oleh], o.wujud[3 - o.oleh]
+	local k = o.sudut
+	k.pa, k.pb = a.dasar * a.gerak:pusat(), b.dasar * b.gerak:pusat()
+	k.kepala = (a.dasar * a.gerak:letak("Head")).Position
+	return o.sorot:letak(math.max(workspace:GetServerTimeNow() - o.t0, 0), k)
 end
 
 -- o = { saya, oleh, t0, sampai, cf = { CFrame, CFrame }, karakter, wujud, pusat, gerak }
@@ -69,16 +41,25 @@ function Sinema.mulai(o, now)
 	end
 	local nama = o.karakter[o.oleh]
 	local K = Config.Karakter[nama]
-	o.kamera = K.Serangan.Sinema.Kamera or Config.Ultimate.Kamera
-	o.sisi = 1
+	o.sorot = Sorot.baru(K.KameraUlti or K.Serangan.Sinema.Kamera or Config.Ultimate.Kamera, o.sampai - o.t0)
+	local a, b = o.cf[o.oleh].Position, o.cf[3 - o.oleh].Position
+	-- kamera di sisi kanan penyerang; kalau sisi itu mentok pagar, pindah ke sisi satunya
+	local ke = V3(b.X - a.X, 0, b.Z - a.Z)
+	ke = ke.Magnitude > 0.1 and ke.Unit or V3(0, 0, -1)
+	local pinggir = (a + b) / 2 + V3(-ke.Z, 0, ke.X) * 12 - o.pusat
+	o.sudut = {
+		lantai = o.pusat.Y, pusat = o.pusat, radius = Config.Umum.RadiusArena + 1, a = a, b = b, benda = {}, sisi = V3(pinggir.X, 0, pinggir.Z).Magnitude > Config.Umum.RadiusArena - 2 and -1 or 1,
+		ha = tinggiBadan(nama), hb = tinggiBadan(o.karakter[3 - o.oleh]),
+	}
 	kini = o
 	Sinema.aktif = true
 	o.gerak:pindah(o.cf[o.saya])
 	for i, w in o.wujud do
 		w:letakkan(o.cf[i])
 	end
+	o.panggung = Panggung.mulai(o, ke)
 	Kamera.sinema = function()
-		return kamera(o, workspace:GetServerTimeNow() - o.t0)
+		return kamera(o)
 	end
 	Kamera.mode = "Sinema"
 	Kilau.bingkai(true, 0.18)
@@ -95,8 +76,13 @@ function Sinema.mulai(o, now)
 end
 
 function Sinema.langkah(now) -- tiap frame
-	if kini and now >= kini.sampai - 0.12 then
+	if not kini then
+		return
+	end
+	if now >= kini.sampai - 0.12 then
 		Sinema.batal(true)
+	elseif kini.panggung then
+		kini.panggung.langkah(math.max(now - kini.t0, 0))
 	end
 end
 
@@ -109,6 +95,9 @@ function Sinema.batal(tuntas) -- aman dipanggil kapan saja; tuntas = selesai den
 	Sinema.aktif = false
 	for _, w in o.wujud do
 		w:letakkan(nil)
+	end
+	if o.panggung then
+		o.panggung.selesai(not tuntas)
 	end
 	Kamera.sinema = nil
 	if Kamera.mode == "Sinema" then

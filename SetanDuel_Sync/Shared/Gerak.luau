@@ -8,6 +8,10 @@
 	  3. Kaki Genderuwo & Pocong selalu dipasang ke tanah lewat IK, jadi menurunkan pinggul = lutut menekuk sendiri.
 	  4. Setiap pergantian gerakan dihaluskan secara inersia: selisih pose lama->baru dilebur, tidak pernah lompat.
 
+	Tiap karakter punya cara diam (Diam) dan cara jalan (Jalan) sendiri di modul Pose. Saat diam, badannya memutar satu
+	rangkaian gestur panjang; saat bergerak, lengannya turun dari sikap tarung dan berayun berlawanan dengan kaki.
+	J / JR di dalam pose = memindahkan dan memutar SELURUH badan (stud / derajat, poros di pinggang), untuk adegan ultimate.
+
 	Sudut pose = derajat {X, Y, Z}. X+ = angkat ke depan / condong ke belakang untuk badan,
 	Y+ = putar ke kiri, Z+ = miring/angkat ke kanan. Lengan nol = lurus ke bawah.
 ]]
@@ -44,14 +48,29 @@ local SINGKAT = {
 	RightUpperLeg = "RL", RightLowerLeg = "RK", RightFoot = "RF",
 	LeftUpperLeg = "LL", LeftLowerLeg = "LK", LeftFoot = "LF",
 }
-local SALURAN = { "P", "T", "H", "RA", "RE", "RH", "LA", "LE", "LH", "RL", "RK", "RF", "LL", "LK", "LF", "O", "FR", "FL", "R" }
+local SALURAN = { "P", "T", "H", "RA", "RE", "RH", "LA", "LE", "LH", "RL", "RK", "RF", "LL", "LK", "LF", "O", "FR", "FL", "R", "J", "JR" }
 local ATAS = { P = true, T = true, H = true, RA = true, RE = true, RH = true, LA = true, LE = true, LH = true }
+
+-- gerak berantai: pinggul memulai, lalu dada, lengan, siku, dan tangan paling akhir. Selisihnya nol tepat di saat kena,
+-- jadi waktu pukulan tidak bergeser; yang berubah hanya ayunan di antaranya
+local TUNDA = { P = 0.075, O = 0.05, T = 0.03, RA = -0.015, LA = -0.03, H = -0.045, RE = -0.055, LE = -0.07, RH = -0.09, LH = -0.09 }
+-- gaya jalan bawaan; milik tiap karakter ada di Pose.Karakter[...].Jalan
+local JALAN = {
+	langkah = 1, -- panjang langkah
+	tapak = 0.46, -- bagian siklus saat kaki menapak (di bawah 0.5 = ada saat melayang, seperti lari)
+	angkat = 0.95, -- tinggi tumit di belakang
+	pantul = 0.13, goyang = 0.10, -- naik-turun dan geser pinggul
+	pinggul = 11, bahu = 15, -- putaran pinggul dan bahu yang berlawanan
+	ayun = 38, siku = 16, silang = 10, kanan = 1, kiri = 1, -- ayunan lengan; kanan/kiri = pengali tiap sisi
+	condong = 7, miring = 3.5,
+}
+local TANPA_AWAN = { Kalah = true, Dieksekusi = true, Bangun = true, Masuk = true } -- petarung di tanah, awannya buyar
 
 -- gerak susulan: {frekuensi Hz, redaman}. Redaman < 1 = lewat sedikit lalu kembali, seperti daging & kain sungguhan.
 local SUSUL = {
 	Berjalan = {
 		UpperTorso = { 15, 0.85 }, Head = { 8, 0.6 },
-		RightUpperArm = { 17, 0.85 }, LeftUpperArm = { 17, 0.85 }, RightLowerArm = { 12, 0.65 }, LeftLowerArm = { 12, 0.65 }, RightHand = { 8.5, 0.48 }, LeftHand = { 8.5, 0.48 },
+		RightUpperArm = { 16, 0.8 }, LeftUpperArm = { 16, 0.8 }, RightLowerArm = { 11, 0.6 }, LeftLowerArm = { 11, 0.6 }, RightHand = { 7.5, 0.46 }, LeftHand = { 7.5, 0.46 },
 	},
 	Melayang = {
 		UpperTorso = { 13, 0.8 }, Head = { 6.5, 0.55 },
@@ -138,6 +157,7 @@ local function siapkanKurva(kunci, siaga, akhir)
 	return hasil
 end
 
+local HASIL_KURVA = { 0, 0, 0 } -- dipakai ulang supaya tidak membuat tabel baru tiap frame
 local function bacaKurva(k, p)
 	if k.tetap then
 		return k.tetap
@@ -157,12 +177,11 @@ local function bacaKurva(k, p)
 	local h = b[1] - a[1]
 	local u = (p - a[1]) / h
 	local u2, u3 = u * u, u * u * u
-	local h00, h10, h01, h11 = 2 * u3 - 3 * u2 + 1, u3 - 2 * u2 + u, -2 * u3 + 3 * u2, u3 - u2
-	local ma, mb = k.m[i], k.m[i + 1]
-	local o = {}
-	for c = 1, 3 do
-		o[c] = h00 * a[2][c] + h10 * h * ma[c] + h01 * b[2][c] + h11 * h * mb[c]
-	end
+	local h00, h10, h01, h11 = 2 * u3 - 3 * u2 + 1, (u3 - 2 * u2 + u) * h, -2 * u3 + 3 * u2, (u3 - u2) * h
+	local ma, mb, A, B, o = k.m[i], k.m[i + 1], a[2], b[2], HASIL_KURVA
+	o[1] = h00 * A[1] + h10 * ma[1] + h01 * B[1] + h11 * mb[1]
+	o[2] = h00 * A[2] + h10 * ma[2] + h01 * B[2] + h11 * mb[2]
+	o[3] = h00 * A[3] + h10 * ma[3] + h01 * B[3] + h11 * mb[3]
 	return o
 end
 
@@ -175,6 +194,18 @@ function Gerak.baru(nama, gaya)
 	self.spec = spec
 	self.data = Pose.Karakter[nama]
 	self.siaga = self.data.Siaga
+	self.jalan = setmetatable(self.data.Jalan or {}, { __index = JALAN })
+	if self.data.Diam then -- rangkaian gestur saat berdiri, berulang
+		self.diam = siapkanKurva(self.data.Diam, self.siaga, 1)
+		self.lamaDiam = self.data.Diam.Lama or 8
+	end
+	self.awan = false -- true = berdiri di atas awan (Zeus). Dinyalakan oleh Wujud, yang juga menggambar awannya
+	self.awanY, self.dawanY = 0, 0
+	self.jalurKini = I
+	self.c, self.landas = {}, {}
+	for _, k in SALURAN do
+		self.c[k], self.landas[k] = { 0, 0, 0 }, { 0, 0, 0 }
+	end
 	self.waktu = math.random() * 10
 	self.v = Vector3.zero -- kecepatan lokal yang sudah dihaluskan
 	self.dv = Vector3.zero
@@ -235,7 +266,7 @@ function Gerak:_kurvaAksi(id, akhir)
 			return nil
 		end
 		if self.data.LenganDiam and not self.data[id] then -- lengan Pocong terikat di dalam kain
-			local bersih = { Tahan = sumber.Tahan }
+			local bersih = { Tahan = sumber.Tahan, PorosTanah = sumber.PorosTanah, Roboh = sumber.Roboh }
 			for i, x in ipairs(sumber) do
 				local q = table.clone(x[2])
 				q.RA, q.RE, q.RH, q.LA, q.LE, q.LH = nil, nil, nil, nil, nil, nil
@@ -332,47 +363,86 @@ function Gerak:_majuAksi(dt)
 end
 
 ------------------------------------------------------------------ gerakan dasar
-local function salin(p)
-	local o = {}
+function Gerak:_mulaiPose() -- pose dasar frame ini: sikap tarung -> gestur diam -> sikap jalan
+	local c, siaga = self.c, self.siaga
 	for _, s in SALURAN do
-		local v = p[s] or Pose.Nol
-		o[s] = { v[1], v[2], v[3] }
+		local v, o = siaga[s] or Pose.Nol, c[s]
+		o[1], o[2], o[3] = v[1], v[2], v[3]
 	end
-	return o
+	if self.diam and self.m < 0.98 then
+		local p = (self.waktu / self.lamaDiam) % 1
+		local q = 1 - self.m
+		for _, s in SALURAN do
+			local k = self.diam[s]
+			if not k.tetap then
+				local v, o = bacaKurva(k, p), c[s]
+				o[1] += (v[1] - o[1]) * q
+				o[2] += (v[2] - o[2]) * q
+				o[3] += (v[3] - o[3]) * q
+			end
+		end
+	end
+	return c
+end
+local function catatLandas(self, c) -- pose sebelum ditambah ayunan: acuan untuk tangkisan sambil berjalan
+	for s in ATAS do
+		local v, o = c[s], self.landas[s]
+		o[1], o[2], o[3] = v[1], v[2], v[3]
+	end
+end
+
+-- satu kaki dalam siklus lari. ph = 0 saat menapak -> maju (stud), naik (stud), sudut telapak
+local function kakiLari(ph, S, d, angkat)
+	ph %= 1
+	if ph < d then
+		local u = ph / d
+		local jinjit = u > 0.66 and ((u - 0.66) / 0.34) ^ 2 or 0
+		return S * d * (0.5 - u), jinjit * 0.2, (u < 0.14 and (1 - u / 0.14) * 11 or 0) - jinjit * 34
+	end
+	local u = (ph - d) / (1 - d)
+	local e = halus(u) * 0.8 + u * 0.2
+	local lipat = sin(pi * u ^ 0.72) -- tumit naik cepat di belakang, lalu kaki dijulurkan rendah ke depan
+	return S * d * (e - 0.5), lipat * angkat + (1 - u) ^ 2 * 0.2, -34 * (1 - u) ^ 1.4 - 30 * lipat * (1 - u) + 11 * u ^ 3
 end
 
 function Gerak:_dasarBerjalan(dt, c)
+	local J = self.jalan
 	local v = self.v
 	local laju = v.Magnitude
 	local dir = laju > 0.05 and v / laju or V3(0, 0, -1)
 	local depan, samping = -dir.Z, dir.X
-	local S = 4.3 * abs(depan) + 2.5 * abs(samping)
-	S *= (0.72 + 0.28 * math.clamp(laju / 10, 0, 1.2)) * (self.data.Langkah or 1)
+	local ad, as = abs(depan), abs(samping)
+	local cepat = math.clamp((laju - 4) / 8, 0, 1) -- 0 jalan pelan .. 1 lari
+	local maju = math.clamp(depan, 0, 1)
+	local d = 0.62 + (J.tapak - 0.62) * cepat * (0.4 + 0.6 * ad)
+	local S = (4.2 + 2.0 * cepat * maju + 0.4 * cepat * (1 - maju)) * ad + 3.3 * as
+	S *= (0.74 + 0.26 * math.clamp(laju / 10, 0, 1.2)) * J.langkah
 	local lama = self.fase
 	if laju > 0.35 then
 		self.fase = (self.fase + laju / S * dt) % 1
 	end
-	local m = self.m
-	local f = self.fase
-	local d = 0.60
-	local function kaki(ph)
-		ph %= 1
-		if ph < d then
-			local u = ph / d
-			local pitch = (u < 0.16 and (1 - u / 0.16) * 14 or 0) - (u > 0.72 and ((u - 0.72) / 0.28) ^ 2 * 30 or 0)
-			return S * d * (0.5 - u), (u > 0.72 and ((u - 0.72) / 0.28) ^ 2 * 0.16 or 0), pitch
+	local m, f = self.m, self.fase
+	-- lengan turun dari sikap tarung ke sikap lari. Menyamping dan mundur: tetap setengah siaga
+	local L = J.Sikap
+	if L and m > 0.01 then
+		local k = m * (0.35 + 0.65 * maju) * (0.55 + 0.45 * cepat)
+		for s, x in L do
+			local o = c[s]
+			o[1] += (x[1] - o[1]) * k
+			o[2] += (x[2] - o[2]) * k
+			o[3] += (x[3] - o[3]) * k
 		end
-		local u = (ph - d) / (1 - d)
-		local e = halus(u) * 0.75 + u * 0.25
-		return S * d * (e - 0.5), sin(pi * u ^ 0.85) * 0.62 + (1 - u) * 0.16, -30 * (1 - u) ^ 1.5 + 14 * u ^ 2
 	end
+	catatLandas(self, c)
+	local angkat = J.angkat * (0.45 + 0.55 * cepat * (0.35 + 0.65 * ad))
 	for i, s in { "FL", "FR" } do
 		local ph = (f + (i == 2 and 0.5 or 0)) % 1
-		local maju, naik, pitch = kaki(ph)
-		c[s][1] += dir.X * maju * m
-		c[s][3] += dir.Z * maju * m
+		local mj, naik, pitch = kakiLari(ph, S, d, angkat)
+		-- menyamping: kaki kembali lebih dulu ke bawah badan, jadi tidak saling menembus
+		c[s][1] += dir.X * mj * m * 0.92
+		c[s][3] += (dir.Z * mj + (i == 1 and -1 or 1) * 0.12 * as) * m
 		c[s][2] += naik * m
-		self["pitch" .. s] = pitch * m * depan
+		self[i == 2 and "pitchFR" or "pitchFL"] = pitch * m * depan
 		-- kejadian kaki menapak
 		local phLama = (lama + (i == 2 and 0.5 or 0)) % 1
 		if ph < phLama - 0.5 and m > 0.4 then
@@ -380,44 +450,89 @@ function Gerak:_dasarBerjalan(dt, c)
 		end
 	end
 	local w = 2 * pi * f
-	c.O[2] -= m * (0.10 + 0.13 * cos(2 * (w - 0.55)))
-	c.O[1] -= m * 0.15 * cos(w - 2 * pi * 0.30)
-	local ay = sin(w + 0.5)
-	c.P[2] += m * 9 * ay * depan
-	c.P[3] += m * 3.5 * cos(w - 1.9)
-	c.P[1] -= m * 3 * depan
-	c.T[2] -= m * 17 * ay * depan
-	c.T[3] -= m * 4 * cos(w - 2.2)
-	c.T[1] -= m * (4 * depan + 2.5 * cos(2 * w - 1.6))
-	c.H[2] += m * 7 * ay * depan
-	c.H[1] += m * (4 * depan + 2 * cos(2 * w - 2.4))
-	c.H[3] += m * 2.5 * cos(w - 2.4)
-	local ln = sin(w + 0.15)
-	c.RA[1] += m * 24 * ln * depan
-	c.LA[1] -= m * 24 * ln * depan
-	c.RE[1] += m * (6 + 12 * sin(w - 0.6)) * abs(depan)
-	c.LE[1] += m * (6 - 12 * sin(w - 0.6)) * abs(depan)
-	c.RA[3] += m * 4
-	c.LA[3] -= m * 4
-	-- diam: napas berat + pindah tumpuan
+	local kiri = cos(w + 0.2) * depan -- +1 saat kaki kiri paling depan: tangan KANAN ikut maju, pinggul dan bahu berlawanan
+	local tekan = cos(2 * (w - pi * d) - 0.25) -- +1 tepat setelah badan melewati kaki tumpuan
+	local tumpu = cos(w - pi * d) -- +1 = berat badan di kaki kiri
+	local kuat = 0.6 + 0.4 * cepat
+	c.O[2] -= m * (0.05 + 0.04 * cepat + J.pantul * tekan)
+	c.O[1] -= m * J.goyang * tumpu
+	c.P[2] -= m * J.pinggul * kiri * kuat
+	c.P[3] += m * J.miring * tumpu
+	c.P[1] -= m * J.condong * depan * (0.4 + 0.6 * cepat)
+	c.T[2] += m * (J.pinggul + J.bahu) * cos(w + 0.05) * depan * kuat
+	c.T[3] -= m * J.miring * 1.5 * cos(w - pi * d - 0.35)
+	c.T[1] -= m * (J.condong * 0.6 * depan * cepat + 3 * cos(2 * (w - pi * d) - 0.8))
+	c.H[2] -= m * J.bahu * 0.75 * cos(w - 0.05) * depan * kuat -- kepala tetap menatap lawan
+	c.H[1] += m * (J.condong * 1.3 * depan * (0.4 + 0.6 * cepat) + 2.4 * cos(2 * (w - pi * d) - 1.3))
+	c.H[3] += m * J.miring * 0.7 * cos(w - pi * d - 0.7)
+	local ay = J.ayun * (0.4 + 0.6 * ad) * kuat
+	local ln = cos(w - 0.02) * (ad > 0.3 and (depan >= 0 and 1 or -1) or 1) * (0.35 + 0.65 * ad)
+	c.RA[1] += m * ay * ln * J.kanan
+	c.LA[1] -= m * ay * ln * J.kiri
+	c.RA[2] += m * J.silang * math.max(ln, 0)
+	c.LA[2] -= m * J.silang * math.max(-ln, 0)
+	local lipat = cos(w - 0.45) * (depan >= 0 and 1 or -1)
+	c.RE[1] += m * J.siku * lipat * kuat * J.kanan
+	c.LE[1] -= m * J.siku * lipat * kuat * J.kiri
+	c.RH[1] += m * 11 * cos(w - 0.95) * depan
+	c.LH[1] -= m * 11 * cos(w - 0.95) * depan
+	-- napas & pindah tumpuan, di atas gestur diam
 	local t = self.waktu
 	local q = 1 - m
-	local n = sin(t * 1.75)
-	c.O[2] += q * 0.045 * n
-	c.O[1] += q * 0.07 * sin(t * 0.62)
-	c.T[1] += q * 2.4 * n
-	c.T[2] += q * 2.5 * sin(t * 0.62 + 0.6)
-	c.H[1] -= q * 2.0 * sin(t * 1.75 - 0.5)
-	c.H[2] += q * 4 * sin(t * 0.47)
-	c.RA[1] += q * 2.5 * sin(t * 1.75 - 0.7)
-	c.LA[1] += q * 2.5 * sin(t * 1.75 - 0.9)
-	c.RA[3] += q * 2.2 * n
-	c.LA[3] -= q * 2.2 * n
-	c.RE[1] += q * 3 * sin(t * 1.75 - 1.2)
-	c.LE[1] += q * 3 * sin(t * 1.75 - 1.4)
+	local n = sin(t * 1.9)
+	c.O[2] += q * 0.03 * n
+	c.O[1] += q * 0.06 * sin(t * 0.62)
+	c.T[1] += q * 1.8 * n
+	c.H[1] -= q * 1.3 * sin(t * 1.9 - 0.6)
+	c.H[2] += q * 2.5 * sin(t * 0.47)
+	c.RA[1] += q * 1.8 * sin(t * 1.9 - 0.8)
+	c.LA[1] += q * 1.8 * sin(t * 1.9 - 1.1)
+	c.RA[3] += q * 1.6 * n
+	c.LA[3] -= q * 1.6 * n
+	c.RE[1] += q * 2.2 * sin(t * 1.9 - 1.3)
+	c.LE[1] += q * 2.2 * sin(t * 1.9 - 1.6)
+end
+
+-- berdiri di atas awan: lutut meredam ayunan, badan menukik ke arah laju, lengan menyeimbangkan
+function Gerak:_dasarAwan(_, c)
+	local L = self.data.SikapAwan
+	if L then -- melaju: kedua lengan membuka seperti berselancar
+		for n, x in L do
+			local o = c[n]
+			for i = 1, 3 do
+				o[i] += (x[i] - o[i]) * self.m
+			end
+		end
+	end
+	catatLandas(self, c)
+	local t, m, v = self.waktu, self.m, self.v
+	c.O[2] -= 0.10 + 0.16 * m + 0.05 * sin(t * 1.6 - 0.9)
+	c.O[1] += 0.09 * sin(t * 0.8)
+	c.O[3] += 0.12 * m * -v.Z / 12
+	c.P[1] += v.Z * 1.0 + 1.2 * sin(t * 1.6)
+	c.P[3] -= v.X * 1.0 - 1.6 * sin(t * 0.8)
+	c.T[1] += v.Z * 0.5 + 2 * sin(t * 1.6 - 0.7)
+	c.T[3] += v.X * 0.45 - 2.2 * sin(t * 0.8 - 0.5)
+	c.T[2] += 3 * sin(t * 0.5)
+	c.H[1] -= v.Z * 1.15 - 1.5 * sin(t * 1.6 - 1.2)
+	c.H[3] += v.X * 0.5
+	c.H[2] += 3 * sin(t * 0.41)
+	c.RA[1] += v.Z * 1.5 + 3 * sin(t * 1.3)
+	c.LA[1] += v.Z * 1.5 + 3 * sin(t * 1.3 + 0.9)
+	c.RA[3] += 6 * m + 3 * sin(t * 1.1) + math.max(0, -v.X) * 1.6
+	c.LA[3] -= 6 * m + 3 * sin(t * 1.1 + 0.8) + math.max(0, v.X) * 1.6
+	c.RE[1] += 4 * sin(t * 1.3 - 0.8)
+	c.LE[1] += 4 * sin(t * 1.3 + 0.1)
+	c.RH[1] += 6 * sin(t * 1.3 - 1.5)
+	c.LH[1] += 6 * sin(t * 1.3 - 0.6)
+	c.FR[3] += 0.12 * m
+	c.FL[3] -= 0.12 * m
+	self.pitchFR = v.Z * 0.7 * m
+	self.pitchFL = self.pitchFR
 end
 
 function Gerak:_dasarLompat(dt, c)
+	catatLandas(self, c)
 	local v = self.v
 	local laju = v.Magnitude
 	local dir = laju > 0.05 and v / laju or V3(0, 0, -1)
@@ -489,6 +604,7 @@ function Gerak:_dasarLompat(dt, c)
 end
 
 function Gerak:_dasarMelayang(dt, c)
+	catatLandas(self, c)
 	local t = self.waktu
 	local v = self.v
 	local m = self.m
@@ -559,9 +675,11 @@ function Gerak:langkah(dt, vLokal, lajuPutar, luar)
 	self.ayun, self.dayun = V3(ax, 0, az), V3(dax, 0, daz)
 	self.belok, self.dbelok = pegas(self.belok, self.dbelok, math.clamp(lajuPutar or 0, -8, 8), 0.12, dt)
 
-	local c = salin(self.siaga)
+	local c = self:_mulaiPose()
 	self.pitchFL, self.pitchFR = 0, 0
-	if self.gaya == "Berjalan" then
+	if self.awan then
+		self:_dasarAwan(dt, c)
+	elseif self.gaya == "Berjalan" then
 		self:_dasarBerjalan(dt, c)
 	elseif self.gaya == "Lompat" then
 		self:_dasarLompat(dt, c)
@@ -582,16 +700,17 @@ function Gerak:langkah(dt, vLokal, lajuPutar, luar)
 	local a = self.aksi
 	if a then
 		local inf = a.kurva.Info
+		local susul = sin(pi * a.p) ^ 2
 		for _, s in SALURAN do
 			if not inf.AtasSaja or ATAS[s] then
 				local k = a.kurva[s]
-				local nilai = bacaKurva(k, a.p)
+				local nilai = bacaKurva(k, a.p + (TUNDA[s] or 0) * susul)
 				local dasar = c[s]
 				if inf.AtasSaja then
-					-- pertahankan ayunan jalan: tambahkan selisih gerakan dasar terhadap siaga
-					local s0 = self.siaga[s] or Pose.Nol
+					-- pertahankan ayunan jalan: tambahkan ayunannya saja di atas pose tangkis
+					local s0 = self.landas[s]
 					for i = 1, 3 do
-						dasar[i] = nilai[i] + (dasar[i] - s0[i]) * 0.45
+						dasar[i] = nilai[i] + (dasar[i] - s0[i]) * 0.4
 					end
 				elseif self.gaya == "Melayang" and (s == "RL" or s == "RK" or s == "RF" or s == "LL" or s == "LK" or s == "LF") then
 					local s0 = self.siaga[s] or Pose.Nol
@@ -610,6 +729,36 @@ function Gerak:langkah(dt, vLokal, lajuPutar, luar)
 			if self.gaya == "Melayang" then
 				c.O[2] += 0.85 + 0.06 * sin(self.waktu * 1.7)
 			end
+			if not inf.PorosTanah then -- saat menahan ancang-ancang badan tetap hidup, tidak membeku
+				local t = self.waktu
+				c.T[1] += 1.1 * sin(t * 2.6)
+				c.H[1] += 1.2 * sin(t * 2.6 - 0.8)
+				c.RA[1] += 1.4 * sin(t * 2.3 - 0.5)
+				c.LA[1] += 1.4 * sin(t * 2.3 + 0.6)
+			end
+			if self.awan then -- langkah di atas awan lebih pendek supaya kakinya tidak keluar dari awan
+				for i = 1, 3, 2 do
+					c.FR[i] *= 0.6
+					c.FL[i] *= 0.6
+					c.O[i] *= 0.7
+				end
+			end
+			local L = inf.Lari
+			if L and a.p > L[1] and a.p < L[2] then -- kaki berlari sendiri selama badan dipindah oleh J
+				local kuat = halus((a.p - L[1]) / 0.12) * halus((L[2] - a.p) / 0.12)
+				self.faseLari = ((self.faseLari or 0) + L[3] * dt) % 1
+				for i, s in { "FL", "FR" } do
+					local mj, naik, pitch = kakiLari(self.faseLari + i * 0.5, L[4] or 5.4, 0.4, 0.9)
+					c[s][1] += (0 - c[s][1]) * kuat
+					c[s][2] += (naik + 0.12 - c[s][2]) * kuat
+					c[s][3] += (-mj - c[s][3]) * kuat
+					self[i == 2 and "pitchFR" or "pitchFL"] = pitch * kuat
+				end
+				local w = 2 * pi * self.faseLari
+				c.P[2] -= 9 * cos(w) * kuat
+				c.T[2] += 20 * cos(w - 0.1) * kuat
+				c.O[2] -= 0.12 * cos(2 * w) * kuat
+			end
 		end
 		if a.arah and inf.Arah then -- elak / kena: badan miring sesuai arah
 			local g = math.sin(math.clamp(a.p, 0, 1) * pi)
@@ -627,6 +776,18 @@ function Gerak:langkah(dt, vLokal, lajuPutar, luar)
 		c.T[2] += 5 * g * sin(self.waktu * 71)
 	end
 
+	-- ketinggian awan: naik-turun halus, dan hilang saat petarungnya terkapar
+	local tujuAwan = self.awan and not (a and (TANPA_AWAN[a.id] and not (a.id == "Masuk" and a.p > 0.9) or string.sub(a.id, 1, 6) == "Korban")) and 1 or 0
+	self.awanY, self.dawanY = pegas(self.awanY, self.dawanY, tujuAwan, 0.09, dt)
+	if self.awanY > 0.001 then
+		self.tinggiAwan = self.awanY * (1.15 + 0.13 * sin(self.waktu * 1.6))
+		c.O[2] += self.tinggiAwan
+		c.FR[2] += self.tinggiAwan
+		c.FL[2] += self.tinggiAwan
+	else
+		self.tinggiAwan = 0
+	end
+
 	local kaku = self.data.Kaku
 	if kaku then -- badan kayu: lengkungan badan dipindah ke pinggul
 		for i = 1, 3 do
@@ -637,7 +798,21 @@ function Gerak:langkah(dt, vLokal, lajuPutar, luar)
 	end
 
 	-- pose -> orientasi global -> putaran relatif
-	local G, M, tuju = {}, {}, {}
+	self.pose = self.pose or { G = {}, M = {}, tuju = {} }
+	local G, M, tuju = self.pose.G, self.pose.M, self.pose.tuju
+	-- jalur: memindahkan dan memutar seluruh badan (adegan ultimate)
+	local jalur = I
+	if a and not a.kurva.Info.AtasSaja then
+		local fn = a.kurva.Info.Jalur
+		if fn then
+			jalur = fn(a.p)
+		end
+		local j, r = c.J, c.JR
+		if j[1] ~= 0 or j[2] ~= 0 or j[3] ~= 0 or r[1] ~= 0 or r[2] ~= 0 or r[3] ~= 0 then
+			jalur = jalur * CFrame.new(j[1], j[2], j[3]) * e2c(r)
+		end
+	end
+	self.jalurKini = jalur
 	local O = V3(c.O[1], c.O[2], c.O[3])
 	for _, j in Gerak.Sendi do
 		local ind = Gerak.Induk[j]
@@ -655,7 +830,7 @@ function Gerak:langkah(dt, vLokal, lajuPutar, luar)
 		else
 			-- R = putaran seluruh badan (jatuh, salto, berputar) dengan poros di tanah / di tengah badan
 			local poros = V3(0, (self.gaya == "Melayang" and not (a and a.kurva.Info.PorosTanah)) and 0 or self.spec.Bawah, 0)
-			tuju[j] = CFrame.new(poros) * e2c(c.R) * CFrame.new(-poros) * CFrame.new(O) * M[j]
+			tuju[j] = jalur * CFrame.new(poros) * e2c(c.R) * CFrame.new(-poros) * CFrame.new(O) * M[j]
 		end
 	end
 	if luar then -- sendi yang digerakkan animasi buatan sendiri (Animator) tidak ditimpa
@@ -701,7 +876,7 @@ end
 function Gerak:_susul(dt, tuju, luar)
 	local S = SUSUL[self.gaya]
 	local hasil = self.hasil
-	local n = math.clamp(math.ceil(dt * 200), 1, 8)
+	local n = math.clamp(math.ceil(dt * 170), 1, 8)
 	local h = dt / n
 	for _, j in Gerak.Sendi do
 		local p = S[j]
@@ -766,8 +941,7 @@ function Gerak:_ik(G, c, O)
 		G[s .. "UpperLeg"] = basis(dirU, kanan)
 		G[s .. "LowerLeg"] = basis(dirL, kanan)
 		local e = c[s == "Right" and "RF" or "LF"]
-		local lebih = jarak > maks and 0 or 0
-		G[s .. "Foot"] = CFrame.fromEulerAnglesYXZ(rad(e[1] + pitch + lebih), rad(e[2]), rad(e[3]))
+		G[s .. "Foot"] = CFrame.fromEulerAnglesYXZ(rad(e[1] + pitch), rad(e[2]), rad(e[3]))
 	end
 end
 
@@ -786,6 +960,11 @@ function Gerak:letak(j)
 		cf = cf * CFrame.new(ind and S[n] - S[ind] or S[n]) * (h[n] or I)
 	end
 	return cf * self.A[j]
+end
+
+function Gerak:pusat() -- letak pinggang terhadap akar badan, sudah termasuk lompatan dan jalur adegan
+	local t = self.hasil.LowerTorso
+	return t and t.Position or Vector3.zero
 end
 
 function Gerak:ambilJejak()

@@ -1,6 +1,6 @@
 --!nonstrict
 --[[
-	NAGA — naga petir milik Zeus (biru) dan Hades (merah). Muncul dari awan, melingkar di langit, lalu menukik menyambar lawan.
+	NAGA — naga petir milik Zeus (biru) dan Hades (merah). Muncul dari awan, lalu terbang mengikuti jalur yang diberikan pemanggilnya.
 	Kepala, ruas badan, dan ekornya mesh (ReplicatedStorage > ModelKarakter > AlatSkill). Badannya mengikuti jejak kepala, jadi selalu meliuk halus.
 	Hanya tampilan. Di HP ruasnya lebih sedikit dan tanpa petir tambahan.
 ]]
@@ -35,6 +35,7 @@ local function potong(nama, induk, warna, bahan)
 	p.Parent = induk
 	return p
 end
+-- -> { pos = letak kepalanya saat ini } (dipakai kamera adegan penutup)
 --[[ jalur(u) -> titik kepala untuk u = 0..1. o = { jalur, lama, warna, inti, skala, saat = { { u, fungsi(titik) }, ... } } ]]
 function Naga.terbang(o)
 	local ringan = Efek.padat < 0.6
@@ -88,10 +89,12 @@ function Naga.terbang(o)
 		jejak[i + 1] = a - d * (i * JARAK * 0.6)
 	end
 	local sudah, petirLalu = {}, 0
+	local pegangan = { pos = o.jalur(0) }
 	local ATAS = Vector3.yAxis
 	Kantor.tiapFrame(o.lama + 0.55, function(_, t)
 		local u = math.clamp(t / o.lama, 0, 1)
 		local pos = o.jalur(u)
+		pegangan.pos = pos
 		if (pos - jejak[1]).Magnitude > 0.12 then
 			table.insert(jejak, 1, pos)
 			if #jejak > 420 then
@@ -156,25 +159,6 @@ function Naga.terbang(o)
 	end, function()
 		m:Destroy()
 	end)
-end
--- melingkar di atas pusat, lalu menukik ke tujuan. tujuan() dibaca terus supaya tetap mengikuti lawan
-function Naga.menukik(pusat, tujuan, tinggi, putaran, uTukik, sudutAwal)
-	return function(u)
-		if u < uTukik then
-			local v = u / uTukik
-			local a = (sudutAwal or 0) + v * putaran * 2 * pi
-			local r = 9.5 - 3 * v
-			return pusat + V3(cos(a) * r, tinggi + 4 * (1 - v) + 1.3 * sin(a * 2), sin(a) * r)
-		end
-		local v = (u - uTukik) / (1 - uTukik)
-		local a = (sudutAwal or 0) + putaran * 2 * pi
-		local dari = pusat + V3(cos(a) * 6.5, tinggi + 1.3 * sin(a * 2), sin(a) * 6.5)
-		local singgung = V3(-sin(a), 0.25, cos(a)) * 8
-		local ke = tujuan()
-		local p1, p2 = dari + singgung, ke + V3(0, 8.5, 0)
-		local e = v * v * (1.6 - 0.6 * v)
-		local w = 1 - e
-		return dari * (w * w * w) + p1 * (3 * w * w * e) + p2 * (3 * w * e * e) + ke * (e * e * e)
-	end
+	return pegangan
 end
 return Naga

@@ -17,6 +17,7 @@ function Pajang.baru(vp, nama) -- vp = ViewportFrame -> fungsi langkah(dt, putar
 	local pamer = Pose.Pamer[nama]
 	if pamer then -- sikap khusus pajangan
 		gerak.siaga = table.clone(gerak.siaga)
+		gerak.diam = nil -- sikap pajangan tidak ditimpa rangkaian gestur diam
 		for k, v in pamer do
 			gerak.siaga[k] = v
 		end

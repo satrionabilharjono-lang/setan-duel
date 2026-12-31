@@ -356,7 +356,8 @@ function Rudal.ledakan(pos, mayor)
 		end)
 	end
 end
-function Rudal.jatuh(tujuan, dari, mayor, lama, saatTiba) -- dari = arah datangnya (mendatar), sedikit miring
+Rudal.TurunMiring = 0.42 -- tiap 1 stud turun, rudalnya datang dari sejauh ini ke belakang
+function Rudal.jatuh(tujuan, dari, mayor, lama, saatTiba, tinggi) -- dari = arah datangnya (mendatar), sedikit miring. tinggi = ketinggian mulai (kosong = dari luar layar)
 	local k = mayor and 1.95 or 1.45
 	local m = wadah("Rudal")
 	local atur, daftar = rakit(m, isiNuklir(mayor), k)
@@ -375,12 +376,17 @@ function Rudal.jatuh(tujuan, dari, mayor, lama, saatTiba) -- dari = arah datangn
 	local l = Instance.new("PointLight")
 	l.Color, l.Brightness, l.Range, l.Parent = rgb(255, 170, 90), 6, 26, ekor
 	sasaranLantai(tujuan, 7 * k, rgb(255, 58, 44), lama)
-	local arah = (V3(0, 1, 0) + dari * 0.42).Unit
+	local arah = (V3(0, 1, 0) + dari * Rudal.TurunMiring).Unit
+	local mulai = tinggi and tinggi / arah.Y - 4.6 * k or 78
 	local hadap = CFrame.lookAlong(Vector3.zero, arah:Cross(V3(dari.Z, 0, -dari.X)), arah) -- sumbu Y = ekor
 	local lalu = 0
 	tiapFrame(lama, function(u, t)
-		local s = 78 * (1 - u ^ 1.55) -- makin dekat makin cepat
+		local s = mulai * (1 - u ^ (tinggi and 1.9 or 1.55)) -- makin dekat makin cepat
 		local c = (hadap + tujuan + arah * (s + 4.6 * k)) * SUDUT(0, t * 1.6, 0)
+		if tinggi and u < 0.45 then -- baru lepas dari perut pesawat: masih mendatar, lalu menunduk
+			local v = 1 - halus(0, 0.45, u)
+			c = CFrame.new(c.Position) * (hadap:Lerp(CFrame.lookAlong(Vector3.zero, V3(0, 1, 0), dari), v)) * SUDUT(0, t * 1.6, 0)
+		end
 		atur(c)
 		tulis(c)
 		if t - lalu > (Efek.padat < 0.6 and 0.09 or 0.045) then
@@ -392,5 +398,54 @@ function Rudal.jatuh(tujuan, dari, mayor, lama, saatTiba) -- dari = arah datangn
 		Rudal.ledakan(tujuan, mayor)
 		saatTiba()
 	end)
+end
+
+------------------------------------------------------------------ PESAWAT PENGEBOM: badan gemuk, empat mesin, lampu berkedip. -Z = arah terbang
+function Rudal.pesawat(mayor) -- -> { atur(cf, t, pudar), buang() }
+	local BADAN, SAYAP, GELAP = mayor and rgb(96, 106, 74) or rgb(120, 124, 134), mayor and rgb(80, 88, 60) or rgb(98, 102, 112), rgb(40, 42, 48)
+	local m = wadah("Pesawat")
+	local DATAR = SUDUT(0, rad(90), 0)
+	local isi = {
+		{ SILINDER, V3(17, 3.2, 3.2), DATAR, BADAN, HALUS }, { "Lonjong", V3(3.2, 3.2, 5.6), CF(0, 0, -8.5), BADAN, HALUS }, { "Lonjong", V3(2.7, 2.7, 9), CF(0, 0.35, 8.5), BADAN, HALUS }, { "Lonjong", V3(2, 1.3, 2.6), CF(0, 1.1, -8.4), rgb(150, 200, 236), HALUS },
+		{ BALOK, V3(15, 0.4, 3.6), CF(-7.6, 0.4, 0.6) * SUDUT(0, rad(-13), rad(-3)), SAYAP, HALUS }, { BALOK, V3(15, 0.4, 3.6), CF(7.6, 0.4, 0.6) * SUDUT(0, rad(13), rad(3)), SAYAP, HALUS },
+		{ BALOK, V3(9.6, 0.3, 2.2), CF(0, 0.9, 11.4), SAYAP, HALUS }, { BALOK, V3(0.3, 4.6, 2.8), CF(0, 2.9, 11.2) * SUDUT(rad(-18), 0, 0), SAYAP, HALUS },
+		{ BALOK, V3(1.9, 0.2, 5.4), CF(0, -1.6, 0.4), GELAP, HALUS }, -- pintu bom
+		{ BOLA, V3(0.7, 0.7, 0.7), CF(-14.6, 0.9, 3.8), rgb(255, 50, 40), NEON }, { BOLA, V3(0.7, 0.7, 0.7), CF(14.6, 0.9, 3.8), rgb(80, 255, 120), NEON }, { BOLA, V3(0.6, 0.6, 0.6), CF(0, 5.2, 12), PUTIH, NEON },
+	}
+	local mesin = { -9.4, -5, 5, 9.4 }
+	for _, x in mesin do
+		table.insert(isi, { SILINDER, V3(3.4, 1.5, 1.5), CF(x, 0.1, -1.6 + math.abs(x) * 0.22) * DATAR, GELAP, LOGAM })
+	end
+	local atur, daftar = rakit(m, isi, 1)
+	local baling = {}
+	for i, x in mesin do
+		baling[i] = { p = bagian(m, SILINDER, V3(0.12, 3.5, 3.5), rgb(210, 214, 220), HALUS, 0.68), cf = CF(x, 0.1, -3.45 + math.abs(x) * 0.22) * DATAR }
+	end
+	local tepi = Instance.new("Highlight") -- garis tepi supaya bentuknya terbaca di langit malam
+	tepi.FillTransparency, tepi.OutlineColor, tepi.OutlineTransparency, tepi.DepthMode, tepi.Parent = 1, rgb(214, 224, 240), 0.35, Enum.HighlightDepthMode.Occluded, m
+	for _, i in { 5, 6 } do -- jejak putih dari kedua sayap
+		local a, b, t = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Trail")
+		a.Position, b.Position = V3(i == 5 and -6 or 6, 0.3, 1.8), V3(i == 5 and -6 or 6, -0.3, 1.8)
+		a.Parent, b.Parent = daftar[i].p, daftar[i].p
+		t.Attachment0, t.Attachment1, t.FaceCamera, t.Lifetime, t.LightInfluence = a, b, true, 0.9, 0.3
+		t.Color, t.Transparency = ColorSequence.new(rgb(226, 230, 238)), NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) })
+		t.Parent = daftar[i].p
+	end
+	return {
+		atur = function(cf, t, pudar)
+			atur(cf, pudar > 0 and pudar or nil)
+			tepi.OutlineTransparency = 0.35 + 0.65 * pudar
+			for i = 10, 12 do
+				daftar[i].p.Transparency = math.max(pudar, (t * 2.4 + i * 0.33) % 1 < 0.4 and 0 or 0.85)
+			end
+			for _, b in baling do
+				b.p.CFrame = cf * b.cf
+				b.p.Transparency = math.max(pudar, 0.62 + 0.14 * sin(t * 50))
+			end
+		end,
+		buang = function()
+			m:Destroy()
+		end,
+	}
 end
 return Rudal

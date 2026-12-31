@@ -15,7 +15,6 @@ local Efek = require(script.Parent.Efek)
 local Gambar = require(script.Parent.Gambar)
 local Slot = require(script.Parent.Slot)
 local Kantor = require(script.Parent.Kantor)
-local Naga = require(script.Parent.Naga)
 local Rudal = require(script.Parent.Rudal)
 local Skill = {}
 Skill.__index = Skill
@@ -146,9 +145,19 @@ end
 function Skill:lantai()
 	return (self.w.dasar * CF(0, self.w.spec.Bawah + 0.08, 0)).Position
 end
+function Skill:badan() -- pinggangnya saat ini, termasuk saat terbang di adegan penutup
+	return self.w.dasar * self.w.gerak:pusat()
+end
+function Skill:tanah() -- lantai tepat di bawah badannya
+	local p = self.w.gerak:pusat()
+	return (self.w.dasar * CF(p.X, self.w.spec.Bawah + 0.08, p.Z)).Position
+end
 function Skill:sasaran() -- dada lawan (atau titik di depan kalau tidak ada lawan)
 	local l = self.w.lawan
 	if l and l.dasar and l.akar.Parent then
+		if self.w.id == "Sinema" then -- di adegan penutup lawannya bisa sedang terlempar
+			return l.dasar * (l.gerak:pusat() + V3(0, 1, 0))
+		end
 		return (l.dasar * CF(0, 1, 0)).Position
 	end
 	return (self.w.dasar * CF(0, 1, -7)).Position
@@ -319,23 +328,6 @@ local function awanBadai(pusat, lama) -- awan gelap berputar di atas arena, berk
 		local a = i / 8 * 2 * pi
 		Efek.semburan(pusat + V3(cos(a) * 5, 13 + (i % 3) * 0.7, sin(a) * 5), { tekstur = ASAP, umur = lama, laju = 1.5, sebar = 180, besar = 5, akhir = 8, tembus = 0.35, warna = Color3.fromRGB(58, 66, 92), jumlah = 3, jatuh = 0, terang = 0, pengaruh = 0.6 })
 	end
-end
--- naga petir: muncul dari awan di atas arena, berputar, lalu menukik tepat saat pukulannya mendarat
-local function naga(s, lama, o)
-	local pusat = s.w.dasar.Position:Lerp(s:sasaran(), o.tengah or 0.4)
-	pusat = V3(pusat.X, s:lantai().Y, pusat.Z)
-	local h = s:depan()
-	Naga.terbang({
-		jalur = Naga.menukik(pusat, function()
-			return s:sasaran() - V3(0, 1.5, 0)
-		end, o.tinggi, o.putaran, o.tukik, math.atan2(-h.Z, -h.X) + (o.geser or 0)),
-		lama = lama, warna = s.K.Aura, inti = s.K.Emas and s.K.Emas:Lerp(PUTIH, 0.35) or nil, skala = o.skala,
-		saat = { { o.tukik, function(pos)
-			Efek.suara("Guntur", pos, 1.2, s.nama)
-			Efek.getar(0.6)
-			lampu(pos, s.K.Aura, 9, 40, 0.5)
-		end } },
-	})
 end
 local function lembing(induk, w) -- lembing petir: ruas neon berliku. w = warnanya
 	local TITIK = { V3(0, -2.3, 0), V3(0.17, -1.2, 0), V3(-0.15, -0.75, 0), V3(0.14, 0.25, 0), V3(-0.13, 0.65, 0), V3(0.05, 1.7, 0), V3(0, 2.6, 0) }
@@ -550,7 +542,7 @@ end
 local KHAS
 local PICU = {
 	TungTung = {
-		Ultimate = { { 0.24, ketuk }, { 0.46, ketuk } },
+		Ultimate = { { 0.24, ketuk }, { 0.46, ketuk } }, -- isi Sinema semua karakter (kecuali Akang) ada di Penutup.luau
 		Menang = { { 0.2, ketuk }, { 0.37, ketuk }, { 0.54, ketuk } },
 	},
 	Ustadz = {
@@ -588,20 +580,17 @@ local PICU = {
 				Efek.semburan(a, { arah = s:depan(), umur = 0.4, laju = 58, sebar = 20, besar = 0.55, warna = emas(s), jumlah = 30, jatuh = 0 })
 			end },
 		},
-		Sinema = {
-			{ 0.4, kumpul },
-			{ 0.9, function(s) tiangCahaya(s:sasaran() - V3(0, 3, 0), fajar(s), 0.7) end },
-			{ 1.5, kumpul },
-			{ 1.97, function(s)
-				local a = s:telapak("RightHand").Position:Lerp(s:telapak("LeftHand").Position, 0.5)
-				gelombangMaju(a, s:depan(), 12, fajar(s), 0.42, 10)
-				lampu(a, emas(s), 8, 26, 0.45)
-			end },
-		},
 		Menang = { { 0.35, function(s) tiangCahaya(s:lantai(), fajar(s), 1.4) end } },
 	},
 	Dukun = {
 		Berat = {
+			{ 0.02, function(s) -- suara meludah: dimulai 0,42 detik sebelum semburannya keluar
+				task.delay(math.max(s.K.Serangan.Berat.Kena[1] - 0.44, 0), function()
+					if s.w.id == "Berat" then
+						Efek.suara("Sembur", s:mulut().Position, nil, s.nama)
+					end
+				end)
+			end },
 			{ 0.97, function(s) -- sembur air kembang
 				local a, h = s:mulut().Position, s:depan()
 				Efek.semburan(a, { arah = h, umur = 0.45, laju = 44, sebar = 15, besar = 0.38, akhir = 0.12, warna = Color3.fromRGB(196, 226, 240), jumlah = 40, hambat = 2.5, jatuh = -14, terang = 0.5 })
@@ -641,19 +630,6 @@ local PICU = {
 			{ 0.14, function(s) Efek.suara("Tawa", s.w.dasar.Position, 0.8, s.nama) end },
 			{ 0.55, function(s) cincinLantai(s:lantai(), 5, MERAH.Warna, 0.5); kilauEmas(s:lantai() + V3(0, 1, 0), 14, 10) end },
 			{ 0.9, function(s) Efek.debu(s:lantai(), 1.4) end },
-		},
-		Sinema = {
-			{ 1, function(s) Skill.koin(s:sasaran(), 6, 0.9); kilauEmas(s:sasaran(), 10) end },
-			{ 2, function(s) Skill.koin(s:sasaran(), 6, 0.9); kilauEmas(s:sasaran(), 10) end },
-			{ 3, function(s) Skill.koin(s:sasaran(), 8, 1); kilauEmas(s:sasaran(), 12) end },
-			{ 3.25, function(s) cincinLantai(s:lantai(), 5, EMASKOIN, 0.45); Efek.debu(s:lantai(), 1.5) end },
-			{ 4, function(s) -- kantong koin pecah: semburan emas
-				local a = s:sasaran() - V3(0, 1.5, 0)
-				Skill.koin(a, 34, 1.9, nil, s:lantai().Y + 0.2)
-				kilauEmas(a, 40, 30)
-				tiangCahaya(s:lantai() + s:depan() * 4.6, EMASKOIN, 0.4)
-				Efek.gelombang(s:lantai() + s:depan() * 3, 11, EMASKOIN, 0.7, 0.4)
-			end },
 		},
 		Menang = {
 			{ 0.52, function(s) Efek.suara("Tawa", s.w.dasar.Position, nil, s.nama) end }, -- Tuyul
@@ -725,7 +701,7 @@ local PICU = {
 			{ 0.62, function(s) aliran(s, "RightHand", 2) end },
 		},
 		Ultimate = {
-			{ 0.06, function(s) awanBadai(s.w.dasar.Position, 2); Efek.suara("Guntur", s.w.dasar.Position, 1, s.nama); naga(s, 1.24 * 0.94, { tinggi = 7.5, putaran = 0.62, tukik = 0.66, skala = 1.15, tengah = 0.2, geser = -0.6 }) end },
+			{ 0.06, function(s) awanBadai(s.w.dasar.Position, 2); Efek.suara("Guntur", s.w.dasar.Position, 1, s.nama) end },
 			{ 0.3, function(s) for _, j in { "RightHand", "LeftHand" } do local a = s:telapak(j).Position; Efek.petir(a + V3(0, 14, 0), a, s.K.Aura, 0.15, 0.3, 2) end; lampu(s.w.dasar.Position + V3(0, 3, 0), s.K.Aura, 8, 26, 0.6) end },
 			{ 0.56, function(s) for _, j in { "RightHand", "LeftHand" } do aliran(s, j, 3) end; cincinLantai(s:lantai(), 6, s.K.Aura, 0.6) end },
 			{ 0.97, function(s)
@@ -736,12 +712,6 @@ local PICU = {
 				Efek.tanah(l + h * 2.6, 7, s.K.Aura)
 				Efek.getar(Config.Rasa.GuncangBerat)
 			end },
-		},
-		Sinema = {
-			{ 0.2, function(s) awanBadai(s:sasaran(), 3) end },
-			{ 1, function(s) naga(s, 1.55, { tinggi = 9.5, putaran = 1.35, tukik = 0.68, skala = 1.75 }) end }, -- naga besar mengitari arena, menukik di hantaman terakhir
-			{ 3.4, function(s) for _, j in { "RightHand", "LeftHand" } do local a = s:telapak(j).Position; Efek.petir(a + V3(0, 14, 0), a, s.K.Emas, 0.16, 0.34, 3) end; Efek.suara("Guntur", s.w.dasar.Position, 1.3, s.nama) end },
-			{ 3.7, function(s) for _, j in { "RightHand", "LeftHand" } do aliran(s, j, 3) end end },
 		},
 		Menang = { { 0.34, function(s) local a = s:telapak("RightHand").Position; Efek.petir(a + V3(0, 16, 0), a, s.K.Aura, 0.17, 0.4, 3); lampu(a, s.K.Aura, 8, 26, 0.6); Efek.suara("Guntur", a, 0.9, s.nama) end }, { 0.62, function(s) aliran(s, "RightHand", 3) end } },
 	},
@@ -763,18 +733,6 @@ local PICU = {
 			{ 0.1, function(s) Efek.suara("Sirene", s.w.dasar.Position, 1, s.nama); cincinLantai(s:lantai(), 6, s.K.Aura, 0.7) end },
 			{ 0.6, function(s) cincinLantai(s:lantai(), 9, s.K.Aura, 0.6); Efek.getar(0.25) end },
 			{ 0.97, function(s) gelombangMaju(s:telapak("RightHand").Position, s:depan(), 6, s.K.Aura, 0.34, 5) end },
-		},
-		Sinema = { -- pukulan ke-1, 2, 3 = digebuk. Rudalnya mendarat tepat di hantaman ke-4
-			{ 2.98, function(s) gelombangMaju(s:telapak("RightHand").Position, s:depan() + V3(0, 0.6, 0), 5, s.K.Aura, 0.35, 5) end },
-			{ 3.16, function(s) Efek.suara("Sirene", s.w.dasar.Position, 1.2, s.nama) end },
-			{ 3.28, function(s)
-				local t, mayor = s:sasaran(), s.nama == "MayorDauf"
-				t = V3(t.X, s:lantai().Y, t.Z)
-				Efek.suara("Rudal", t, 1.2, s.nama)
-				Rudal.jatuh(t, s:depan(), mayor, 0.72 * 1.8, function()
-					Efek.suara("Nuklir", t, 1.4, s.nama)
-				end)
-			end },
 		},
 		Menang = { { 0.5, function(s) Kantor.kertas(s.w.dasar.Position + V3(0, 5, 0), 18) end } },
 	},
@@ -829,6 +787,14 @@ local PICU = {
 }
 
 -- efek khas skin lain: lihat SkillSkin.luau
+local PENUTUP = require(script.Parent.Penutup)({ koin = Skill.koin, kilau = kilauEmas, lampu = lampu, tiang = tiangCahaya, cincin = cincinLantai, maju = gelombangMaju, cakar = bekasCakar, alat = alat, kumpul = kumpul, aliran = aliran })
+for id, daftar in PENUTUP.Sinema do
+	PICU[id] = PICU[id] or {}
+	PICU[id].Sinema = daftar
+end
+for _, x in PENUTUP.Sinema.Kuntilanak do
+	table.insert(PICU.KuntilanakMerah.Sinema, x)
+end
 PICU.MayorDauf.Ultimate, PICU.MayorDauf.Sinema = PICU.Rasdi.Ultimate, PICU.Rasdi.Sinema
 KHAS = require(script.Parent.SkillSkin)({ koin = Skill.koin, kilau = kilauEmas, lampu = lampu, tiang = tiangCahaya, cincin = cincinLantai, maju = gelombangMaju, cakar = bekasCakar })
 for id, d in KHAS.Baku do
@@ -848,51 +814,6 @@ for id, d in KHAS.Tambah do -- efek karakter aslinya, ditambah milik skin
 	PICU[id] = gabung
 end
 Config.turun(PICU)
-
------------------------------------------------------------------- keris terbang
-local JUMLAH_KERIS = 5
-function Skill:_kerisTerbang(p, sinema)
-	if not p then
-		if self.terbang then
-			for _, k in self.terbang do
-				k(nil)
-			end
-		end
-		return
-	end
-	if not self.terbang then
-		self.terbang = {}
-		for i = 1, JUMLAH_KERIS do
-			self.terbang[i] = alat("Keris", self.w.model, 1.25)
-		end
-		self.asalTerbang = {}
-	end
-	local pusat = self.w.dasar.Position
-	local tuju = self:sasaran()
-	for i, atur in self.terbang do
-		-- pembuka: keris ke-1 dilempar (digambar sebagai benda terbang). Penutup: keris ke-2 dst. melesat di tiap hantaman
-		local muncul = sinema and 1 or halus(0.12 + i * 0.06, 0.42 + i * 0.06, p) * (1 - halus(1.25, 1.6, p))
-		local hantam = sinema and i - 1 or math.huge
-		if muncul <= 0.01 or p > hantam + 0.12 or (i == 1 and (sinema or p > 0.97)) then
-			atur(nil)
-			self.asalTerbang[i] = nil
-		else
-			local a = i / JUMLAH_KERIS * 2 * pi + self.t * 1.7
-			local r = 2.6 + 0.25 * sin(self.t * 3 + i)
-			local melayang = pusat + V3(cos(a) * r, 2.2 + 2.9 * muncul + 0.2 * sin(self.t * 4 + i * 2), sin(a) * r)
-			local u = sinema and halus(hantam - 0.3, hantam, p) or 0
-			if u <= 0 then
-				self.asalTerbang[i] = melayang
-				local arah = tuju - melayang
-				atur(CFrame.lookAlong(melayang, arah.Magnitude > 0.1 and arah.Unit or self:depan()) * SUDUT(rad(-90), 0, 0), 1 - muncul)
-			else -- melesat ke lawan
-				local asal = self.asalTerbang[i] or melayang
-				local titik = asal:Lerp(tuju, u * u * 0.94)
-				atur(CFrame.lookAlong(titik, (tuju - asal).Unit) * SUDUT(rad(-90), 0, 0) * SUDUT(0, self.t * 22, 0), 0)
-			end
-		end
-	end
-end
 
 ------------------------------------------------------------------ tiap frame (dipanggil dari Wujud setelah sendi digerakkan)
 function Skill:langkah(dt)
@@ -919,12 +840,11 @@ function Skill:langkah(dt)
 	self.lalu = p
 
 	if self.asli == "Dukun" then
-		local ult = (id == "Ultimate" or id == "Sinema") and p < (id == "Sinema" and 4.2 or 1.7)
+		local ult = (id == "Ultimate" or id == "Sinema") and p < (id == "Sinema" and 4.7 or 1.7)
 		local pegang = self:telapak("RightHand") * SUDUT(rad(-90), 0, 0)
 		local hilang = ult and (id == "Sinema" and 1 or halus(0.05, 0.2, p) * (1 - halus(1.4, 1.65, p))) or 0 -- keris di tangan ikut terbang
 		self.keris(hilang < 0.98 and w.transparan < 0.6 and pegang or nil, math.max(hilang, w.transparan))
 		self.jejakPart.CFrame = pegang
-		self:_kerisTerbang(ult and p or nil, id == "Sinema")
 		if id == "Jurus" and p > 0.12 and p < 1.5 then
 			local b = self:telapak("LeftHand") * CF(0, -0.08, 0) * SUDUT(rad(-90), 0, 0) * SUDUT(0, rad(20), 0) * CF(0, 0.1, 0)
 			local t = math.max(1 - halus(0.12, 0.3, p), halus(1.38, 1.5, p))
@@ -948,6 +868,10 @@ function Skill:langkah(dt)
 	end
 	if self.asli == "Zeus" then
 		self:_langkahZeus(id, p, dt)
+	end
+	local terus = PENUTUP.Langkah[self.asli]
+	if terus then
+		terus(self, id, p, dt)
 	end
 	self:_susulan(dt)
 end
@@ -1074,8 +998,8 @@ function Skill.pukul(d, nama, w, kaki, hadap)
 	local K = Config.Karakter[nama]
 	nama = Config.dasar(nama)
 	if nama == "TungTung" then
-		if d.gerak == "Berat" or d.gerak == "Jurus" or (d.gerak == "Sinema" and d.akhir) then
-			local besar = d.gerak == "Sinema" or (d.gerak == "Jurus" and d.akhir)
+		if d.gerak == "Berat" or d.gerak == "Jurus" then
+			local besar = d.gerak == "Jurus" and d.akhir
 			Efek.tanah(kaki + hadap * 3, besar and 9 or d.gerak == "Berat" and 5.5 or 3, K.Aura)
 			Efek.getar(Config.Rasa.GuncangBerat * (besar and 1 or 0.6))
 		end
@@ -1118,9 +1042,6 @@ function Skill.pukul(d, nama, w, kaki, hadap)
 			sambar(t, kaki.Y, besar, K)
 			Efek.suara("Sambar", t, d.akhir and 1.1 or 0.9, w.nama)
 			Efek.getar(Config.Rasa.GuncangBerat * (besar > 1.5 and 1.2 or 0.6))
-			if d.gerak == "Sinema" and d.akhir then
-				Efek.tanah(kaki + hadap * 4, 9, K.Aura)
-			end
 		end
 		return true
 	end

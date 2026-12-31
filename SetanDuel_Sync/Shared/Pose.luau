@@ -6,6 +6,10 @@
 	  P pinggul, T badan atas, H kepala | X- condong ke depan, Y+ menoleh kiri, Z- miring kanan
 	  RA/LA lengan atas | X+ angkat ke depan, Y silang badan (kanan +, kiri -), Z buka ke samping (kanan +, kiri -)
 	  RE/LE siku X+ menekuk, RH/LH tangan
+	  J = pindahkan seluruh badan {kanan, atas, belakang} stud, JR = putar seluruh badan dengan poros di pinggang (salto, terbang)
+
+	Diam  = rangkaian gestur saat berdiri: { Lama = detik, {bagian 0..1, pose}, ... }, berulang terus.
+	Jalan = cara jalan: Sikap = letak lengan saat bergerak, sisanya angka gaya (daftar lengkapnya JALAN di modul Gerak).
 ]]
 local Pose = { Nol = { 0, 0, 0 } }
 
@@ -284,6 +288,18 @@ Pose.Karakter.Genderuwo = G
 G.Siaga = dua({ O = { 0, -0.14, 0 }, P = { -4, 0, 0 }, T = { -10, 0, 0 }, H = { 8, 0, 0 }, RA = { 12, 0, 20 }, RE = { 32, 0, 0 }, RH = { -6, 0, 0 }, FR = { 0.16, 0, 0 } })
 G.Siaga.FR = { 0.16, 0, 0.35 }
 G.Siaga.FL = { -0.16, 0, -0.35 }
+G.Jalan = { langkah = 1.1, tapak = 0.52, angkat = 0.7, pantul = 0.2, goyang = 0.24, pinggul = 12, bahu = 20, miring = 7, condong = 13, ayun = 34, siku = 14, silang = 16, -- raksasa: langkah panjang, bahu mengayun, badan membungkuk
+	Sikap = { RA = { 4, 6, 24 }, RE = { 42, 0, 0 }, LA = { 4, -6, -24 }, LE = { 42, 0, 0 } } }
+G.Diam = { Lama = 9.5, -- bernapas berat, menggaruk dada, mengepal, mendengus ke lawan
+	{ 0, dua({ O = { 0, -0.18, 0 }, T = { -12, 0, 0 }, H = { 10, 0, 0 }, RA = { 6, 0, 24 }, RE = { 26, 0, 0 } }) },
+	{ 0.14, dua({ O = { -0.22, -0.1, 0 }, P = { -4, 5, 3 }, T = { -6, 6, -2 }, H = { 4, -10, 4 }, RA = { 4, 0, 30 }, RE = { 20, 0, 0 } }) },
+	{ 0.30, { O = { -0.25, -0.2, 0 }, T = { -12, 10, 0 }, H = { -2, -14, 0 }, RA = { 26, 46, 10 }, RE = { 92, 0, 0 }, RH = { 10, 0, 0 }, LA = { 0, 0, -26 }, LE = { 28, 0, 0 } } },
+	{ 0.35, { RA = { 20, 46, 12 }, RE = { 100, 0, 0 } } }, { 0.40, { RA = { 28, 46, 10 }, RE = { 90, 0, 0 } } }, { 0.45, { RA = { 20, 46, 12 }, RE = { 100, 0, 0 } } },
+	{ 0.60, dua({ O = { 0.24, -0.16, 0 }, P = { -4, -6, -3 }, T = { -8, -8, 2 }, H = { 6, 14, -4 }, RA = { 14, 0, 26 }, RE = { 60, 0, 0 }, RH = { -16, 0, 0 } }) },
+	{ 0.74, dua({ O = { 0.05, -0.34, -0.1 }, T = { -22, 0, 0 }, H = { 22, 0, 0 }, RA = { 24, 0, 32 }, RE = { 70, 0, 0 }, RH = { -20, 0, 0 } }) },
+	{ 0.80, dua({ O = { 0, -0.3, -0.16 }, T = { -24, 0, 0 }, H = { 26, 0, 0 }, RA = { 28, 0, 36 }, RE = { 64, 0, 0 } }) },
+	{ 1, dua({ O = { 0, -0.18, 0 }, T = { -12, 0, 0 }, H = { 10, 0, 0 }, RA = { 6, 0, 24 }, RE = { 26, 0, 0 } }) },
+}
 G.Tangkis = { AtasSaja = true, Tahan = true, { 1, dua({ T = { -16, 0, 0 }, H = { -6, 0, 0 }, RA = { 82, 30, 8 }, RE = { 96, 0, 0 }, RH = { 10, 0, 0 } }) } }
 G.Parry = {
 	{ 0.3, { P = { -2, 16, 0 }, T = { -8, 34, 0 }, H = { 2, -30, 0 }, RA = { 88, 46, 0 }, RE = { 50, 0, 0 }, LA = { 0, 0, -36 }, O = { 0, -0.5, -0.3 }, FR = { 0.16, 0, -0.5 } } },
@@ -364,6 +380,18 @@ TT.Kaku = 0.30 -- badan kayu tidak melengkung: sebagian besar gerak badan dipind
 TT.Siaga = dua({ O = { 0, -0.10, 0 }, P = { -2, 0, 0 }, T = { -4, 0, 0 }, RA = { 26, 0, 16 }, RE = { 62, 0, 0 }, FR = { 0.12, 0, 0.3 } })
 TT.Siaga.FR, TT.Siaga.FL = { 0.14, 0, 0.28 }, { -0.12, 0, -0.28 }
 TT.Siaga.RH = { -20, -40, 0 }
+TT.Jalan = { langkah = 0.86, tapak = 0.5, angkat = 0.6, pantul = 0.16, goyang = 0.16, pinggul = 14, bahu = 8, miring = 7, condong = 5, ayun = 34, kanan = 0.35, -- badan kayu: berjalan terhuyung, pentungan dipanggul
+	Sikap = { RA = { 34, 12, 10 }, RE = { 112, 0, 0 }, RH = { 0, 0, 0 }, LA = { 0, 0, -16 }, LE = { 46, 0, 0 } } }
+TT.Diam = { Lama = 9, -- mengetuk-ngetuk telapak kiri dengan pentungan, menoleh, memanggulnya, lalu turun lagi
+	{ 0, { O = { -0.05, -0.12, 0 }, RA = { 34, 26, 8 }, RE = { 74, 0, 0 }, RH = { -46, -30, 0 }, LA = { 40, -26, -4 }, LE = { 66, 0, 0 } } },
+	{ 0.06, { RA = { 46, 24, 10 }, RE = { 92, 0, 0 }, RH = { -20, -30, 0 } } }, { 0.10, { RA = { 34, 28, 8 }, RE = { 70, 0, 0 }, RH = { -52, -30, 0 }, P = { -2, 3, 0 } } },
+	{ 0.16, { RA = { 46, 24, 10 }, RE = { 92, 0, 0 }, RH = { -20, -30, 0 } } }, { 0.20, { RA = { 34, 28, 8 }, RE = { 70, 0, 0 }, RH = { -52, -30, 0 }, LA = { 38, -28, -4 } } },
+	{ 0.30, { P = { -2, 14, 3 }, O = { -0.18, -0.14, 0 }, H = { 0, 40, 0 }, RA = { 40, 20, 10 }, RE = { 84, 0, 0 } } },
+	{ 0.44, { P = { -2, -14, -3 }, O = { 0.2, -0.12, 0 }, H = { 0, -40, 0 }, RA = { 56, 0, 24 }, RE = { 124, 0, 0 }, RH = { 10, -10, 0 }, LA = { 6, 0, -24 }, LE = { 40, 0, 0 } } },
+	{ 0.62, { P = { 2, 0, 4 }, O = { 0.1, -0.06, 0 }, H = { 6, 0, 10 }, RA = { 60, 0, 22 }, RE = { 128, 0, 0 }, RH = { 10, -10, 0 }, LA = { 0, 0, -20 }, LE = { 34, 0, 0 } } },
+	{ 0.80, { P = { -4, 6, -2 }, O = { -0.12, -0.2, 0 }, H = { -4, -8, 0 }, RA = { 30, 6, 18 }, RE = { 70, 0, 0 }, RH = { -30, -30, 0 }, LA = { 24, -10, -10 }, LE = { 56, 0, 0 } } },
+	{ 1, { O = { -0.05, -0.12, 0 }, RA = { 34, 26, 8 }, RE = { 74, 0, 0 }, RH = { -46, -30, 0 }, LA = { 40, -26, -4 }, LE = { 66, 0, 0 } } },
+}
 TT.Tangkis = { AtasSaja = true, Tahan = true, { 1, { T = { -10, 14, 0 }, RA = { 84, 38, 0 }, RE = { 66, 0, 0 }, RH = { 0, 0, -58 }, LA = { 74, -30, -6 }, LE = { 70, 0, 0 } } } }
 TT.Parry = {
 	{ 0.3, { P = { 0, 26, 0 }, T = { -8, 20, 0 }, RA = { 98, 46, 0 }, RE = { 20, 0, 0 }, RH = { -40, 0, -20 }, LA = { 6, 0, -40 }, O = { 0, -0.3, -0.3 } } },
@@ -422,9 +450,20 @@ TT.Masuk = { -- tiga ketukan dari dalam gelap, memutar pentungan, lalu menunjuk 
 ------------------------------------------------------------------ USTADZ (silat telapak, tenang)
 local Uz = {}
 Pose.Karakter.Ustadz = Uz
-Uz.Langkah = 0.72 -- langkah pendek supaya sarung tidak tertarik
+Uz.Jalan = { langkah = 0.72, tapak = 0.52, angkat = 0.42, pantul = 0.08, goyang = 0.07, pinggul = 7, bahu = 11, miring = 2.5, condong = 6, ayun = 30, siku = 12, kiri = 0.25, -- langkah pendek supaya sarung tidak tertarik; tangan kiri mengangkat ujung sarung
+	Sikap = { RA = { 2, 4, 9 }, RE = { 46, 0, 0 }, RH = { 6, 0, 0 }, LA = { 6, -10, -8 }, LE = { 34, 0, 0 }, LH = { 0, 0, 0 } } }
 Uz.Siaga = dua({ O = { 0, -0.10, 0 }, P = { -2, 0, 0 }, T = { -3, -8, 0 }, H = { 0, 8, 0 }, RA = { 34, 6, 8 }, RE = { 72, 0, 0 }, RH = { 24, 0, 0 } })
-Uz.Siaga.LA, Uz.Siaga.LE, Uz.Siaga.LH = { 52, -8, -8 }, { 58, 0, 0 }, { 40, 0, 0 }
+Uz.Siaga.LA, Uz.Siaga.LE, Uz.Siaga.LH = { 40, -10, -8 }, { 66, 0, 0 }, { 40, 0, 0 }
+Uz.Diam = { Lama = 11, -- tangan bersedekap di perut, memutar tasbih, mengusap dada, lalu membuka telapak dengan tenang
+	{ 0, { O = { 0, -0.05, 0 }, T = { 0, -4, 0 }, H = { -6, 4, 0 }, RA = { 22, 34, 6 }, RE = { 88, 0, 0 }, RH = { 6, 0, 0 }, LA = { 20, -32, -6 }, LE = { 84, 0, 0 }, LH = { 6, 0, 0 } } },
+	{ 0.10, { H = { -9, 2, 0 }, RA = { 25, 34, 6 }, RE = { 92, 0, 0 }, RH = { 14, 0, 0 }, O = { 0.08, -0.05, 0 } } }, { 0.18, { H = { -5, 5, 0 }, RA = { 22, 33, 6 }, RE = { 87, 0, 0 }, RH = { 4, 0, 0 } } },
+	{ 0.26, { H = { -9, 2, 2 }, RA = { 25, 34, 6 }, RE = { 92, 0, 0 }, RH = { 14, 0, 0 }, O = { 0.12, -0.06, 0 } } },
+	{ 0.38, { T = { 4, -10, 0 }, H = { 4, 10, 0 }, RA = { 46, 30, 6 }, RE = { 104, 0, 0 }, RH = { 10, 0, 0 }, LA = { 4, -8, -14 }, LE = { 40, 0, 0 }, O = { 0.02, -0.02, 0 } } },
+	{ 0.50, { T = { 2, 6, 0 }, H = { 2, -6, 0 }, RA = { 30, 6, 14 }, RE = { 66, 0, 0 }, RH = { -20, 0, 0 }, LA = { 2, -4, -14 }, LE = { 34, 0, 0 }, O = { -0.12, -0.05, 0 } } },
+	{ 0.62, { T = { 0, 8, 0 }, H = { 0, -8, 0 }, RA = { 6, 0, 13 }, RE = { 26, 0, 0 }, RH = { 0, 0, 0 }, LA = { 24, -20, -8 }, LE = { 70, 0, 0 }, O = { -0.14, -0.06, 0 } } },
+	{ 0.80, dua({ T = { 2, 0, 0 }, H = { 4, 0, 0 }, RA = { 26, 8, 12 }, RE = { 60, 0, 0 }, RH = { -14, 0, 0 }, O = { 0, -0.02, 0 } }) },
+	{ 1, { O = { 0, -0.05, 0 }, T = { 0, -4, 0 }, H = { -6, 4, 0 }, RA = { 22, 34, 6 }, RE = { 88, 0, 0 }, RH = { 6, 0, 0 }, LA = { 20, -32, -6 }, LE = { 84, 0, 0 }, LH = { 6, 0, 0 } } },
+}
 Uz.Siaga.FR, Uz.Siaga.FL = { 0.12, 0, 0.3 }, { -0.12, 0, -0.32 }
 Uz.Tangkis = { AtasSaja = true, Tahan = true, { 1, dua({ T = { -10, 0, 0 }, H = { -6, 0, 0 }, RA = { 76, 30, 4 }, RE = { 84, 0, 0 }, RH = { 26, 0, 0 } }) } }
 Uz.Parry = {
@@ -476,9 +515,23 @@ Uz.Masuk = { -- membelakangi cahaya fajar, berbalik tenang, lalu menghembus kabu
 ------------------------------------------------------------------ DUKUN (membungkuk, licik, keris di tangan kanan)
 local Dk = {}
 Pose.Karakter.Dukun = Dk
-Dk.Langkah = 0.72
+Dk.Jalan = { langkah = 0.74, tapak = 0.54, angkat = 0.5, pantul = 0.1, goyang = 0.14, pinggul = 10, bahu = 13, miring = 5, condong = 15, ayun = 26, siku = 12, -- berlari kecil sambil membungkuk, keris diseret rendah
+	Sikap = { RA = { -10, 0, 18 }, RE = { 40, 0, 0 }, RH = { -30, 0, 0 }, LA = { 26, -16, -8 }, LE = { 84, 0, 0 }, LH = { 0, 0, 0 } } }
 Dk.Siaga = dua({ O = { 0, -0.16, 0 }, P = { -6, 0, 0 }, T = { -14, -10, 0 }, H = { 12, 10, 4 }, RA = { 30, 0, 14 }, RE = { 74, 0, 0 }, RH = { -14, 0, 0 } })
-Dk.Siaga.LA, Dk.Siaga.LE, Dk.Siaga.LH = { 48, -6, -14 }, { 66, 0, 0 }, { 26, 0, 0 }
+Dk.Siaga.LA, Dk.Siaga.LE, Dk.Siaga.LH = { 38, -10, -14 }, { 78, 0, 0 }, { 26, 0, 0 }
+Dk.Diam = { Lama = 10.5, -- mengelus jenggot, mengintip ke samping, memutar keris di depan muka, lalu komat-kamit sambil bergoyang
+	{ 0, { O = { -0.12, -0.2, 0 }, P = { -6, 4, 2 }, T = { -14, 8, 0 }, H = { 8, -10, 6 }, RA = { 4, 0, 22 }, RE = { 44, 0, 0 }, RH = { -30, 0, 0 }, LA = { 44, -40, 0 }, LE = { 120, 0, 0 }, LH = { 0, 0, 0 } } },
+	{ 0.07, { LA = { 36, -38, 0 }, LE = { 112, 0, 0 }, LH = { -24, 0, 0 }, H = { 12, -12, 8 } } }, { 0.13, { LA = { 45, -40, 0 }, LE = { 122, 0, 0 }, LH = { 0, 0, 0 } } },
+	{ 0.20, { LA = { 35, -38, 0 }, LE = { 110, 0, 0 }, LH = { -26, 0, 0 }, H = { 6, -16, 10 }, RA = { 0, 0, 26 } } },
+	{ 0.31, { O = { 0.2, -0.26, 0 }, P = { -7, -10, -3 }, T = { -18, -16, 0 }, H = { 10, 34, -8 }, RA = { 16, 0, 24 }, RE = { 66, 0, 0 }, RH = { -20, 0, 0 }, LA = { 20, -10, -20 }, LE = { 70, 0, 0 }, LH = { 0, 0, 0 } } },
+	{ 0.44, { O = { 0.1, -0.12, 0 }, P = { -4, -6, 0 }, T = { -8, -10, 0 }, H = { 2, 10, 4 }, RA = { 58, 14, 8 }, RE = { 96, 0, 0 }, RH = { 10, 40, 0 }, LA = { 30, -8, -22 }, LE = { 84, 0, 0 }, LH = { 30, 0, 0 } } },
+	{ 0.53, { RA = { 62, 18, 6 }, RE = { 90, 0, 0 }, RH = { -20, -50, 0 }, H = { -2, 4, -6 }, LA = { 40, -16, -18 }, LE = { 70, 0, 0 }, LH = { 0, 0, 0 } } },
+	{ 0.63, { O = { -0.05, -0.18, 0 }, T = { -14, 0, 0 }, H = { -4, 0, 0 }, RA = { 52, 26, 8 }, RE = { 100, 0, 0 }, RH = { 0, 0, 0 }, LA = { 52, -28, -6 }, LE = { 96, 0, 0 }, LH = { 20, 0, 0 } } },
+	{ 0.71, { O = { 0.12, -0.2, 0 }, P = { -6, 0, -4 }, T = { -16, 6, 5 }, H = { 4, -6, -8 }, RA = { 46, 26, 10 }, RE = { 106, 0, 0 }, LA = { 56, -26, -6 }, LE = { 90, 0, 0 } } },
+	{ 0.79, { O = { -0.14, -0.2, 0 }, P = { -6, 0, 4 }, T = { -16, -6, -5 }, H = { 4, 6, 8 }, RA = { 54, 26, 8 }, RE = { 98, 0, 0 }, LA = { 48, -28, -6 }, LE = { 100, 0, 0 } } },
+	{ 0.90, { O = { 0, -0.18, 0 }, P = { -6, 2, 0 }, T = { -12, 4, 0 }, H = { 12, -4, 2 }, RA = { 16, 0, 22 }, RE = { 60, 0, 0 }, RH = { -20, 0, 0 }, LA = { 30, -20, -10 }, LE = { 90, 0, 0 }, LH = { 0, 0, 0 } } },
+	{ 1, { O = { -0.12, -0.2, 0 }, P = { -6, 4, 2 }, T = { -14, 8, 0 }, H = { 8, -10, 6 }, RA = { 4, 0, 22 }, RE = { 44, 0, 0 }, RH = { -30, 0, 0 }, LA = { 44, -40, 0 }, LE = { 120, 0, 0 }, LH = { 0, 0, 0 } } },
+}
 Dk.Siaga.FR, Dk.Siaga.FL = { 0.12, 0, 0.32 }, { -0.12, 0, -0.32 }
 Dk.Tangkis = { AtasSaja = true, Tahan = true, { 1, { T = { -14, 6, 0 }, H = { -4, 0, 0 }, RA = { 82, 40, 0 }, RE = { 70, 0, 0 }, RH = { 0, 0, -56 }, LA = { 74, -28, -6 }, LE = { 84, 0, 0 } } } }
 Dk.Parry = {
@@ -535,9 +588,21 @@ Dk.Masuk = { -- menjelma dari asap di tengah lingkaran, memanggil lima keris, te
 ------------------------------------------------------------------ TUYUL (kecil, membungkuk, lincah)
 local Ty = {}
 Pose.Karakter.Tuyul = Ty
-Ty.Langkah = 0.74
+Ty.Jalan = { langkah = 0.78, tapak = 0.4, angkat = 0.85, pantul = 0.17, goyang = 0.12, pinggul = 14, bahu = 20, miring = 6, condong = 16, ayun = 52, siku = 20, -- anak kecil yang kabur membawa curian
+	Sikap = { RA = { 0, 4, 18 }, RE = { 92, 0, 0 }, RH = { 0, 0, 0 }, LA = { 0, -4, -18 }, LE = { 92, 0, 0 }, LH = { 0, 0, 0 } } }
 Ty.Siaga = dua({ O = { 0, -0.30, 0 }, P = { -10, 0, 0 }, T = { -18, 8, 0 }, H = { 24, -8, 7 }, RA = { 34, 0, 22 }, RE = { 84, 0, 0 }, RH = { -22, 0, 0 } })
 Ty.Siaga.FR, Ty.Siaga.FL = { 0.16, 0, 0.30 }, { -0.16, 0, -0.30 }
+local tyPantul = function(x, y, h) -- memantul-mantul kecil dari kaki ke kaki
+	return { O = { x, y, 0 }, P = { -10, 0, x * -16 }, T = { -18, x * 30, 0 }, H = { 22, h, x * 30 }, RA = { 24 + x * 40, 10, 22 }, RE = { 88, 0, 0 }, RH = { -20, 0, 0 }, LA = { 24 - x * 40, -10, -22 }, LE = { 88, 0, 0 }, LH = { -20, 0, 0 } }
+end
+Ty.Diam = { Lama = 7, -- memantul gelisah, menggosok telapak, celingak-celinguk, lalu melambai mengejek
+	{ 0, tyPantul(-0.16, -0.42, 0) }, { 0.06, tyPantul(0, -0.14, 6) }, { 0.12, tyPantul(0.18, -0.44, 10) }, { 0.18, tyPantul(0, -0.14, 0) }, { 0.24, tyPantul(-0.18, -0.44, -10) }, { 0.30, tyPantul(0, -0.16, 0) },
+	{ 0.38, dua({ O = { 0, -0.5, 0 }, T = { -28, 0, 0 }, H = { 30, 0, 6 }, RA = { 50, 34, 4 }, RE = { 84, 0, 0 }, RH = { 10, 0, 0 } }) },
+	{ 0.42, dua({ RA = { 56, 34, 4 }, RE = { 76, 0, 0 }, RH = { -16, 0, 0 }, H = { 30, 26, 8 } }) }, { 0.46, dua({ RA = { 48, 34, 4 }, RE = { 88, 0, 0 }, RH = { 12, 0, 0 } }) }, { 0.50, dua({ RA = { 56, 34, 4 }, RE = { 76, 0, 0 }, RH = { -16, 0, 0 }, H = { 28, -28, -8 }, O = { 0, -0.46, 0 } }) },
+	{ 0.60, { O = { 0.18, -0.2, 0 }, P = { -4, 0, -8 }, T = { -8, 6, -6 }, H = { 16, -6, 16 }, RA = { 96, 0, 46 }, RE = { 84, 0, 0 }, RH = { 0, 0, 24 }, LA = { 10, 0, -36 }, LE = { 96, 0, 0 } } },
+	{ 0.65, { RA = { 100, 0, 58 }, RH = { 0, 0, -26 }, H = { 16, -6, 10 } } }, { 0.70, { RA = { 96, 0, 44 }, RH = { 0, 0, 26 }, H = { 18, -6, 18 } } }, { 0.75, { RA = { 100, 0, 58 }, RH = { 0, 0, -26 } } },
+	{ 0.86, tyPantul(0.16, -0.44, 8) }, { 0.93, tyPantul(0, -0.14, 0) }, { 1, tyPantul(-0.16, -0.42, 0) },
+}
 Ty.Tangkis = { AtasSaja = true, Tahan = true, { 1, dua({ T = { -26, 0, 0 }, H = { 4, 0, 0 }, RA = { 86, 34, 4 }, RE = { 104, 0, 0 }, RH = { 10, 0, 0 } }) } }
 Ty.Parry = {
 	{ 0.3, { P = { 0, 18, 0 }, T = { -10, 36, 0 }, H = { 8, -34, 0 }, RA = { 96, 48, 0 }, RE = { 24, 0, 0 }, RH = { 24, 0, 0 }, LA = { -10, 0, -40 }, O = { 0, -0.3, -0.35 } } },
@@ -622,8 +687,19 @@ Ty.Masuk = { -- jongkok menghitung koin, mendongak kaget, bersalto ke depan, lal
 ------------------------------------------------------------------ JAWARA (silat Maung Bodas: kuda-kuda rendah, tangan terbuka, terkaman)
 local Jw = {}
 Pose.Karakter.Jawara = Jw
-Jw.Langkah = 0.92
+Jw.Jalan = { langkah = 0.98, tapak = 0.44, angkat = 0.95, pantul = 0.12, goyang = 0.12, pinggul = 13, bahu = 17, miring = 4, condong = 14, ayun = 36, siku = 20, silang = 16, -- lari pendekar: rendah, bahu mengalir, telapak terbuka
+	Sikap = { RA = { 6, 10, 12 }, RE = { 84, 0, 0 }, RH = { 30, 0, 0 }, LA = { 6, -10, -12 }, LE = { 84, 0, 0 }, LH = { 30, 0, 0 } } }
 Jw.Siaga = { O = { 0, -0.36, 0 }, P = { -4, -12, 0 }, T = { -8, -18, 0 }, H = { 6, 30, 0 }, RA = { 50, 22, 8 }, RE = { 104, 0, 0 }, RH = { 34, 0, 0 }, LA = { 78, -2, -6 }, LE = { 44, 0, 0 }, LH = { 52, 0, 0 }, FR = { 0.24, 0, 0.55 }, FL = { -0.18, 0, -0.6 } }
+Jw.Diam = { Lama = 9.5, -- kembangan: telapak mengalir bergantian, berat badan pindah dari kaki ke kaki
+	{ 0, { O = { -0.12, -0.42, 0 }, P = { -4, -10, 0 }, T = { -8, -14, 0 }, H = { 4, 24, 0 }, RA = { 34, 30, 6 }, RE = { 106, 0, 0 }, RH = { 30, 0, 0 }, LA = { 62, -4, -10 }, LE = { 48, 0, 0 }, LH = { 50, 0, 0 } } },
+	{ 0.14, { O = { 0.2, -0.56, 0.05 }, P = { -4, -18, -2 }, T = { -8, -24, 3 }, H = { 4, 38, 0 }, RA = { 14, 0, 36 }, RE = { 70, 0, 0 }, RH = { -10, 0, 0 }, LA = { 76, -16, 0 }, LE = { 32, 0, 0 }, LH = { 66, 0, 0 } } },
+	{ 0.28, { O = { 0.05, -0.44, 0 }, P = { -4, -4, 0 }, T = { -6, 0, 0 }, H = { 4, 6, 0 }, RA = { 66, 6, 30 }, RE = { 46, 0, 0 }, RH = { 10, 0, 0 }, LA = { 48, -34, 0 }, LE = { 92, 0, 0 }, LH = { 30, 0, 0 } } },
+	{ 0.42, { O = { -0.24, -0.6, 0 }, P = { -4, 12, 2 }, T = { -8, 22, -3 }, H = { 4, -32, 0 }, RA = { 80, 14, 2 }, RE = { 30, 0, 0 }, RH = { 64, 0, 0 }, LA = { 18, -20, -14 }, LE = { 108, 0, 0 }, LH = { 0, 0, 0 } } },
+	{ 0.56, { O = { -0.06, -0.38, 0 }, P = { -2, 4, 0 }, T = { -4, 8, 0 }, H = { 4, -10, 0 }, RA = { 52, 38, 0 }, RE = { 96, 0, 0 }, RH = { 40, 0, 0 }, LA = { 30, 0, -40 }, LE = { 60, 0, 0 }, LH = { -10, 0, 0 } } },
+	{ 0.70, { O = { 0.22, -0.52, 0 }, P = { -4, -14, -2 }, T = { -8, -20, 2 }, H = { 4, 32, 0 }, RA = { 8, 14, 16 }, RE = { 118, 0, 0 }, RH = { 40, 0, 0 }, LA = { 82, 4, -14 }, LE = { 26, 0, 0 }, LH = { 60, 0, 0 } } },
+	{ 0.84, { O = { 0.02, -0.4, 0 }, P = { -4, -6, 0 }, T = { -6, -6, 0 }, H = { 4, 14, 0 }, RA = { 44, 4, 24 }, RE = { 72, 0, 0 }, RH = { 10, 0, 0 }, LA = { 50, -26, -4 }, LE = { 84, 0, 0 }, LH = { 20, 0, 0 } } },
+	{ 1, { O = { -0.12, -0.42, 0 }, P = { -4, -10, 0 }, T = { -8, -14, 0 }, H = { 4, 24, 0 }, RA = { 34, 30, 6 }, RE = { 106, 0, 0 }, RH = { 30, 0, 0 }, LA = { 62, -4, -10 }, LE = { 48, 0, 0 }, LH = { 50, 0, 0 } } },
+}
 Jw.Tangkis = { AtasSaja = true, Tahan = true, { 1, { T = { -10, 0, 0 }, H = { -2, 0, 0 }, RA = { 84, 38, 0 }, RE = { 88, 0, 0 }, RH = { 10, 0, 0 }, LA = { 72, -34, 0 }, LE = { 96, 0, 0 }, LH = { 10, 0, 0 } } } }
 Jw.Parry = {
 	{ 0.3, { P = { 0, 16, 0 }, T = { -6, 36, 0 }, H = { 2, -30, 0 }, RA = { 86, 48, 0 }, RE = { 30, 0, 0 }, RH = { 56, 0, 0 }, LA = { 10, 0, -30 }, LE = { 90, 0, 0 }, O = { 0, -0.5, -0.3 } } },
@@ -690,6 +766,16 @@ Jw.Masuk = { -- duduk bersila di atas batu cahaya, bangkit, jurus kembangan, lal
 -- AKANG RUNGKAD (skin): sama seperti Akang, tapi berat, jurus, dan ultimatenya menarik tuas mesin slot. Saat kenanya tidak berubah
 local Js = setmetatable({}, { __index = Jw })
 Pose.Karakter.JawaraSlot = Js
+Js.Diam = { Lama = 8.5, -- menggosok telapak, menengok ke atas berharap, menepuk jidat, menghitung sisa uang
+	{ 0, dua({ O = { -0.08, -0.3, 0 }, T = { -10, 0, 0 }, H = { -4, 0, 0 }, RA = { 40, 32, 4 }, RE = { 90, 0, 0 }, RH = { 10, 0, 0 } }) },
+	{ 0.05, dua({ RA = { 46, 32, 4 }, RE = { 82, 0, 0 }, RH = { -18, 0, 0 } }) }, { 0.10, dua({ RA = { 39, 32, 4 }, RE = { 92, 0, 0 }, RH = { 14, 0, 0 } }) }, { 0.15, dua({ RA = { 46, 32, 4 }, RE = { 82, 0, 0 }, RH = { -18, 0, 0 }, O = { 0.1, -0.32, 0 } }) }, { 0.20, dua({ RA = { 40, 32, 4 }, RE = { 90, 0, 0 }, RH = { 10, 0, 0 } }) },
+	{ 0.34, dua({ O = { 0.05, -0.14, 0 }, T = { 10, 0, 0 }, H = { 26, 0, 0 }, RA = { 62, 26, 6 }, RE = { 104, 0, 0 }, RH = { 0, 0, 0 } }) },
+	{ 0.46, { O = { -0.1, -0.34, 0 }, T = { -14, 8, 0 }, H = { -18, 0, 8 }, RA = { 104, 30, 0 }, RE = { 130, 0, 0 }, RH = { 10, 0, 0 }, LA = { 0, 0, -20 }, LE = { 96, 0, 0 }, LH = { 0, 0, 0 } } },
+	{ 0.56, { T = { -12, -4, 0 }, H = { -16, 0, -8 }, RA = { 100, 30, 0 }, RE = { 128, 0, 0 } } },
+	{ 0.72, { O = { 0.12, -0.3, 0 }, T = { -8, -12, 0 }, H = { -14, 12, 0 }, RA = { 34, 24, 8 }, RE = { 90, 0, 0 }, RH = { -20, 0, 0 }, LA = { 44, -20, -4 }, LE = { 78, 0, 0 }, LH = { -20, 0, 0 } } },
+	{ 0.80, { RA = { 38, 32, 6 }, RE = { 84, 0, 0 }, RH = { 6, 0, 0 } } }, { 0.86, { RA = { 32, 22, 8 }, RE = { 92, 0, 0 }, RH = { -20, 0, 0 } } },
+	{ 1, dua({ O = { -0.08, -0.3, 0 }, T = { -10, 0, 0 }, H = { -4, 0, 0 }, RA = { 40, 32, 4 }, RE = { 90, 0, 0 }, RH = { 10, 0, 0 } }) },
+}
 local jsPegang = { P = { 0, -10, 0 }, T = { 6, -16, 0 }, H = { 10, 10, 0 }, RA = { 160, 0, 34 }, RE = { 26, 0, 0 }, RH = { 20, 0, 0 }, LA = { 34, 0, -30 }, LE = { 80, 0, 0 }, LH = { 10, 0, 0 }, O = { 0, -0.2, 0.1 }, FR = { 0.24, 0, 0.3 }, FL = { -0.2, 0, -0.25 } }
 local jsTarik = { P = { -6, 6, 0 }, T = { -24, 14, 0 }, H = { 14, -10, 0 }, RA = { 34, 0, 26 }, RE = { 50, 0, 0 }, RH = { 30, 0, 0 }, LA = { 10, 0, -40 }, LE = { 96, 0, 0 }, LH = { 10, 0, 0 }, O = { 0, -0.7, 0.05 }, FR = { 0.26, 0, 0.35 }, FL = { -0.22, 0, -0.3 } }
 local jsSorak = dua({ P = { 4, 0, 0 }, T = { 16, 0, 0 }, H = { 20, 0, 0 }, RA = { 158, 0, 34 }, RE = { 30, 0, 0 }, RH = { 0, 0, 0 }, O = { 0, -0.1, 0.1 }, FR = { 0.3, 0, 0 } })
@@ -710,8 +796,21 @@ Js.Masuk = {
 ------------------------------------------------------------------ ZEUS (tegap dan angkuh, dada dibusungkan, petir di tangan kanan)
 local Zs = {}
 Pose.Karakter.Zeus = Zs
-Zs.Langkah = 0.8
-Zs.Siaga = { O = { 0, -0.08, 0 }, P = { 2, -6, 0 }, T = { 6, -10, 0 }, H = { -4, 16, 0 }, RA = { 26, 0, 30 }, RE = { 64, 0, 0 }, RH = { 0, 0, 0 }, LA = { 40, -4, -22 }, LE = { 50, 0, 0 }, LH = { 30, 0, 0 }, FR = { 0.22, 0, 0.3 }, FL = { -0.18, 0, -0.34 } }
+Zs.Awan = true -- berdiri di atas awan petir (awannya digambar modul Skill)
+Zs.Jalan = { langkah = 0.86, tapak = 0.5, angkat = 0.7, pantul = 0.09, bahu = 12, condong = 3, ayun = 30, Sikap = { RA = { 2, 0, 16 }, RE = { 40, 0, 0 }, LA = { 2, 0, -16 }, LE = { 40, 0, 0 } } } -- hanya kalau sedang tidak di atas awan
+Zs.SikapAwan = { RA = { 24, 0, 46 }, RE = { 26, 0, 0 }, RH = { -14, 0, 0 }, LA = { 4, 0, -50 }, LE = { 30, 0, 0 }, LH = { -14, 0, 0 } }
+Zs.Siaga = { O = { 0, -0.12, 0 }, P = { 2, -16, 0 }, T = { 6, -14, 0 }, H = { -2, 30, 0 }, RA = { 0, 8, 24 }, RE = { 20, 0, 0 }, RH = { 0, 0, 0 }, LA = { -28, -58, -30 }, LE = { 96, 0, 0 }, LH = { 0, 0, 0 }, FR = { 0.26, 0, 0.5 }, FL = { -0.2, 0, -0.5 } }
+Zs.Diam = { Lama = 11, -- tangan kiri di pinggang; menimbang petir di telapak kanan, mengusap jenggot, lalu bersedekap dagu terangkat
+	{ 0, { O = { -0.1, -0.14, 0 }, RA = { 0, 8, 24 }, RE = { 20, 0, 0 }, RH = { 0, 0, 0 }, LA = { -28, -58, -30 }, LE = { 96, 0, 0 } } },
+	{ 0.14, { O = { 0.08, -0.12, 0 }, T = { 6, -8, 0 }, H = { -10, 18, 0 }, RA = { 30, 10, 26 }, RE = { 86, 0, 0 }, RH = { -30, 0, 0 }, LA = { -26, -56, -32 } } },
+	{ 0.22, { T = { 7, -10, 0 }, H = { -12, 14, 4 }, RA = { 36, 12, 24 }, RE = { 80, 0, 0 }, RH = { -44, 0, 0 } } },
+	{ 0.30, { O = { 0.12, -0.12, 0 }, T = { 8, -10, 0 }, H = { -8, 18, 0 }, RA = { 32, 10, 26 }, RE = { 88, 0, 0 }, RH = { -24, 0, 0 } } },
+	{ 0.42, { O = { -0.06, -0.1, 0 }, T = { 10, -14, 0 }, H = { 6, 26, 4 }, RA = { 48, 40, 4 }, RE = { 122, 0, 0 }, RH = { 0, 0, 0 }, LA = { -27, -58, -31 }, LE = { 97, 0, 0 } } },
+	{ 0.48, { RA = { 40, 38, 4 }, RE = { 112, 0, 0 }, RH = { -20, 0, 0 }, H = { 8, 24, 6 } } }, { 0.54, { RA = { 48, 40, 4 }, RE = { 122, 0, 0 }, RH = { 0, 0, 0 } } },
+	{ 0.68, { O = { -0.12, -0.06, 0 }, T = { 12, -10, 0 }, H = { 10, 24, 0 }, RA = { -28, 58, 30 }, RE = { 96, 0, 0 }, RH = { 0, 0, 0 }, LA = { -28, -58, -30 }, LE = { 96, 0, 0 } } },
+	{ 0.84, { O = { 0.04, -0.1, 0 }, T = { 12, -14, 0 }, H = { 6, 32, -4 }, RA = { -27, 56, 32 }, RE = { 97, 0, 0 } } },
+	{ 1, { O = { -0.1, -0.14, 0 }, RA = { 0, 8, 24 }, RE = { 20, 0, 0 }, RH = { 0, 0, 0 }, LA = { -28, -58, -30 }, LE = { 96, 0, 0 } } },
+}
 Zs.Tangkis = { AtasSaja = true, Tahan = true, { 1, { T = { -4, 14, 0 }, H = { -4, -10, 0 }, LA = { 86, -36, 0 }, LE = { 84, 0, 0 }, LH = { 0, 0, 0 }, RA = { 60, 30, 0 }, RE = { 96, 0, 0 }, RH = { 10, 0, 0 } } } }
 Zs.Parry = {
 	{ 0.3, { P = { 0, -14, 0 }, T = { 0, -34, 0 }, H = { 0, 26, 0 }, LA = { 92, -40, 0 }, LE = { 20, 0, 0 }, LH = { 40, 0, 0 }, RA = { 10, 0, 40 }, O = { 0, -0.25, -0.25 } } },
@@ -765,7 +864,8 @@ Zs.Masuk = {
 ------------------------------------------------------------------ MAS RASDI (tinju rapi, dagu terangkat, dasi jadi senjata)
 local Rs = {}
 Pose.Karakter.Rasdi = Rs
-Rs.Langkah = 0.88
+Rs.Jalan = { langkah = 1, tapak = 0.42, angkat = 1.05, pantul = 0.14, goyang = 0.08, pinggul = 12, bahu = 18, miring = 3, condong = 9, ayun = 46, siku = 18, -- lari mengejar absen: tegak, lengan menekuk siku-siku
+	Sikap = { RA = { -4, 4, 8 }, RE = { 92, 0, 0 }, RH = { 0, 0, 0 }, LA = { -4, -4, -8 }, LE = { 92, 0, 0 }, LH = { 0, 0, 0 } } }
 Rs.Siaga = { O = { 0, -0.18, 0 }, P = { -2, -14, 0 }, T = { -6, -20, 0 }, H = { 4, 32, 0 }, RA = { 46, 26, 6 }, RE = { 118, 0, 0 }, RH = { 6, 0, 0 }, LA = { 70, -6, -6 }, LE = { 78, 0, 0 }, LH = { 6, 0, 0 }, FR = { 0.24, 0, 0.42 }, FL = { -0.18, 0, -0.46 } }
 Rs.Tangkis = { AtasSaja = true, Tahan = true, { 1, { T = { -12, 0, 0 }, H = { -10, 0, 0 }, RA = { 88, 30, 0 }, RE = { 112, 0, 0 }, RH = { 0, 0, 0 }, LA = { 88, -30, 0 }, LE = { 112, 0, 0 }, LH = { 0, 0, 0 } } } }
 Rs.Parry = {
@@ -789,6 +889,18 @@ Rs.Ringan3 = { -- merunduk lalu uppercut
 	{ 0.78, { P = { -10, -8, 0 }, T = { -24, -10, 0 }, H = { 28, 12, 0 }, RA = { 30, 0, 8 }, RE = { 104, 0, 0 }, O = { 0, -0.8, -0.3 }, FR = { 0.2, 0.2, -0.2 } } },
 	{ 1, { P = { 6, 24, 0 }, T = { 14, 34, 0 }, H = { 16, -40, 0 }, RA = { 144, 6, 0 }, RE = { 46, 0, 0 }, RH = { 0, 0, 0 }, LA = { 20, 0, -30 }, LE = { 80, 0, 0 }, O = { 0, 0.12, -0.6 }, FR = { 0.14, 0, -0.9 }, FL = { -0.16, 0.15, 0.5 } } },
 	{ 1.3, { P = { 8, 28, 0 }, T = { 18, 42, 0 }, H = { 18, -46, 0 }, RA = { 162, 4, 4 }, RE = { 34, 0, 0 }, LA = { 14, 0, -34 }, O = { 0, 0.16, -0.55 }, FR = { 0.14, 0, -0.9 }, FL = { -0.16, 0.2, 0.5 } } },
+}
+Rs.Diam = { Lama = 11, -- merapikan dasi, menengok jam tangan, meregangkan leher, melipat lengan baju, lalu berkacak pinggang
+	{ 0, { O = { -0.08, -0.06, 0 }, P = { 0, -8, 0 }, T = { 2, -10, 0 }, H = { 2, 18, 0 }, RA = { 34, 42, 0 }, RE = { 100, 0, 0 }, RH = { 0, 0, 0 }, LA = { 2, 0, -18 }, LE = { 24, 0, 0 }, LH = { 0, 0, 0 } } },
+	{ 0.06, { H = { 8, 14, 4 }, RA = { 38, 42, 0 }, RE = { 108, 0, 0 }, RH = { -16, 0, 0 } } }, { 0.11, { H = { 4, 20, -4 }, RA = { 33, 42, 0 }, RE = { 102, 0, 0 }, RH = { 6, 0, 0 } } },
+	{ 0.22, { O = { 0.12, -0.06, 0 }, P = { 0, 4, 0 }, T = { -2, 8, 0 }, H = { -16, 6, 0 }, LA = { 38, -46, 0 }, LE = { 94, 0, 0 }, LH = { 0, 0, 0 }, RA = { 2, 0, 16 }, RE = { 30, 0, 0 }, RH = { 0, 0, 0 } } },
+	{ 0.32, { O = { 0.14, -0.05, 0 }, T = { -2, 6, 0 }, H = { -18, 8, 0 }, LA = { 41, -46, 0 }, LE = { 96, 0, 0 } } },
+	{ 0.42, { O = { 0, -0.02, 0 }, P = { 0, 0, 0 }, T = { 8, 0, 0 }, H = { 4, 0, 22 }, RA = { -6, 0, 20 }, RE = { 30, 0, 0 }, LA = { 0, 0, -20 }, LE = { 30, 0, 0 } } }, { 0.49, { T = { 8, 0, 0 }, H = { 4, 0, -22 }, O = { -0.04, -0.02, 0 } } },
+	{ 0.60, { O = { -0.12, -0.08, 0 }, P = { 0, -10, 0 }, T = { 0, -8, 0 }, H = { -8, 18, 0 }, RA = { 44, 30, 2 }, RE = { 80, 0, 0 }, RH = { 0, 0, 0 }, LA = { 34, -20, -6 }, LE = { 84, 0, 0 } } },
+	{ 0.65, { RA = { 40, 24, 4 }, RE = { 92, 0, 0 } } }, { 0.70, { RA = { 45, 30, 2 }, RE = { 78, 0, 0 } } },
+	{ 0.82, dua({ O = { 0.08, 0, 0 }, P = { 2, -4, 0 }, T = { 8, -4, 0 }, H = { 6, 8, 0 }, RA = { -28, 58, 30 }, RE = { 98, 0, 0 }, RH = { 0, 0, 0 } }) },
+	{ 0.90, dua({ O = { 0.1, 0, 0 }, T = { 9, -4, 0 }, H = { 4, 14, 0 }, RA = { -27, 56, 31 }, RE = { 99, 0, 0 } }) },
+	{ 1, { O = { -0.08, -0.06, 0 }, P = { 0, -8, 0 }, T = { 2, -10, 0 }, H = { 2, 18, 0 }, RA = { 34, 42, 0 }, RE = { 100, 0, 0 }, RH = { 0, 0, 0 }, LA = { 2, 0, -18 }, LE = { 24, 0, 0 }, LH = { 0, 0, 0 } } },
 }
 local rsAngkat = dua({ P = { 6, 0, 0 }, T = { 20, 0, 0 }, H = { 10, 0, 0 }, RA = { 166, 14, 0 }, RE = { 44, 0, 0 }, RH = { 0, 0, 0 }, O = { 0, 0.05, 0.25 }, FR = { 0.22, 0, 0.3 } })
 local rsCap = dua({ P = { -14, 0, 0 }, T = { -36, 0, 0 }, H = { 30, 0, 0 }, RA = { 66, 16, 0 }, RE = { 6, 0, 0 }, RH = { 0, 0, 0 }, O = { 0, -0.8, -0.8 }, FR = { 0.2, 0, 0.45 } })
@@ -817,10 +929,6 @@ local rsTunjuk = { P = { 2, -6, 0 }, T = { 12, -10, 0 }, H = { 16, 6, 0 }, RA = 
 local rsRapi = dua({ P = { 0, 0, 0 }, T = { 4, 0, 0 }, H = { -4, 0, 0 }, RA = { 30, 40, 0 }, RE = { 98, 0, 0 }, RH = { 0, 0, 0 }, O = { 0, -0.02, 0 }, FR = { 0.14, 0, 0 } })
 local rsPede = dua({ P = { 2, 0, 0 }, T = { 8, 0, 0 }, H = { 6, 0, 0 }, RA = { 4, 0, 38 }, RE = { 104, 0, 0 }, RH = { 0, 0, 0 }, O = { 0, 0, 0 }, FR = { 0.24, 0, 0 } })
 local rsGuncang = dua({ P = { 4, 0, 0 }, T = { 14, 0, 0 }, H = { 12, 0, 0 }, RA = { 70, 20, 20 }, RE = { 100, 0, 0 }, RH = { 0, 0, 0 }, O = { 0, -0.4, 0.35 }, FR = { 0.24, 0, 0.3 } }) -- menahan angin ledakan
-Rs.Sinema = {
-	{ 0, Rs.Ultimate[6][2] }, { 0.55, Rs.Ringan2[1][2] }, { 1, Rs.Ringan2[3][2] }, { 1.5, Rs.Ringan1[1][2] }, { 2, Rs.Ringan1[3][2] }, { 2.5, Rs.Ringan3[1][2] }, { 3, Rs.Ringan3[3][2] },
-	{ 3.2, rsRapi }, { 3.28, rsRapi }, { 3.42, rsTunjuk }, { 3.72, rsTunjuk }, { 3.86, rsPede }, { 4.05, rsPede }, { 4.12, rsGuncang }, { 4.3, rsPede }, { 4.7, rsPede }, { 5, Rs.Siaga },
-}
 Rs.Eksekusi = { { 0.6, Rs.Ringan1[1][2] }, { 1, Rs.Ringan1[3][2] }, { 1.5, Rs.Ringan2[1][2] }, { 2, Rs.Ringan2[3][2] }, { 2.5, rsAngkat }, { 2.8, rsAngkat }, { 3, rsCap }, { 3.5, rsCap } }
 Rs.Menang = { Tahan = true, { 0.25, rsRapi }, { 0.5, rsRapi }, { 0.66, rsJam }, { 0.8, rsJam }, { 1, rsPede } }
 Rs.Masuk = { -- duduk lembur di meja, menengok jam, berdiri, merapikan dasi, lalu menunjuk lawan
@@ -838,6 +946,17 @@ Pose.Karakter.MayorDauf = Md
 local mdTegap = dua({ P = { 0, 0, 0 }, T = { 4, 0, 0 }, H = { 2, 0, 0 }, RA = { 0, 0, 5 }, RE = { 4, 0, 0 }, RH = { 0, 0, 0 }, O = { 0, 0, 0 }, FR = { 0.06, 0, 0 } })
 local mdHormat = table.clone(mdTegap)
 mdHormat.RA, mdHormat.RE, mdHormat.RH = { 80, 0, 40 }, { 146, 0, 0 }, { -10, 0, 0 }
+Md.Jalan = { langkah = 0.96, tapak = 0.46, angkat = 1, pantul = 0.13, goyang = 0.07, pinggul = 8, bahu = 11, miring = 2, condong = 6, ayun = 44, siku = 8, -- derap lapangan: dada tegap, ayunan lurus
+	Sikap = { RA = { 0, 0, 7 }, RE = { 66, 0, 0 }, RH = { 0, 0, 0 }, LA = { 0, 0, -7 }, LE = { 66, 0, 0 }, LH = { 0, 0, 0 } } }
+Md.Diam = { Lama = 10, -- istirahat di tempat, menyapu pandang dengan tangan di alis, membetulkan baret, lalu kembali tegap
+	{ 0, dua({ O = { 0, 0, 0 }, P = { 0, 0, 0 }, T = { 5, 0, 0 }, H = { 2, 0, 0 }, RA = { -22, -8, 16 }, RE = { 50, 0, 0 }, RH = { 0, 0, 0 }, FR = { 0.26, 0, 0 } }) },
+	{ 0.12, dua({ O = { 0.06, 0, 0 }, T = { 6, 0, 0 }, H = { 2, 26, 0 }, RA = { -22, -8, 16 }, RE = { 52, 0, 0 } }) }, { 0.22, dua({ O = { -0.06, 0, 0 }, T = { 6, 0, 0 }, H = { 2, -26, 0 }, RA = { -22, -8, 16 }, RE = { 52, 0, 0 } }) },
+	{ 0.36, { O = { 0.04, -0.04, 0 }, P = { 0, -10, 0 }, T = { 0, -10, 0 }, H = { 0, 30, 0 }, RA = { 84, 24, 20 }, RE = { 132, 0, 0 }, RH = { -10, 0, 0 }, LA = { -28, -58, -28 }, LE = { 98, 0, 0 } } },
+	{ 0.50, { O = { -0.04, -0.04, 0 }, P = { 0, 10, 0 }, T = { 0, 12, 0 }, H = { 0, -24, 0 }, RA = { 86, 24, 20 }, RE = { 132, 0, 0 }, RH = { -10, 0, 0 }, LA = { -28, -58, -28 }, LE = { 98, 0, 0 } } },
+	{ 0.64, { O = { 0, 0, 0 }, P = { 0, 0, 0 }, T = { 4, 0, 0 }, H = { -4, 0, 8 }, RA = { 112, 10, 24 }, RE = { 134, 0, 0 }, RH = { 0, 0, 0 }, LA = { 0, 0, -8 }, LE = { 8, 0, 0 } } }, { 0.70, { H = { 0, 0, -4 }, RA = { 106, 10, 26 }, RE = { 130, 0, 0 } } },
+	{ 0.82, dua({ T = { 6, 0, 0 }, H = { 4, 0, 0 }, RA = { 0, 0, 6 }, RE = { 6, 0, 0 } }) },
+	{ 1, dua({ O = { 0, 0, 0 }, P = { 0, 0, 0 }, T = { 5, 0, 0 }, H = { 2, 0, 0 }, RA = { -22, -8, 16 }, RE = { 50, 0, 0 }, RH = { 0, 0, 0 }, FR = { 0.26, 0, 0 } }) },
+}
 local function mdLangkah(kanan)
 	local k = table.clone(mdTegap)
 	k[kanan and "FR" or "FL"] = { kanan and 0.1 or -0.1, 1.1, -0.7 }
@@ -854,6 +973,199 @@ Md.Berat = { { 0.42, mdAmbil }, { 0.9, mdTanam }, { 1.16, mdTanam }, { 1.6, Rs.S
 local mdBidik = { P = { 2, -30, 0 }, T = { 4, -26, 0 }, H = { -4, 48, 6 }, RA = { 70, 26, 20 }, RE = { 108, 0, 0 }, RH = { 0, 0, 0 }, LA = { 88, -34, 0 }, LE = { 58, 0, 0 }, LH = { 30, 0, 0 }, O = { 0, -0.6, 0.25 }, FR = { 0.24, 0, 0.8 }, FL = { -0.16, 0, -0.7 } }
 local mdHentak = { P = { 8, -36, 0 }, T = { 18, -34, 0 }, H = { -2, 58, 6 }, RA = { 80, 26, 20 }, RE = { 112, 0, 0 }, RH = { 0, 0, 0 }, LA = { 98, -34, 0 }, LE = { 62, 0, 0 }, LH = { 30, 0, 0 }, O = { 0, -0.5, 0.6 }, FR = { 0.24, 0, 0.95 }, FL = { -0.16, 0, -0.55 } }
 Md.Jurus = { { 0.34, mdBidik }, { 0.96, mdBidik }, { 1.06, mdHentak }, { 1.3, mdBidik }, { 1.55, mdBidik } }
+
+------------------------------------------------------------------ ADEGAN PENUTUP ULTIMATE (Penutup): koreografi tiap karakter
+-- p = 1, 2, ... tepat saat hantaman ke-1, ke-2, ... (detiknya di Config, Sinema.Kena). Lawan berdiri sejauh Jarak di depan (Z negatif).
+-- J dan JR kembali ke nol (atau kelipatan 360) sebelum selesai, supaya badannya pas di tempat aslinya saat duel berlanjut
+local pi, sin, cos = math.pi, math.sin, math.cos
+local function halus(a, b, x)
+	local u = math.clamp((x - a) / (b - a), 0, 1)
+	return u * u * (3 - 2 * u)
+end
+
+-- POCONG: masuk tanah, meledak dari bawah lawan, lalu kombo salto di udara dan menukik bersama
+local pcLurus = { P = { 0, 0, 0 }, T = { 0, 0, 0 }, H = { 0, 0, 0 }, O = { 0, 0, 0 }, FR = { 0, 0, 0 }, FL = { 0, 0, 0 } }
+local pcGulung = { P = { -14, 0, 0 }, T = { -44, 0, 0 }, H = { -26, 0, 0 }, O = { 0, 0, 0 }, FR = { 0, 0.7, -1.0 }, FL = { 0, 0.7, -1.0 } }
+local pcSundul = { P = { -10, 0, 0 }, T = { -40, 0, 0 }, H = { -36, 0, 0 }, O = { 0, 0, 0 }, FR = { 0, 0.2, 0.7 }, FL = { 0, 0.2, 0.7 } }
+Pose.Karakter.Pocong.Penutup = {
+	{ 0, { T = { -20, 0, 0 }, J = { 0, 0, 0 }, JR = { 0, 0, 0 } } }, { 0.14, { P = { -10, 0, 0 }, T = { -26, 0, 0 }, H = { 16, 0, 0 }, O = { 0, -1.0, 0 }, FR = { 0, 0, 0 }, FL = { 0, 0, 0 } } },
+	{ 0.4, { P = { 0, 0, 0 }, T = { 0, 0, 0 }, H = { 0, 0, 0 }, O = { 0, 0, 0 }, J = { 0, -7.6, 0 } } }, { 0.66, { T = { 6, 0, 0 }, H = { 10, 0, 0 }, J = { 0, -7.6, -3.7 } } },
+	{ 1, { P = { 4, 0, 0 }, T = { 16, 0, 0 }, H = { 26, 0, 0 }, J = { 0, 0.6, -3.5 }, JR = { 0, 0, 0 } } },
+	{ 1.35, { P = { 0, 0, 0 }, T = { 6, 0, 0 }, H = { 8, 0, 0 }, J = { 0, 6.6, -2.4 }, JR = { -20, 0, 0 } } }, { 1.68, pcGulung }, { 1.7, { JR = { -230, 0, 0 }, J = { 0, 9.6, -2.0 } } },
+	{ 2, pcSundul }, { 2, { J = { 0, 8.2, -2.7 }, JR = { -360, 0, 0 } } },
+	{ 2.4, { P = { 0, 24, 0 }, T = { 4, 40, 0 }, H = { 0, 0, 0 }, FR = { 0, 0, 0.4 }, FL = { 0, 0, 0.4 }, J = { 0.6, 9.0, -1.4 }, JR = { -360, -60, 0 } } },
+	{ 3, { P = { 40, 0, 0 }, T = { 10, 0, 0 }, H = { 10, 0, 0 }, O = { 0, 0, 0 }, FR = { 0, 2.0, -2.2 }, FL = { 0, 2.0, -2.2 }, J = { 0, 8.6, -2.0 }, JR = { -360, 360, 0 } } },
+	{ 3.5, pcGulung }, { 3.5, { J = { 0, 10.8, -1.6 }, JR = { -540, 360, 0 } } },
+	{ 4, pcSundul }, { 4, { J = { 0, 9.6, -2.8 }, JR = { -720, 360, 0 } } },
+	{ 4.5, pcGulung }, { 4.5, { J = { 0, 15, -4.0 }, JR = { -850, 360, 0 } } },
+	{ 4.8, pcLurus }, { 4.8, { JR = { -896, 360, 0 } } },
+	{ 5, { T = { -8, 0, 0 }, H = { -8, 0, 0 }, J = { 0, 2.9, -5.2 }, JR = { -898, 360, 0 } } },
+	{ 5.3, pcGulung }, { 5.3, { J = { 0, 5.2, -2.4 }, JR = { -1000, 360, 0 } } },
+	{ 5.62, { P = { -10, 0, 0 }, T = { -26, 0, 0 }, H = { 14, 0, 0 }, O = { 0, -1.0, 0 }, FR = { 0, 0, 0 }, FL = { 0, 0, 0 }, J = { 0, 0, 0 }, JR = { -1080, 360, 0 } } },
+	{ 5.8, { P = { 0, 0, 0 }, T = { 0, 0, 0 }, H = { -4, 0, 18 }, O = { 0, -0.05, 0 } } }, { 6, { J = { 0, 0, 0 }, JR = { -1080, 360, 0 } } },
+}
+
+-- KUNTILANAK: terbang menyambar dari dua sisi, menukik, melayang sambil tertawa, lalu mencakar habis
+local ktTerbang = function(kanan) -- badan rebah saat terbang, satu lengan menjulur ke depan
+	local p = { P = { -6, 0, 0 }, T = { -10, 0, 0 }, H = { 46, 0, 0 }, RA = { 146, -6, 14 }, RE = { 18, 0, 0 }, RH = { 26, 0, 0 }, LA = { -26, 0, -30 }, LE = { 20, 0, 0 }, LH = { -20, 0, 0 }, O = { 0, 0, 0 } }
+	return kanan and p or cermin(p)
+end
+local ktSabet = function(kanan)
+	local p = { P = { -8, 22, 0 }, T = { -20, 48, 8 }, H = { 34, -40, 0 }, RA = { 62, 56, 0 }, RE = { 10, 0, 0 }, RH = { -26, 0, 0 }, LA = { -20, 0, -44 }, LE = { 20, 0, 0 }, LH = { -20, 0, 0 }, O = { 0, 0, 0 } }
+	return kanan and p or cermin(p)
+end
+local ktTawa = dua({ P = { 4, 0, 0 }, T = { 18, 0, 0 }, H = { 34, 0, 8 }, RA = { 30, 26, 0 }, RE = { 122, 0, 0 }, RH = { 0, 0, 0 }, O = { 0, 0.2, 0 } })
+local ktTawa2 = dua({ P = { 2, 0, 0 }, T = { 8, 0, 0 }, H = { 20, 0, 10 }, RA = { 34, 26, 0 }, RE = { 126, 0, 0 }, RH = { 0, 0, 0 }, O = { 0, 0, 0 } })
+K.Penutup = {
+	{ 0, { J = { 0, 0, 0 }, JR = { 0, 0, 0 } } }, { 0.36, ktTerbang(true) }, { 0.36, { J = { 5.0, 4.6, 3.6 }, JR = { 6, 14, -10 } } }, { 0.78, ktTerbang(true) }, { 0.76, { J = { 3.0, 2.4, 0.2 }, JR = { -52, 34, 14 } } },
+	{ 1, ktSabet(true) }, { 1, { J = { 1.0, 0.9, -3.0 }, JR = { -46, 34, 10 } } },
+	{ 1.4, ktTerbang(false) }, { 1.4, { J = { -4.6, 3.2, -9.4 }, JR = { -40, 110, 34 } } }, { 1.68, { J = { -6.2, 3.4, -6.6 }, JR = { -44, 214, 26 } } },
+	{ 1.82, ktTerbang(false) }, { 2, ktSabet(false) }, { 2, { J = { -1.1, 0.8, -4.9 }, JR = { -46, 240, -8 } } },
+	{ 2.4, ktTerbang(true) }, { 2.4, { J = { 4.8, 4.8, -1.0 }, JR = { -10, 290, -20 } } }, { 2.7, dua({ P = { 8, 0, 0 }, T = { 24, 0, 0 }, H = { 14, 0, 0 }, RA = { 166, -14, 26 }, RE = { 50, 0, 0 }, RH = { 26, 0, 0 } }) }, { 2.68, { J = { 1.6, 7.4, 0.8 }, JR = { -10, 350, 0 } } },
+	{ 3, dua({ P = { -14, 0, 0 }, T = { -30, 0, 0 }, H = { 26, 0, 0 }, RA = { 54, 34, 0 }, RE = { 10, 0, 0 }, RH = { -24, 0, 0 }, O = { 0, 0, 0 } }) }, { 3, { J = { 0, 0.8, -1.7 }, JR = { -26, 360, 0 } } },
+	{ 3.22, ktTawa2 }, { 3.24, { J = { 0, 4.4, 0.6 }, JR = { 0, 360, 0 } } }, { 3.32, ktTawa }, { 3.40, ktTawa2 }, { 3.48, ktTawa }, { 3.56, ktTawa2 }, { 3.64, ktTawa }, { 3.7, { J = { 0, 5.4, 0.8 }, JR = { 4, 360, 0 } } },
+	{ 3.82, dua({ P = { 10, 0, 0 }, T = { 28, 0, 0 }, H = { 12, 0, 0 }, RA = { 170, -14, 28 }, RE = { 54, 0, 0 }, RH = { 30, 0, 0 } }) }, { 3.82, { J = { 0, 6.4, 0.4 }, JR = { 10, 360, 0 } } },
+	{ 4, dua({ P = { -20, 0, 0 }, T = { -42, 0, 0 }, H = { 26, 0, 0 }, RA = { 48, 40, 0 }, RE = { 8, 0, 0 }, RH = { -30, 0, 0 }, O = { 0, -0.5, 0 } }) }, { 4, { J = { 0, 0.2, -1.9 }, JR = { -20, 360, 0 } } },
+	{ 4.4, dua({ P = { -16, 0, 0 }, T = { -36, 0, 0 }, H = { 28, 0, 0 }, RA = { 14, 44, 0 }, RE = { 16, 0, 0 }, RH = { -20, 0, 0 }, O = { 0, -0.4, 0 } }) }, { 4.5, { J = { 0, 0.4, -1.4 }, JR = { 0, 360, 0 } } }, { 5, { J = { 0, 0, 0 }, JR = { 0, 360, 0 } } },
+}
+
+-- GENDERUWO: menjatuhkan lawan, menginjaknya dua kali, mengangkat di atas kepala, lalu melemparnya
+local gdAngkatKaki = dua({ P = { 6, 0, 4 }, T = { 6, 0, 4 }, H = { -10, 0, 0 }, RA = { 20, 0, 60 }, RE = { 50, 0, 0 }, O = { -0.4, 0, 0.1 } })
+gdAngkatKaki.FR, gdAngkatKaki.FL = { -0.4, 3.1, -1.5 }, { -0.2, 0, 0.3 }
+local gdInjak = dua({ P = { -10, 0, 0 }, T = { -30, 0, 0 }, H = { -4, 0, 0 }, RA = { 24, 0, 50 }, RE = { 40, 0, 0 }, O = { -0.1, -0.6, -0.7 } })
+gdInjak.FR, gdInjak.FL = { -0.6, 0.75, -1.9 }, { -0.3, 0, 0.6 }
+local gdPungut = dua({ P = { -26, 0, 0 }, T = { -56, 0, 0 }, H = { 20, 0, 0 }, RA = { 74, 8, 4 }, RE = { 8, 0, 0 }, O = { 0, -1.5, -0.3 }, FR = { 0.4, 0, 0.2 } })
+local gdJunjung = dua({ P = { 4, 0, 0 }, T = { 12, 0, 0 }, H = { 20, 0, 0 }, RA = { 172, 0, 16 }, RE = { 22, 0, 0 }, RH = { 30, 0, 0 }, O = { 0, -0.1, 0.1 }, FR = { 0.45, 0, 0.2 } })
+local gdAncang = dua({ P = { 12, 0, 0 }, T = { 26, 0, 0 }, H = { 6, 0, 0 }, RA = { 178, 0, 14 }, RE = { 46, 0, 0 }, RH = { 40, 0, 0 }, O = { 0, -0.6, 0.6 }, FR = { 0.45, 0, 0.5 } })
+local gdLempar = dua({ P = { -14, 0, 0 }, T = { -40, 0, 0 }, H = { 26, 0, 0 }, RA = { 86, 6, 0 }, RE = { 8, 0, 0 }, RH = { -20, 0, 0 }, O = { 0, -0.8, -0.8 }, FR = { 0.3, 0, -1.2 } })
+gdAncang.FL, gdLempar.FL = { -0.35, 0, -0.5 }, { -0.35, 0, 0.6 }
+G.Penutup = {
+	Lari = { 3.62, 3.98, 1.9, 4.6 }, -- berjalan kembali ke tempatnya
+	{ 0, { J = { 0, 0, 0 } } }, { 0.22, { P = { -6, 20, 0 }, T = { -16, 34, 0 }, H = { 8, -40, 0 }, RA = { 100, 4, 0 }, RE = { 8, 0, 0 }, RH = { 10, 0, 0 }, LA = { 0, 0, -40 }, LE = { 60, 0, 0 }, O = { 0, -0.5, -0.8 }, FR = { 0.1, 0, -1.2 }, FL = { -0.2, 0, 0.4 }, J = { 0, 0, -0.8 } } },
+	{ 0.42, { P = { -16, 6, 0 }, T = { -46, 10, 0 }, H = { 10, 0, 0 }, RA = { 74, 4, 0 }, RE = { 8, 0, 0 }, O = { 0, -1.1, -0.8 }, J = { 0, 0, -1.6 } } },
+	{ 0.72, gdAngkatKaki }, { 0.72, { J = { 0, 0, -1.9 } } }, { 0.84, gdAngkatKaki }, { 1, gdInjak }, { 1.18, gdInjak }, { 1.62, gdAngkatKaki }, { 1.8, gdAngkatKaki }, { 2, gdInjak }, { 2.1, gdInjak },
+	{ 2.24, gdPungut }, { 2.24, { J = { 0, 0, -1.7 } } }, { 2.3, gdPungut }, { 2.46, gdJunjung }, { 2.46, { J = { 0, 0, -1.4 } } }, -- diangkat di atas kepala
+	{ 2.56, dua({ P = { 0, 0, 0 }, T = { 6, 0, 0 }, H = { 16, 0, 0 }, RA = { 168, 0, 18 }, RE = { 34, 0, 0 }, RH = { 30, 0, 0 }, O = { 0, -1.5, 0.1 }, FR = { 0.45, 0, 0.2 } }) }, { 2.58, { J = { 0, 0, -1.2 } } },
+	{ 2.74, gdAncang }, { 2.76, { J = { 0, 4.4, 2.6 } } }, { 2.86, gdLempar }, { 2.9, { J = { 0, 2.6, 3.4 } } }, -- melompat mundur lalu melempar dari udara
+	{ 3, gdLempar }, { 3, { J = { 0, 0, 3.4 } } }, { 3.08, gdPungut }, { 3.3, raung }, { 3.38, raung2 }, { 3.46, raung }, { 3.54, raung2 }, { 3.62, raung }, { 3.62, { J = { 0, 0, 3.4 } } }, { 3.96, { J = { 0, 0, 0 } } }, { 4, { J = { 0, 0, 0 } } },
+}
+
+-- TUNG TUNG: sembilan ketukan sahur membuka alam gaibnya, matanya memerah, lalu kombo pentungan. Angka pembagi 3.2 = detik hantaman pertama
+local ttSeru = { P = { 6, 0, 0 }, T = { 16, 0, 0 }, H = { 20, 0, 0 }, RA = { 162, 0, 34 }, RE = { 10, 0, 0 }, RH = { 0, 0, 0 }, LA = { 60, 0, -70 }, LE = { 20, 0, 0 }, O = { 0, 0, 0 }, FR = { 0.3, 0, 0.1 }, FL = { -0.3, 0, -0.1 }, J = { 0, 1.2, 0 } }
+TT.Penutup = { { 0, { J = { 0, 0, 0 }, JR = { 0, 0, 0 } } } }
+Pose.KetukSahur = { 0.23, 0.51, 0.79, 1.07, 1.32, 1.60, 1.88, 2.14, 2.41 } -- detik, mengikuti rekaman "tung tung sahur"
+for i, t in Pose.KetukSahur do
+	local d, l = table.clone(ttDada), table.clone(ttLepas)
+	local s = i % 2 == 0 and 1 or -1
+	d.O, d.H, d.P = { 0.12 * s, -0.3, 0 }, { -8, 0, 7 * s }, { -4, 8, 5 * s }
+	l.O, l.H = { 0, -0.02, 0 }, { 8, 0, 3 * s }
+	table.insert(TT.Penutup, { (t - 0.13) / 3.2, l })
+	table.insert(TT.Penutup, { t / 3.2, d })
+end
+for _, k in {
+	{ 0.80, { O = { 0, -0.8, 0 }, P = { -10, 0, 0 }, T = { -20, 0, 0 }, H = { -16, 0, 0 }, RA = { 20, 0, 30 }, RE = { 50, 0, 0 }, RH = { -40, 0, 0 }, LA = { 20, 0, -30 }, LE = { 50, 0, 0 }, FR = { 0.3, 0, 0.1 }, FL = { -0.3, 0, -0.1 }, J = { 0, 0, 0 } } },
+	{ 0.86, ttSeru }, { 0.93, TT.Ringan1[1][2] }, { 0.92, { J = { 0, 0, -0.3 } } }, { 1, TT.Ringan1[3][2] }, { 1, { J = { 0, 0, -0.5 } } },
+	{ 1.5, TT.Ringan2[1][2] }, { 2, TT.Ringan2[3][2] }, { 2.5, TT.Ringan1[1][2] }, { 2.5, { JR = { 0, 0, 0 }, J = { 0, 0.2, -0.4 } } },
+	{ 3, { P = { -6, 0, 0 }, T = { -8, 0, 0 }, RA = { 86, 4, 18 }, RE = { 4, 0, 0 }, RH = { -78, 0, 0 }, LA = { 30, 0, -60 }, LE = { 30, 0, 0 }, O = { 0, -0.3, -0.3 }, FR = { 0.2, 0, 0.3 }, FL = { -0.1, 0, -0.6 }, JR = { 0, -360, 0 }, J = { 0, 0, -0.6 } } },
+	{ 3.5, { P = { 0, 30, 0 }, T = { 0, 20, 0 }, RA = { 74, 58, 0 }, RE = { 70, 0, 0 }, RH = { -20, 0, 0 }, O = { 0, -0.7, 0 }, JR = { 0, -360, 0 } } },
+	{ 4, { P = { 4, -20, 0 }, T = { 10, -20, 0 }, H = { 10, 10, 0 }, RA = { 140, 0, 20 }, RE = { 8, 0, 0 }, RH = { -40, 0, 0 }, LA = { 10, 0, -40 }, O = { 0, 0.1, -0.4 }, FR = { 0.1, 0, -0.8 }, FL = { -0.2, 0, 0.3 }, JR = { 0, -720, 0 }, J = { 0, 0, -0.8 } } }, -- menghantam dari bawah
+	{ 4.2, { O = { 0, -1.0, 0 }, P = { -10, 0, 0 }, T = { -20, 0, 0 }, RA = { 40, 0, 20 }, RE = { 60, 0, 0 }, FR = { 0.2, 0, 0.2 }, FL = { -0.2, 0, -0.2 }, J = { 0, 0, -0.2 } } },
+	{ 4.56, ttNaik }, { 4.56, { J = { 0, 9.5, -0.6 }, JR = { -200, -720, 0 } } }, { 4.8, ttNaik }, { 4.8, { J = { 0, 7.6, -1.0 }, JR = { -350, -720, 0 } } },
+	{ 5, ttTurun }, { 5, { J = { 0, 0, -1.0 }, JR = { -360, -720, 0 } } }, { 5.12, ttTurun2 }, { 5.4, ttTurun }, { 5.4, { J = { 0, 0, -0.8 } } },
+	{ 5.75, { P = { 2, 0, 0 }, T = { 4, 0, 0 }, H = { 4, 0, 14 }, RA = { 60, 0, 22 }, RE = { 128, 0, 0 }, RH = { 10, -10, 0 }, LA = { 4, 0, -24 }, LE = { 60, 0, 0 }, O = { 0, -0.06, 0 }, FR = { 0.2, 0, 0.1 }, FL = { -0.2, 0, -0.1 } } }, { 6, { J = { 0, 0, 0 }, JR = { -360, -720, 0 } } },
+} do
+	table.insert(TT.Penutup, k)
+end
+
+-- PAK AJI: menadah, membelah awan dengan dua tangan, melayang sambil terus membaca, lalu cahayanya turun
+local uzDoa = function(y, h, s) -- menadah sambil membaca: kepala dan bahu bergerak pelan
+	return dua({ P = { 2, 0, 0 }, T = { 6, s * 3, 0 }, H = { h, s * 4, s * 3 }, RA = { 58, 8, 8 }, RE = { 92, 0, 0 }, RH = { -24, 0, 0 }, O = { 0, y, 0 }, FR = { 0.05, 0, 0 } })
+end
+local uzKatup = dua({ P = { 2, 0, 0 }, T = { 8, 0, 0 }, H = { 24, 0, 0 }, RA = { 138, 20, 0 }, RE = { 34, 0, 0 }, RH = { 10, 0, 0 }, O = { 0, 0, 0 } })
+local uzBelah = dua({ P = { 4, 0, 0 }, T = { 14, 0, 0 }, H = { 28, 0, 0 }, RA = { 112, 0, 76 }, RE = { 10, 0, 0 }, RH = { 30, 0, 0 }, O = { 0, 0.05, 0 }, FR = { 0.05, -0.2, 0.2 } })
+local uzTurunkan = { P = { -4, 14, 0 }, T = { -10, 22, 0 }, H = { 8, -32, 0 }, RA = { 92, 8, 2 }, RE = { 4, 0, 0 }, RH = { 70, 0, 0 }, LA = { 34, -34, 0 }, LE = { 112, 0, 0 }, LH = { 20, 0, 0 }, O = { 0, -0.1, -0.2 }, FR = { 0.05, 0, 0 }, FL = { -0.05, 0, 0 } }
+Uz.Penutup = {
+	{ 0, { J = { 0, 0, 0 } } }, { 0.12, uzDoa(-0.1, -6, 0) }, { 0.2, uzDoa(-0.05, -2, 1) }, { 0.28, uzDoa(-0.1, -8, -1) }, { 0.3, { J = { 0, 0.1, 0 } } }, { 0.4, uzKatup }, { 0.46, uzKatup }, { 0.62, uzBelah }, { 0.62, { J = { 0, 1.5, 0 } } }, { 0.74, uzBelah },
+	{ 0.84, { RA = { 168, 0, 12 }, RE = { 12, 0, 0 }, RH = { 20, 0, 0 }, LA = { 34, -34, 0 }, LE = { 112, 0, 0 }, LH = { 20, 0, 0 }, T = { 10, -10, 0 }, H = { 20, 6, 0 } } }, { 1, uzTurunkan }, { 1.12, uzTurunkan }, { 1.12, { J = { 0, 1.7, 0 } } },
+	{ 1.35, uzDoa(0, 10, 1) }, { 1.55, uzKatup }, { 1.78, dua({ P = { 6, 0, 0 }, T = { 16, 0, 0 }, H = { 20, 0, 0 }, RA = { 164, 0, 26 }, RE = { 18, 0, 0 }, RH = { 10, 0, 0 }, O = { 0, 0.1, 0.1 } }) }, { 1.86, { J = { 0, 2.2, 0 } } },
+	{ 2, dua({ P = { -8, 0, 0 }, T = { -20, 0, 0 }, H = { 14, 0, 0 }, RA = { 84, 10, 6 }, RE = { 4, 0, 0 }, RH = { 70, 0, 0 }, O = { 0, -0.2, -0.3 } }) }, { 2.3, dua({ P = { -6, 0, 0 }, T = { -16, 0, 0 }, H = { 10, 0, 0 }, RA = { 74, 8, 8 }, RE = { 14, 0, 0 }, RH = { 60, 0, 0 }, O = { 0, -0.1, -0.2 } }) },
+	{ 2.2, { J = { 0, 1.6, 0 } } }, { 2.72, uzDoa(-0.05, -8, 0) }, { 2.74, { J = { 0, 0, 0 } } }, { 3, { J = { 0, 0, 0 } } },
+}
+
+-- DUKUN: menari memanggil keris; tangannya mengalir seperti memimpin orkes, pinggul ikut menggiring
+local dkAlun = function(x, rx, ry, rz, re, lx, ly, lz, le) -- lengan bergantian naik turun, badan bergoyang
+	return { P = { -4, x * 60, x * -18 }, T = { 4, x * 70, x * 26 }, H = { 10, x * -80, x * -30 }, O = { x, -0.25 + math.abs(x) * 0.3, 0 }, RA = { rx, ry, rz }, RE = { re, 0, 0 }, RH = { rx > 90 and -34 or 30, 0, x * 40 }, LA = { lx, ly, lz }, LE = { le, 0, 0 }, LH = { lx > 90 and -34 or 30, 0, x * 40 }, FR = { 0.2, 0, 0.2 }, FL = { -0.2, 0, -0.2 } }
+end
+local dkTikam = { P = { -8, 22, 0 }, T = { -18, 34, 6 }, H = { 10, -44, 0 }, O = { -0.1, -0.6, -0.5 }, RA = { 96, 14, 2 }, RE = { 6, 0, 0 }, RH = { -20, 0, 0 }, LA = { -14, 0, -52 }, LE = { 44, 0, 0 }, LH = { -20, 0, 0 }, FR = { 0.12, 0, -0.7 }, FL = { -0.16, 0, 0.35 } }
+local dkTikam2 = cermin(dkTikam)
+local dkCambuk = { P = { 2, -20, 0 }, T = { 6, -30, -6 }, H = { 6, 30, 0 }, O = { 0.15, -0.2, 0.2 }, RA = { 150, -10, 40 }, RE = { 70, 0, 0 }, RH = { 34, 0, 0 }, LA = { 60, -20, -10 }, LE = { 60, 0, 0 }, LH = { 20, 0, 0 } }
+Dk.Penutup = {
+	{ 0, { J = { 0, 0, 0 } } }, { 0.16, dkAlun(0.28, 40, 20, 20, 90, 120, 0, -40, 30) }, { 0.36, dkAlun(-0.28, 128, 0, 40, 26, 36, -24, -20, 96) }, { 0.4, { J = { 0, 0.7, 0 } } }, { 0.56, dkAlun(0.26, 50, 30, 10, 84, 140, 6, -30, 20) }, { 0.8, dkCambuk },
+	{ 1, dkTikam }, { 1.5, cermin(dkCambuk) }, { 2, dkTikam2 }, { 2.5, dkCambuk }, { 3, dkTikam }, { 3, { J = { 0, 0.8, 0 } } },
+	{ 3.2, dkAlun(-0.2, 30, 34, 10, 96, 26, -34, -10, 96) }, { 3.42, dkAlun(0.2, 84, 10, 40, 40, 84, -10, -40, 40) }, { 3.66, dua({ P = { 8, 0, 0 }, T = { 24, 0, 0 }, H = { 26, 0, 0 }, O = { 0, 0.15, 0.2 }, RA = { 170, 6, 18 }, RE = { 24, 0, 0 }, RH = { 34, 0, 0 }, FR = { 0.2, 0.1, 0.2 } }) }, { 3.6, { J = { 0, 1.8, 0 } } },
+	{ 3.84, dua({ P = { 12, 0, 0 }, T = { 32, 0, 0 }, H = { 30, 0, 0 }, O = { 0, 0.2, 0.3 }, RA = { 178, 6, 20 }, RE = { 40, 0, 0 }, RH = { 40, 0, 0 } }) }, { 3.84, { J = { 0, 2.1, 0 } } },
+	{ 4, dua({ P = { -16, 0, 0 }, T = { -44, 0, 0 }, H = { 30, 0, 0 }, O = { 0, -1.1, -0.4 }, RA = { 58, 12, 0 }, RE = { 8, 0, 0 }, RH = { -20, 0, 0 }, FR = { 0.3, 0, 0.3 } }) }, { 4, { J = { 0, 0, 0 } } }, { 4.35, dua({ P = { -14, 0, 0 }, T = { -40, 0, 0 }, H = { 26, 0, 0 }, O = { 0, -1.0, -0.4 }, RA = { 46, 10, 6 }, RE = { 20, 0, 0 }, RH = { 0, 0, 0 }, FR = { 0.3, 0, 0.3 } }) }, { 5, { J = { 0, 0, 0 } } },
+}
+
+-- TUYUL: berlari mengitari lawan secepat kilat sambil mencakar, mundur jauh, lalu melesat lurus dan menghantam
+Ty.LariKilat = 5 -- banyaknya putaran
+local function tyJalur(p)
+	local PUSAT = -4
+	local function putaran(q)
+		local a = 2 * pi * Ty.LariKilat * halus(0.12, 1, (q - 0.3) / 3.9) * 0.999
+		local dekat = 0
+		for k = 1, 4 do
+			dekat = math.max(dekat, math.exp(-((q - k) / 0.15) ^ 2))
+		end
+		local r = 5.6 - 3.2 * dekat
+		local h = Vector3.new(cos(a), 0, -sin(a))
+		return CFrame.lookAlong(Vector3.new(sin(a) * r, 0, PUSAT + cos(a) * r), h) * CFrame.Angles(0, 0, math.rad(-22)) -- badan rebah ke dalam tikungan
+	end
+	if p <= 0.3 then
+		return CFrame.identity
+	elseif p < 4.2 then
+		local u = halus(0.3, 0.62, p)
+		return u < 1 and CFrame.identity:Lerp(putaran(p), u) or putaran(p)
+	elseif p < 4.5 then -- mundur ke garis awal
+		return putaran(4.2):Lerp(CFrame.new(0, 0, 8), halus(4.2, 4.46, p))
+	elseif p < 5 then
+		local u = math.clamp((p - 4.68) / 0.32, 0, 1)
+		return CFrame.new(0, 0, 8 - 10.3 * u * u * (1.6 - 0.6 * u))
+	elseif p < 5.3 then -- menembus lawan, mengerem di belakangnya
+		return CFrame.new(0, 0, -2.3 - 9 * (1 - (1 - (p - 5) / 0.3) ^ 2)) * CFrame.Angles(0, math.rad(-70 * halus(5.1, 5.3, p)), 0)
+	elseif p < 5.62 then
+		return CFrame.new(0, 0, -11.3) * CFrame.Angles(0, math.rad(-70), 0)
+	end
+	local u = halus(5.62, 5.96, p) -- berlari memutar kembali ke tempatnya
+	return CFrame.new(5 * sin(pi * u), 0, -11.3 * (1 - u)) * CFrame.Angles(0, math.rad(-70 - 290 * u), 0)
+end
+local tyAngin = dua({ P = { -14, 0, 0 }, T = { -34, 0, 0 }, H = { 40, 0, 0 }, RA = { -58, 0, 18 }, RE = { 14, 0, 0 }, RH = { 0, 0, 0 }, O = { 0, -0.35, 0 } })
+local tyKuras = { P = { -14, 18, 0 }, T = { -30, 40, 0 }, H = { 38, -30, 0 }, RA = { 86, 0, 40 }, RE = { 8, 0, 0 }, RH = { -20, 0, 0 }, LA = { -50, 0, -20 }, LE = { 14, 0, 0 }, O = { 0, -0.3, 0 } }
+local tyMulai = { P = { -20, 0, 0 }, T = { -46, 0, 0 }, H = { 44, 0, 0 }, RA = { 58, 0, 14 }, RE = { 6, 0, 0 }, RH = { 0, 0, 0 }, LA = { -40, 0, -20 }, LE = { 80, 0, 0 }, O = { 0, -0.95, 0 }, FR = { 0.2, 0.1, 0.9 }, FL = { -0.2, 0, -0.5 } }
+local tyTinju = { P = { -16, 30, 0 }, T = { -30, 50, 0 }, H = { 34, -56, 0 }, RA = { 94, 12, 0 }, RE = { 2, 0, 0 }, RH = { 0, 0, 0 }, LA = { -44, 0, -40 }, LE = { 40, 0, 0 }, O = { 0, -0.4, -0.6 }, FR = { 0.1, 0, -1.0 }, FL = { -0.14, 0.4, 0.9 } }
+Ty.Penutup = {
+	Jalur = tyJalur, Lari = { 0.34, 4.44, 7.5, 5.6 },
+	{ 0, tyKuras }, { 0.22, tyMulai }, { 0.5, tyAngin }, { 0.82, tyAngin }, { 1, tyKuras }, { 1.3, tyAngin }, { 1.8, tyAngin }, { 2, tyKuras }, { 2.3, tyAngin }, { 2.8, tyAngin }, { 3, tyKuras }, { 3.3, tyAngin }, { 3.8, tyAngin }, { 4, tyKuras }, { 4.2, tyAngin },
+	{ 4.5, tyMulai }, { 4.68, tyMulai }, { 4.86, { P = { -16, -26, 0 }, T = { -34, -40, 0 }, H = { 40, 50, 0 }, RA = { -44, 0, 26 }, RE = { 96, 0, 0 }, RH = { 0, 0, 0 }, LA = { 60, -10, -10 }, LE = { 60, 0, 0 }, O = { 0, -0.4, 0 }, FR = { 0.1, 0.4, 0.9 }, FL = { -0.1, 0.2, -1.0 } } },
+	{ 5, tyTinju }, { 5.12, tyTinju },
+	{ 5.34, dua({ P = { -8, 0, 0 }, T = { -26, 0, 0 }, H = { 30, 0, 0 }, RA = { 30, 0, 60 }, RE = { 40, 0, 0 }, O = { 0, -0.95, 0 }, FR = { 0.6, 0, -0.5 } }) }, { 5.5, dua({ P = { 0, 0, 0 }, T = { 2, 0, 0 }, H = { 14, 0, 10 }, RA = { 30, 30, 0 }, RE = { 112, 0, 0 }, O = { 0, -0.25, 0 }, FR = { 0.2, 0, 0 } }) },
+	{ 5.72, tyAngin }, { 5.9, tyAngin },
+}
+
+-- ZEUS: naik ke langit di atas awannya, memanggil naga, memimpinnya menembus lawan, lalu menjatuhkan badai
+local zsBuka = dua({ P = { 4, 0, 0 }, T = { 12, 0, 0 }, H = { 14, 0, 0 }, RA = { 70, 0, 66 }, RE = { 14, 0, 0 }, RH = { 10, 0, 0 }, O = { 0, 0, 0 }, FR = { 0.24, 0, 0.3 } })
+local zsPimpin = { P = { -4, 16, 0 }, T = { -8, 26, 0 }, H = { 4, -34, 0 }, RA = { 92, 10, 0 }, RE = { 4, 0, 0 }, RH = { 0, 0, 0 }, LA = { -10, 0, -52 }, LE = { 40, 0, 0 }, LH = { 0, 0, 0 }, O = { 0, -0.2, -0.2 }, FR = { 0.2, 0, 0.4 }, FL = { -0.2, 0, -0.4 } }
+local zsAyun = { P = { 4, -16, 0 }, T = { 10, -26, 0 }, H = { 8, 34, 0 }, RA = { 140, -10, 50 }, RE = { 40, 0, 0 }, RH = { 20, 0, 0 }, LA = { 40, -10, -30 }, LE = { 60, 0, 0 }, LH = { 0, 0, 0 }, O = { 0, 0, 0.1 } }
+Zs.Penutup = {
+	{ 0, zsPaluBawah }, { 0, { J = { 0, 0, 0 } } }, { 0.12, zsBuka }, { 0.3, zsPanggil }, { 0.34, { J = { 0, 3.4, 0.6 } } }, { 0.48, zsPanggil2 }, { 0.62, zsMurka }, { 0.76, zsBuka }, { 0.88, zsAyun }, { 1, zsPimpin }, { 1, { J = { 0, 3.8, 0.4 } } },
+	{ 1.5, cermin(zsAyun) }, { 2, cermin(zsPimpin) }, { 2.5, zsAyun }, { 3, zsPimpin }, { 3.3, zsMurka }, { 3.6, zsMurka2 }, { 3.62, { J = { 0, 5.6, 0.6 } } }, { 3.86, zsPaluAtas }, { 4, zsPaluBawah }, { 4, { J = { 0, 1.0, -0.4 } } }, { 4.4, zsPaluBawah }, { 4.8, Zs.Siaga }, { 4.8, { J = { 0, 0, 0 } } }, { 5, { J = { 0, 0, 0 } } },
+}
+
+-- MAS RASDI: digebuk dulu, merapikan dasi, menunjuk pesawat di langit, lalu berpaling dari ledakannya
+Rs.Sinema = {
+	{ 0, Rs.Ultimate[6][2] }, { 0.55, Rs.Ringan2[1][2] }, { 1, Rs.Ringan2[3][2] }, { 1.5, Rs.Ringan1[1][2] }, { 2, Rs.Ringan1[3][2] }, { 2.5, Rs.Ringan3[1][2] }, { 3, Rs.Ringan3[3][2] },
+	{ 3.14, rsRapi }, { 3.22, rsRapi }, { 3.32, rsTunjuk }, { 3.6, rsTunjuk }, { 3.72, rsJam }, { 3.82, rsJam }, { 3.94, rsPede }, { 4.06, rsGuncang }, { 4.2, rsGuncang }, { 4.4, rsRapi }, { 4.7, rsPede }, { 5, Rs.Siaga },
+}
 
 ------------------------------------------------------------------ ULTIMATE dipecah dua: serangan pembuka (Ultimate) dan adegan penutup (Sinema)
 -- gerakan lama sebelum pukulan pertama jadi pembuka, sisanya jadi adegan penutup
@@ -874,6 +1186,9 @@ for nama, D in Pose.Karakter do
 		buka.PorosTanah, tutup.PorosTanah = lama.PorosTanah, lama.PorosTanah
 		D.Ultimate, D.Sinema = buka, tutup
 	end
+	if rawget(D, "Penutup") then -- koreografi penutup buatan khusus
+		D.Sinema = D.Penutup
+	end
 end
 
 -- KORBAN adegan penutup: terhuyung kiri-kanan di tiap hantaman, lalu terpental dan roboh di hantaman terakhir
@@ -893,6 +1208,81 @@ local function korban(n)
 end
 for n = 1, 5 do
 	Pose.Umum["Korban" .. n] = korban(n)
+end
+
+-- korban khusus: lawan benar-benar terlempar, terinjak, atau terpental mengikuti koreografi penyerangnya.
+-- Di udara badannya diputar lewat JR (poros pinggang); saat menghantam tanah diganti R (poros kaki) supaya rebah pas di lantai
+local function lemas(s) -- terkulai di udara
+	return dua({ P = { 0, 6 * s, 0 }, T = { 18, 10 * s, 6 * s }, H = { 24, -10 * s, 8 * s }, O = { 0, 0, 0 }, RA = { 74, 0, 54 }, RE = { 24, 0, 0 }, FR = { 0.12, 0.3, 0.5 } })
+end
+local function kena(s) -- tertekuk oleh pukulan
+	return dua({ P = { -12, 16 * s, 0 }, T = { -30, 20 * s, 8 * s }, H = { -20, -14 * s, 8 * s }, O = { 0, 0, 0 }, RA = { 66, 0, 40 }, RE = { 40, 0, 0 }, FR = { 0.1, 0.6, -0.7 } })
+end
+local REBAH = dua({ T = { 0, 0, 0 }, H = { 0, 14, 0 }, P = { 0, 0, 0 }, O = { 0, 0, -0.62 }, FR = { 0, 0, -0.55 }, RA = { 10, 0, 70 }, RE = { 10, 0, 0 }, R = { 88, 0, 0 } })
+local REBAH2 = dua({ T = { -9, 0, 0 }, H = { -12, 0, 0 }, P = { 0, 0, 0 }, O = { 0, 0, -0.9 }, FR = { 0, 0, -0.55 }, RA = { 30, 0, 60 }, RE = { 20, 0, 0 }, R = { 86, 0, 0 } })
+local function rebah(o, p) -- menghantam tanah di p, memantul sekali, lalu diam
+	for _, k in { { p, REBAH2 }, { p, { J = { 0, 0, 0 }, JR = { 0, 0, 0 } } }, { p + 0.13, REBAH2 }, { p + 0.13, { J = { 0, 1.1, 0 } } }, { p + 0.3, REBAH }, { p + 0.3, { J = { 0, 0, 0 } } }, { p + 1, REBAH } } do
+		table.insert(o, k)
+	end
+	return o
+end
+local function gabung(dasar, tambah) -- J/JR ditumpuk di atas reaksi biasa
+	local o = { Tahan = true, PorosTanah = true }
+	for _, k in ipairs(dasar) do
+		table.insert(o, k)
+	end
+	for _, k in tambah do
+		table.insert(o, k)
+	end
+	return o
+end
+Pose.Korban = {}
+Pose.Korban.Pocong = rebah({ Tahan = true, PorosTanah = true, { 0, { J = { 0, 0, 0 }, JR = { 0, 0, 0 }, R = { 0, 0, 0 } } },
+	{ 0.4, dua({ T = { -16, 0, 0 }, H = { -30, 0, 0 }, O = { 0, -0.3, 0 }, RA = { 40, 0, 40 }, RE = { 60, 0, 0 } }) }, { 0.7, dua({ T = { -20, 14, 0 }, H = { -34, 20, 0 }, O = { 0, -0.4, 0 }, RA = { 50, 0, 50 }, RE = { 60, 0, 0 } }) }, { 0.94, { J = { 0, 0, 0 }, JR = { 0, 0, 0 } } },
+	{ 1.1, lemas(1) }, { 1.4, { J = { 0, 6.4, 0.2 }, JR = { 50, 0, 0 } } }, { 1.8, lemas(-1) }, { 1.9, { J = { 0, 7.6, 0 }, JR = { 78, 0, 10 } } }, { 2.1, kena(1) }, { 2.45, lemas(1) }, { 2.4, { J = { 0, 8.0, 0.5 }, JR = { 40, 40, 0 } } },
+	{ 2.95, { J = { 0, 8.2, 0 }, JR = { 60, 60, 0 } } }, { 3.1, kena(-1) }, { 3.45, lemas(-1) }, { 3.5, { J = { 0, 9.2, 0.6 }, JR = { 30, 200, 0 } } }, { 3.95, { J = { 0, 9.4, 0 }, JR = { 60, 330, 0 } } }, { 4.1, kena(1) }, { 4.5, lemas(1) }, { 4.5, { J = { 0, 10.4, 0 }, JR = { 88, 360, 0 } } },
+	{ 4.85, { J = { 0, 5.6, 0 }, JR = { 88, 360, 0 }, R = { 0, 0, 0 } } }, { 4.98, REBAH2 }, { 4.98, { JR = { 0, 360, 0 }, J = { 0, 0.4, 0 } } } }, 5)
+Pose.Korban.Pocong[#Pose.Korban.Pocong - 5] = { 5, { J = { 0, 0, 0 }, JR = { 0, 360, 0 } } }
+Pose.Korban.Genderuwo = rebah({ Tahan = true, PorosTanah = true, { 0, { J = { 0, 0, 0 }, JR = { 0, 0, 0 }, R = { 0, 0, 0 } } },
+	{ 0.2, dua({ T = { 24, 0, 0 }, H = { 30, 0, 0 }, O = { 0, -0.3, 0.3 }, RA = { 80, 0, 50 }, RE = { 30, 0, 0 } }) }, { 0.24, { R = { 10, 0, 0 }, J = { 0, 0, -0.2 } } }, { 0.46, REBAH2 }, { 0.46, { J = { 0, 0, -2.9 } } }, { 0.6, REBAH }, { 0.94, REBAH },
+	{ 1.06, dua({ T = { -34, 0, 0 }, H = { -36, 0, 0 }, O = { 0, -0.1, -0.62 }, FR = { 0, 0.4, -0.9 }, RA = { 70, 0, 50 }, RE = { 30, 0, 0 }, R = { 88, 0, 0 } }) }, { 1.34, REBAH }, { 1.94, REBAH }, { 2.06, dua({ T = { -38, 0, 0 }, H = { -40, 0, 0 }, O = { 0, -0.1, -0.62 }, FR = { 0, 0.5, -1.0 }, RA = { 76, 0, 50 }, RE = { 30, 0, 0 }, R = { 88, 0, 0 } }) }, { 2.24, REBAH }, { 2.3, { J = { 0, 0, -2.9 }, JR = { 0, 0, 0 } } },
+	{ 2.46, lemas(1) }, { 2.46, { R = { 0, 0, 0 }, J = { 0, 6.8, -3.3 }, JR = { 88, 88, 0 } } }, { 2.58, { J = { 0, 5.6, -3.5 }, JR = { 88, 90, 0 } } }, { 2.76, { J = { 0, 11.0, -8.2 }, JR = { 84, 84, 0 }, R = { 0, 0, 0 } } },
+	{ 2.9, lemas(-1) }, { 2.88, { J = { 0, 8.6, -4.6 }, JR = { 88, 40, 0 }, R = { 0, 0, 0 } } } }, 3)
+Pose.Korban.Tuyul = rebah({ Tahan = true, PorosTanah = true, { 0, { J = { 0, 0, 0 }, JR = { 0, 0, 0 }, R = { 0, 0, 0 } } },
+	{ 0.3, dua({ T = { 10, 0, 0 }, H = { 10, 30, 0 }, O = { 0, -0.2, 0.1 }, RA = { 50, 0, 40 }, RE = { 60, 0, 0 } }) }, { 0.7, dua({ T = { 0, -20, 0 }, H = { 0, -50, 0 }, O = { 0, -0.3, 0 }, RA = { 56, 0, 44 }, RE = { 60, 0, 0 } }) }, { 0.95, { JR = { 0, 0, 0 } } },
+	{ 1.1, kena(1) }, { 1.6, lemas(1) }, { 1.6, { JR = { 0, -200, 0 } } }, { 1.96, { JR = { 0, -250, 0 } } }, { 2.1, kena(-1) }, { 2.6, lemas(-1) }, { 2.6, { JR = { 0, -520, 0 } } }, { 3.1, kena(1) }, { 3.6, lemas(1) }, { 3.6, { JR = { 0, -860, 0 } } }, { 4.1, kena(-1) },
+	{ 4.4, dua({ P = { -6, 0, 4 }, T = { -20, 0, 6 }, H = { -24, 0, 12 }, O = { 0.1, -0.6, 0 }, RA = { 30, 0, 14 }, RE = { 14, 0, 0 }, FR = { 0.1, 0, 0 } }) }, { 4.4, { JR = { 0, -1080, 0 } } }, { 4.7, dua({ P = { -6, 0, -4 }, T = { -18, 0, -8 }, H = { -20, 0, -14 }, O = { -0.1, -0.6, 0 }, RA = { 28, 0, 14 }, RE = { 14, 0, 0 } }) },
+	{ 5, dua({ P = { -20, 0, 0 }, T = { -50, 0, 0 }, H = { -30, 0, 0 }, O = { 0, 0, 0.4 }, RA = { 90, 0, 20 }, RE = { 10, 0, 0 }, FR = { 0.1, 0.4, -0.8 } }) }, { 5.0, { J = { 0, 0, 0 }, JR = { 0, -1080, 0 }, R = { 0, 0, 0 } } }, { 5.2, lemas(1) }, { 5.2, { J = { 0, 3.6, 1.2 }, JR = { 60, -1080, 0 } } }, { 5.34, { J = { 0, 2.4, 0.8 }, JR = { 88, -1080, 0 }, R = { 0, 0, 0 } } } }, 5.48)
+Pose.Korban.Tuyul[#Pose.Korban.Tuyul - 5] = { 5.48, { J = { 0, 0, 0 }, JR = { 0, -1080, 0 } } }
+Pose.Korban.TungTung = gabung(korban(5), { { 0, { J = { 0, 0, 0 }, JR = { 0, 0, 0 } } }, { 3, { JR = { 0, 0, 0 }, J = { 0, 0, 0 } } }, { 3.4, { JR = { 0, 200, 0 } } }, { 3.7, { JR = { 0, 360, 0 } } }, { 4, { J = { 0, 0, 0 } } }, { 4.45, { J = { 0, 4.2, 0 } } }, { 4.7, { J = { 0, 3.4, 0 } } }, { 5, { J = { 0, 0, 0 }, JR = { 0, 360, 0 } } } })
+Pose.Korban.Kuntilanak = gabung(korban(4), { { 0, { JR = { 0, 0, 0 } } }, { 0.96, { JR = { 0, 0, 0 } } }, { 1.3, { JR = { 0, 70, 0 } } }, { 1.96, { JR = { 0, 90, 0 } } }, { 2.4, { JR = { 0, -40, 0 } } }, { 2.96, { JR = { 0, 0, 0 } } } })
+local silau = dua({ P = { 2, 0, 0 }, T = { 12, 0, 0 }, H = { 8, 0, 0 }, O = { 0, -0.5, 0.3 }, RA = { 108, 34, 0 }, RE = { 70, 0, 0 }, FR = { 0.1, 0, 0.5 } }) -- menutupi mata dari cahaya
+local tunduk = dua({ P = { -14, 0, 0 }, T = { -34, 0, 0 }, H = { -20, 0, 0 }, O = { 0, -1.5, 0.1 }, RA = { 118, 34, 0 }, RE = { 116, 0, 0 }, FR = { 0.2, 0, 0.3 } })
+local tatap = dua({ P = { 4, 0, 0 }, T = { 14, 0, 0 }, H = { 34, 0, 0 }, O = { 0, -0.3, 0.3 }, RA = { 24, 0, 34 }, RE = { 40, 0, 0 }, FR = { 0.1, 0, 0.4 } }) -- mendongak ngeri ke langit
+local function sejak(n, pembuka) -- ganti reaksi sebelum hantaman pertama
+	local o = { Tahan = true, PorosTanah = true }
+	for _, k in pembuka do
+		table.insert(o, k)
+	end
+	for i, k in ipairs(korban(n)) do
+		if i > 1 then
+			table.insert(o, k)
+		end
+	end
+	return o
+end
+Pose.Korban.Zeus = sejak(4, { { 0.08, korban(1)[1][2] }, { 0.26, tatap }, { 0.5, tatap }, { 0.66, silau }, { 0.94, silau } })
+Pose.Korban.Ustadz = sejak(2, { { 0.08, korban(1)[1][2] }, { 0.3, tatap }, { 0.56, tatap }, { 0.7, silau }, { 0.96, tunduk } })
+Pose.Korban.Dukun = sejak(4, { { 0.16, korban(1)[1][2] }, { 0.5, tatap }, { 0.94, silau } })
+Pose.Korban.Rasdi = sejak(4, { { 0.25, korban(1)[1][2] } })
+for nama, k in { Pocong = 5, Genderuwo = 0.44, Tuyul = 5.48 } do
+	Pose.Korban[nama].Roboh = k -- saat badannya menghantam tanah (debu dan bunyinya)
+end
+for nama, d in Pose.Korban do
+	Pose.Umum["Korban" .. nama] = d
+end
+function Pose.korban(penyerang, n) -- nama gerakan korban untuk ultimate karakter ini
+	return Pose.Korban[penyerang] and "Korban" .. penyerang or "Korban" .. n
 end
 
 -- sikap pajangan di Toko: lengan melebar ke samping. Sikap tarung mengarahkan lengan lurus ke kamera, jadi dari depan tampak buntung

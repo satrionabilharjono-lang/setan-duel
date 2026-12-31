@@ -10,7 +10,7 @@ local K = Config.Kamera
 local acuan, lihat, waktu, serong = nil, nil, 0, 20
 local fovKini = 42
 Kamera.lembut = 0 -- detik tersisa saat kamera berpindah pelan dari adegan ke posisi bertarung
-Kamera.sinema = nil -- fungsi(dt) -> letak, titik pandang, fov (mode "Sinema")
+Kamera.sinema = nil -- fungsi(dt) -> letak, titik pandang, fov, miring dalam radian (mode "Sinema")
 
 function Kamera.reset()
 	acuan, lihat = nil, nil
@@ -35,12 +35,12 @@ function Kamera.langkah(dt, saya, lawan, pusat)
 	Kamera.lembut = math.max(0, Kamera.lembut - dt)
 	local sinema = Kamera.mode == "Sinema" and Kamera.sinema ~= nil
 	local fovTuju = Kamera.mode == "Menu" and 42 or K.FOV
-	local posTuju, lihatTuju
+	local posTuju, lihatTuju, gulir
 	if Kamera.mode ~= "Akhir" then
 		Kamera.mulaiAkhir = nil
 	end
 	if sinema then
-		posTuju, lihatTuju, fovTuju = Kamera.sinema(dt)
+		posTuju, lihatTuju, fovTuju, gulir = Kamera.sinema(dt)
 	elseif Kamera.mode == "Menu" and Kamera.menu then
 		posTuju, lihatTuju = Kamera.menu(waktu, dt)
 	elseif saya then
@@ -128,7 +128,7 @@ function Kamera.langkah(dt, saya, lawan, pusat)
 		math.noise(waktu * 19, 5.1) * g * 0.09
 	)
 	if (tatap - acuan).Magnitude > 0.05 then
-		cam.CFrame = CFrame.lookAt(acuan, tatap) * goyang
+		cam.CFrame = CFrame.lookAt(acuan, tatap) * (gulir and CFrame.Angles(0, 0, gulir) * goyang or goyang)
 	end
 	cam.FieldOfView = math.clamp(fovKini + Efek.fov, 20, 100)
 end

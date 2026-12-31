@@ -884,7 +884,7 @@ P.Rasdi = {
 		local meja = { -- meja kerja penuh berkas di depannya
 			s:benda(CF(0, 2.35, -2.5), V3(5.4, 0.22, 1.9), KAYU, Enum.Material.Wood), s:benda(CF(-2.4, 1.15, -2.5), V3(0.5, 2.3, 1.7), TUA, Enum.Material.Wood), s:benda(CF(2.4, 1.15, -2.5), V3(0.5, 2.3, 1.7), TUA, Enum.Material.Wood), s:benda(CF(0, 1.5, -3.2), V3(4.4, 1.3, 0.14), TUA, Enum.Material.Wood),
 			s:benda(CF(-1.7, 2.75, -2.5), V3(1.1, 0.6, 1.3), rgb(150, 144, 130), Enum.Material.SmoothPlastic), s:benda(CF(1.75, 2.66, -2.4), V3(1.1, 0.42, 1.3), rgb(140, 132, 116), Enum.Material.SmoothPlastic), s:benda(CF(1.7, 2.95, -2.45), V3(1.05, 0.16, 1.2), rgb(176, 44, 48), Enum.Material.SmoothPlastic),
-			s:benda(CF(-0.6, 2.62, -3), V3(0.1, 0.32, 0.32), rgb(236, 230, 214), nil, Enum.PartType.Cylinder), s:benda(CF(0.55, 3.0, -3.05), V3(0.12, 1.1, 0.12), rgb(60, 60, 66), Enum.Material.Metal), s:benda(CF(0.55, 3.55, -2.85), V3(0.9, 0.28, 0.5), s.K.Aura, Enum.Material.Metal), s:benda(CF(0.55, 3.38, -2.85), V3(0.7, 0.08, 0.36), rgb(200, 60, 50), Enum.Material.SmoothPlastic),
+			s:benda(CF(-0.6, 2.62, -3), V3(0.1, 0.32, 0.32), rgb(236, 230, 214), nil, Enum.PartType.Cylinder), s:benda(CF(0.45, 2.52, -2.45), V3(1.3, 0.08, 0.9), rgb(46, 46, 52), Enum.Material.SmoothPlastic), s:benda(CF(0.45, 2.98, -2.95) * SUDUT(rad(-14), 0, 0), V3(1.3, 0.86, 0.07), rgb(46, 46, 52), Enum.Material.SmoothPlastic), s:benda(CF(0.45, 2.98, -2.9) * SUDUT(rad(-14), 0, 0), V3(1.18, 0.74, 0.05), rgb(196, 214, 236), Enum.Material.Neon), -- laptop yang masih menyala
 		}
 		local kursi = { s:benda(CF(0, 1.45, 0.55), V3(1.9, 0.3, 1.8), rgb(40, 34, 38), Enum.Material.Leather), s:benda(CF(0, 3.1, 1.45), V3(1.8, 3, 0.3), rgb(48, 40, 44), Enum.Material.Leather), s:benda(CF(0, 0.7, 0.55), V3(0.3, 1.3, 0.3), rgb(90, 90, 98), Enum.Material.Metal) }
 		local asal = {}
@@ -917,7 +917,7 @@ P.Rasdi = {
 	kejadian = {
 		{ 0.01, function(s) s:gelapkan(0.12, rgb(255, 226, 206), 0.5); Kantor.jam(s.L * CF(0, 7.6, 4.6), 3.1, s.K.Aura, 3.4 * 0.5, false) end },
 		{ 0.05, function(s) s:suara("Detak", nil, 0.7) end }, { 0.13, function(s) s:suara("Detak", nil, 0.8) end }, { 0.21, function(s) s:suara("Detak", nil, 0.9) end }, { 0.29, function(s) s:suara("Detak", nil, 1) end },
-		{ 0.4, function(s) s:suara("Stempel", s:titik(-2, 2, -2), 0.8); Kantor.kertas(s:titik(0, 2.6, -2.4), 26); s:getar(0.6); Efek.debu(s:titik(0, 0.2, 0), 1.2) end },
+		{ 0.4, function(s) s:suara("Koper", s:titik(-2, 2, -2), 0.8); Kantor.kertas(s:titik(0, 2.6, -2.4), 26); s:getar(0.6); Efek.debu(s:titik(0, 0.2, 0), 1.2) end },
 		{ 0.72, function(s)
 			s:suara("Koper", nil, 0.6)
 			s:getar(0.7)
@@ -973,7 +973,7 @@ P.MayorDauf = {
 	end,
 	kejadian = {
 		{ 0.01, function(s) s:gelapkan(0.06, rgb(232, 240, 206), 0.5) end },
-		{ 0.08, function(s) s:suara("Langkah", nil, 1.4); s:getar(0.25); Efek.debu(s:titik(0.4, 0.2, -0.4), 0.8) end }, { 0.23, function(s) s:suara("Langkah", nil, 1.4); s:getar(0.25); Efek.debu(s:titik(-0.4, 0.2, -0.4), 0.8) end }, { 0.38, function(s) s:suara("Stempel", nil, 0.6); s:getar(0.4); Efek.debu(s:titik(0, 0.2, -0.3), 1.2) end },
+		{ 0.08, function(s) s:suara("Langkah", nil, 1.4); s:getar(0.25); Efek.debu(s:titik(0.4, 0.2, -0.4), 0.8) end }, { 0.23, function(s) s:suara("Langkah", nil, 1.4); s:getar(0.25); Efek.debu(s:titik(-0.4, 0.2, -0.4), 0.8) end }, { 0.38, function(s) s:suara("Langkah", nil, 1.8); s:getar(0.4); Efek.debu(s:titik(0, 0.2, -0.3), 1.2) end },
 		{ 0.53, function(s) s:suara("Koper", nil, 0.5); Efek.gelombang(s:titik(0, 0.1, 0), 10, s.K.Aura, 0.8, 0.4); s:kilatLampu(CF(0, 6, 3), s.K.Aura, 26, 4, 0.7) end },
 		{ 0.88, function(s) s:gelapkan(0, PUTIH, 0.3) end },
 	},

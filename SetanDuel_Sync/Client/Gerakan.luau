@@ -398,8 +398,9 @@ function Gerakan:_bayangan(n)
 		end
 	end)
 end
-function Gerakan:kaki()
-	return (self.w.dasar * CF(0, self.w.spec.Bawah + 0.05, 0)).Position
+function Gerakan:kaki(ikut) -- lantai di bawah badan. ikut = termasuk pergeseran badan di adegan penutup
+	local p = ikut and self.w.gerak:pusat() or Vector3.zero
+	return (self.w.dasar * CF(p.X, self.w.spec.Bawah + 0.05, p.Z)).Position
 end
 function Gerakan:elak(arah)
 	local k = self:kaki()
@@ -419,9 +420,9 @@ end
 
 function Gerakan:langkah(dt)
 	local w = self.w
-	self.part.CFrame = w.dasar
 	local aksi = w.gerak.aksi
 	local id = aksi and w.id or nil
+	self.part.CFrame = id == "Sinema" and w.dasar * w.gerak.jalurKini or w.dasar -- di adegan penutup sabetannya ikut badan yang sedang terbang
 	local p = aksi and aksi.p or 0
 	if aksi ~= self.aksiLalu then
 		self.aksiLalu, self.lalu = aksi, 0
@@ -460,9 +461,9 @@ function Gerakan:langkah(dt)
 			end
 		end
 	elseif id == "Kalah" or id == "Dieksekusi" or (id and string.sub(id, 1, 6) == "Korban") then -- badan menyentuh tanah
-		local saat = id == "Kalah" and 0.7 or id == "Dieksekusi" and 3.48 or #aksi.tonggak - 1 + 0.48
+		local saat = id == "Kalah" and 0.7 or id == "Dieksekusi" and 3.48 or aksi.kurva.Info.Roboh or #aksi.tonggak - 1 + 0.48
 		if self.lalu < saat and p >= saat then
-			local k = self:kaki()
+			local k = self:kaki(true)
 			Efek.debu(k + V3(0, 0.3, 0), 1.7)
 			Efek.gelombang(k + V3(0, 0.08, 0), 4.5, self.K.Aura, 0.6, 0.7)
 			Efek.suara("Jatuh", k, nil, w.nama)

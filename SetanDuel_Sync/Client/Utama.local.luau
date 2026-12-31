@@ -11,6 +11,7 @@ local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Pose = require(Shared.Pose)
 local Aturan = require(Shared.Aturan)
 local Penggerak = require(Shared.Penggerak)
 local Wujud = require(script.Parent.Wujud)
@@ -192,8 +193,9 @@ local function mainkan(i, f, lewat)
 		Efek.suara(s, laga.badan[i].HumanoidRootPart.Position, nil, f.karakter)
 		w:main(s, { Kena = Config.Eksekusi.Kena, Selesai = Config.Eksekusi.Lama, Blend = 0.16 })
 	elseif s == "Sinema" or s == "Korban" then -- adegan penutup ultimate; keduanya memakai garis waktu penyerang
-		local S = Config.Karakter[laga.karakter[s == "Sinema" and i or 3 - i]].Serangan.Sinema
-		w:main(s == "Sinema" and s or "Korban" .. #S.Kena, { Kena = S.Kena, Selesai = S.Lama, Lewat = lewat, Blend = 0.1, Tahan = true })
+		local penyerang = laga.karakter[s == "Sinema" and i or 3 - i]
+		local S = Config.Karakter[penyerang].Serangan.Sinema
+		w:main(s == "Sinema" and s or Pose.korban(Config.dasar(penyerang), #S.Kena), { Kena = S.Kena, Selesai = S.Lama, Lewat = lewat, Blend = 0.1, Tahan = true })
 	elseif s == "Bangun" then
 		w:main("Bangun", { Selesai = 0.75, Blend = 0.05 })
 	elseif s == "Kalah" then
@@ -1113,11 +1115,17 @@ function terima.Pukulan(d)
 	local kakiPenyerang = ro.Position - Vector3.new(0, Config.Badan.UkuranRoot.Y / 2 + Config.Badan.TinggiPinggul, 0)
 	local K = Config.Karakter[laga.karakter[d.oleh]]
 	local sinema = d.gerak == "Sinema"
+	if sinema and Sinema.aktif then -- badannya sedang terbang atau terlempar: efeknya di letak yang terlihat
+		titik = korban.dasar * (korban.gerak:pusat() + Vector3.new(0, 0.6 + math.random() * 0.7, 0)) - arah * 0.8
+		kakiPenyerang = oleh.efek:kaki(true)
+	end
 	local besar = d.gerak == "Berat" or d.gerak == "Jurus" or d.gerak == "Ringan3" or d.gerak == "Eksekusi" or d.gerak == "Ultimate" or d.gerak == "Kembaran" or (sinema and d.akhir)
 	local namaOleh, asal = laga.karakter[d.oleh], d.dari or ro.Position
 	-- efek khas gerakan, muncul walau meleset
 	if Skill.pukul(d, laga.karakter[d.oleh], oleh, kakiPenyerang, ro.CFrame.LookVector) then
 		-- efeknya sudah diurus modul Skill
+	elseif sinema and Config.dasar(namaOleh) ~= "Jawara" then
+		-- tanah pecah, retakan, dan ledakannya sudah diatur koreografinya (Penutup.luau)
 	elseif (d.gerak == "Jurus" or (sinema and d.akhir)) and K.Gaya ~= "Melayang" or (d.gerak == "Berat" and K.Gaya == "Berjalan") then
 		Efek.tanah(kakiPenyerang + ro.CFrame.LookVector * (K.Gaya == "Berjalan" and 2.2 or 0), d.gerak == "Berat" and 5 or 10, K.Aura)
 		if d.gerak == "Berat" then
@@ -1133,7 +1141,7 @@ function terima.Pukulan(d)
 	elseif sinema then
 		Efek.suara(d.akhir and "UltimateAkhir" or "UltimateKena", kakiPenyerang, nil, namaOleh)
 	end
-	if (d.gerak == "Berat" or d.gerak == "Jurus" or (sinema and d.akhir)) and (Config.dasar(laga.karakter[d.oleh]) == "Genderuwo" or Config.dasar(laga.karakter[d.oleh]) == "TungTung" or (Config.dasar(laga.karakter[d.oleh]) == "Pocong" and d.gerak ~= "Berat")) then
+	if (d.gerak == "Berat" or d.gerak == "Jurus") and (Config.dasar(laga.karakter[d.oleh]) == "Genderuwo" or Config.dasar(laga.karakter[d.oleh]) == "TungTung" or (Config.dasar(laga.karakter[d.oleh]) == "Pocong" and d.gerak ~= "Berat")) then
 		Gerakan.retak(kakiPenyerang + ro.CFrame.LookVector * (Config.dasar(laga.karakter[d.oleh]) == "Pocong" and 0 or 2.4), d.gerak == "Berat" and 4 or 6.5, 4, K.Aura:Lerp(Color3.fromRGB(255, 120, 40), 0.35))
 	end
 	if d.oleh == laga.saya and (d.hasil == "Kena" or d.hasil == "Armor") then
@@ -1151,6 +1159,9 @@ function terima.Pukulan(d)
 		if d.akhir and d.gerak ~= "Eksekusi" and not sinema then
 			if d.gerak == "Ultimate" then
 				Efek.suara("UltimateLuput", asal, nil, namaOleh)
+				if namaOleh == "JawaraSlot" then
+					Efek.suara("Zonk", asal, 0.8, namaOleh)
+				end
 				Efek.debu(kakiPenyerang + ro.CFrame.LookVector * 2.5, 1.4)
 				if d.oleh == laga.saya then
 					Layar.catat("Ultimate meleset", Color3.fromRGB(240, 92, 80))

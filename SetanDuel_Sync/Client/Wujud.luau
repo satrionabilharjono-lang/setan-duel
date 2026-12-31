@@ -10,6 +10,7 @@ local Hemat = require(script.Parent.Hemat)
 local Skill = require(script.Parent.Skill)
 local Gerakan = require(script.Parent.Gerakan)
 local Adegan = require(script.Parent.Adegan)
+local Awan = require(script.Parent.Awan)
 
 local Wujud = {}
 Wujud.__index = Wujud
@@ -73,7 +74,9 @@ function Wujud.baru(nama, root, jauh)
 	self.model.Name = "Wujud" .. nama
 	self.akar = self.model:WaitForChild("HumanoidRootPart")
 	self.sendi = Rakit.sendi(self.model)
+	self.K = Config.Karakter[nama]
 	self.gerak = Gerak.baru(nama, Config.Karakter[nama].Gaya)
+	self.gerak.awan = self.gerak.data.Awan == true -- Zeus dan skin-nya berdiri di atas awan petir
 	self.lagu = {} -- track animasi buatan sendiri
 	self.terakhir = {}
 	self.posLama = root.Position
@@ -108,6 +111,7 @@ function Wujud.baru(nama, root, jauh)
 	self:_hiasan()
 	self.skill = Skill.baru(self)
 	self.efek = Gerakan.baru(self)
+	self.awan = self.gerak.awan and Awan.baru(self) or nil
 	for _, t in self.skill.jejak do
 		table.insert(self.jejak, t)
 	end
@@ -371,6 +375,9 @@ function Wujud:langkah(dt)
 
 	self.skill:langkah(dt)
 	self.efek:langkah(dt)
+	if self.awan then
+		self.awan:langkah(dt)
+	end
 	if self.adegan then
 		local a = self.gerak.aksi
 		if a and self.id == "Masuk" then
