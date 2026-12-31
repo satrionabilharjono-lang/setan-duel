@@ -372,7 +372,7 @@ function Layar.mulaiLaga(info)
 		b.nyawa.Size, b.bekas.Size = UDim2.fromScale(1, 1), UDim2.fromScale(1, 1)
 		b.postur.Size = UDim2.fromScale(0, 1)
 		b.hp = nil
-		b.induk.Position = b.posisi
+		b.induk.Position, b.induk.Visible = b.posisi, true
 		pasangLambang(b, info.karakter[i], k == 1)
 		for _, r in b.ronde do
 			r.BackgroundColor3 = C.arang
@@ -415,6 +415,7 @@ function Layar.hudMasuk() -- semua bagian HUD meluncur dari tepi layar
 	hp.Enabled = sentuh
 	A.stik(true)
 	for k, b in bilah do
+		b.induk.Visible = true
 		b.induk.Position = b.posisi + UDim2.fromOffset(k == 1 and -760 or 760, 0)
 		tween(b.induk, 0.7, { Position = b.posisi })
 	end
@@ -430,13 +431,24 @@ function Layar.hudMasuk() -- semua bagian HUD meluncur dari tepi layar
 		Kartu.masuk()
 	end
 end
+local nomorSinema = 0
 function Layar.sinema(ya) -- adegan penutup ultimate: HUD menepi sebentar, lalu kembali
 	if not hud.Enabled then
 		return
 	end
 	hp.Enabled = sentuh and not ya and not Layar.nonton
 	A.stik(not ya and not Layar.nonton)
+	nomorSinema += 1
+	local n = nomorSinema
+	if ya then -- garis hiasannya (Path2D) tetap tergambar walau sudah di luar layar, jadi barnya disembunyikan sekalian
+		task.delay(0.26, function()
+			if n == nomorSinema and Layar.diSinema then
+				bilah[1].induk.Visible, bilah[2].induk.Visible = false, false
+			end
+		end)
+	end
 	for k, b in bilah do
+		b.induk.Visible = true
 		tween(b.induk, ya and 0.25 or 0.5, { Position = ya and b.posisi + UDim2.fromOffset(k == 1 and -1100 or 1100, 0) or b.posisi })
 	end
 	tween(skalaJam, 0.25, { Scale = ya and 0 or 1 })

@@ -222,7 +222,7 @@ Config.Ultimate = {
 	JedaBangun = 1.1, -- detik kebal untuk korban setelah adegan selesai
 	Jejak = { Warna = Color3.fromRGB(255, 26, 30), Inti = Color3.fromRGB(255, 176, 150), Lama = 0.42, Lebar = 1 }, -- jejak merah bawaan; tiap karakter bisa punya sendiri
 	--[[ urutan kamera adegan penutup. t = mulai di bagian ke berapa (0..1), sudut = 0 dari belakang penyerang, 90 dari samping, 180 dari belakang korban,
-		jarak/tinggi dalam stud, fov, putar = derajat per detik, maju = stud per detik mendekat, naik = stud per detik ke atas, gulir = miring (derajat),
+		jarak/tinggi dalam stud, fov, putar = derajat per detik, maju = stud per detik mendekat, angkat = titik bidik "Wajah" dinaikkan sekian stud, naik = stud per detik ke atas, gulir = miring (derajat),
 		keFov = fov di akhir potongan, halus = detik peralihan dari potongan sebelumnya (kosong = langsung berganti),
 		lihat = "Serang" / "Korban" / "Tengah" / "Wajah" (penyerang) / "Atas" / "Langit" / "Ledakan" / "Naga" / "Pesawat". Semuanya mengikuti badan yang sedang terbang ]]
 	Kamera = {
@@ -407,7 +407,7 @@ Config.Karakter = {
 		},
 	},
 	TungTung = {
-		Mata = Vector3.new(0.34, 1.33, -0.86), -- letak mata merahnya di ultimate, terhadap leher (X = jarak dari tengah). Geser kalau kurang pas
+		Mata = Vector3.new(0.34, 1.2, -0.86), -- letak mata merahnya di ultimate, terhadap leher (X = jarak dari tengah). Geser kalau kurang pas
 		Nama = "TUNG TUNG",
 		Julukan = "Pentungan Sahur",
 		Cerita = "Jangkauan pentungan panjang. Pukulannya beruntun dan berirama.",
@@ -429,7 +429,7 @@ Config.Karakter = {
 				{ t = 0, sudut = 134, jarak = 7, tinggi = -0.4, fov = 48, lihat = "Serang", putar = 9, maju = 0.5 },
 				{ t = 0.128, sudut = 222, jarak = 8, tinggi = -2.2, fov = 58, lihat = "Serang", putar = -7, gulir = -8 },
 				{ t = 0.262, sudut = 30, jarak = 15, tinggi = 7, fov = 70, lihat = "Tengah", putar = 16, maju = 1.5 },
-				{ t = 0.418, sudut = 146, jarak = 4.6, tinggi = 0, fov = 42, lihat = "Wajah", maju = 0.9, gulir = 5 },
+				{ t = 0.418, sudut = 146, jarak = 5.2, tinggi = 0, fov = 44, lihat = "Wajah", angkat = 0.85, maju = 0.9, gulir = 5 },
 				{ t = 0.503, sudut = 86, jarak = 9.5, tinggi = 0.4, fov = 58, lihat = "Tengah", putar = 30, gulir = 5 },
 				{ t = 0.664, sudut = 58, jarak = 12.5, tinggi = -2.6, fov = 64, lihat = "Tengah", putar = 12, gulir = -6 },
 				{ t = 0.807, sudut = 44, jarak = 11, tinggi = 2.6, fov = 58, lihat = "Tengah", putar = -8, maju = -0.5 },

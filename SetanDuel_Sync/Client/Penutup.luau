@@ -372,7 +372,7 @@ return function(B) -- B = alat bantu dari Skill.luau
 		local n = 0
 		if id and MENCAKAR[id] and s.w.transparan < 0.5 then
 			local akhir = #s.w.gerak.aksi.tonggak - 1
-			n = halus(0.05, 0.4, p) * (1 - halus(akhir + 0.45, akhir + 0.9, p)) * (id == "Sinema" and 1.5 - 0.9 * halus(3.05, 3.2, p) * (1 - halus(3.7, 3.82, p)) or 1) -- memendek saat menutup mulut sambil tertawa
+			n = halus(0.05, 0.4, p) * (1 - halus(akhir + 0.45, akhir + 0.9, p)) * (id == "Sinema" and 1.5 or 1)
 		end
 		if n > 0 or s.kukuKini then
 			s.kuku = s.kuku or kuku(s)

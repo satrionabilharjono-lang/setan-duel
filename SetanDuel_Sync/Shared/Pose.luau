@@ -1014,8 +1014,8 @@ local ktSabet = function(kanan)
 	local p = { P = { -8, 22, 0 }, T = { -20, 48, 8 }, H = { 34, -40, 0 }, RA = { 62, 56, 0 }, RE = { 10, 0, 0 }, RH = { -26, 0, 0 }, LA = { -20, 0, -44 }, LE = { 20, 0, 0 }, LH = { -20, 0, 0 }, O = { 0, 0, 0 } }
 	return kanan and p or cermin(p)
 end
-local ktTawa = dua({ P = { 4, 0, 0 }, T = { 18, 0, 0 }, H = { 34, 0, 8 }, RA = { 30, 26, 0 }, RE = { 122, 0, 0 }, RH = { 0, 0, 0 }, O = { 0, 0.2, 0 } })
-local ktTawa2 = dua({ P = { 2, 0, 0 }, T = { 8, 0, 0 }, H = { 20, 0, 10 }, RA = { 34, 26, 0 }, RE = { 126, 0, 0 }, RH = { 0, 0, 0 }, O = { 0, 0, 0 } })
+local ktTawa = dua({ P = { 4, 0, 0 }, T = { 18, 0, 0 }, H = { 34, 0, 8 }, RA = { 34, 0, 62 }, RE = { 74, 0, 0 }, RH = { 24, 0, 0 }, O = { 0, 0.2, 0 } }) -- tertawa lepas: kepala mendongak, kuku terentang
+local ktTawa2 = dua({ P = { 2, 0, 0 }, T = { 8, 0, 0 }, H = { 20, 0, 10 }, RA = { 28, 0, 54 }, RE = { 84, 0, 0 }, RH = { 14, 0, 0 }, O = { 0, 0, 0 } })
 K.Penutup = {
 	{ 0, { J = { 0, 0, 0 }, JR = { 0, 0, 0 } } }, { 0.36, ktTerbang(true) }, { 0.36, { J = { 5.0, 4.6, 3.6 }, JR = { 6, 14, -10 } } }, { 0.78, ktTerbang(true) }, { 0.76, { J = { 3.0, 2.4, 0.2 }, JR = { -52, 34, 14 } } },
 	{ 1, ktSabet(true) }, { 1, { J = { 1.0, 0.9, -3.0 }, JR = { -46, 34, 10 } } },

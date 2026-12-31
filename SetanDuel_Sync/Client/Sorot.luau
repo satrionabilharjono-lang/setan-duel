@@ -31,7 +31,7 @@ function Sorot:_potongan(n, t, dt, k) -- satu potongan pada detik t -> letak, ti
 	if lihat == "Korban" then
 		dasar = k.pb + ATAS * (k.hb * 0.05)
 	elseif lihat == "Wajah" then
-		dasar = k.kepala
+		dasar = k.kepala + ATAS * (s.angkat or 0)
 	elseif lihat == "Tengah" then
 		dasar = (pa + k.pb) / 2 + ATAS * (math.max(k.ha, k.hb) * 0.06)
 	elseif lihat == "Ledakan" then

@@ -61,6 +61,7 @@ function Naga.terbang(o)
 		if ringan and i < N then
 			badan[i].p.Size *= V3(1, 1, 1.7)
 		end
+		badan[i].jarak = math.min(JARAK, UKURAN.NagaRuas.Z * k * (ringan and 1.7 or 1) * 0.84) -- ruas ekor lebih kecil, jadi lebih rapat: badannya tidak putus-putus
 	end
 	local lampu = Instance.new("PointLight")
 	lampu.Color, lampu.Range, lampu.Brightness = warna, 34, 5
@@ -137,7 +138,7 @@ function Naga.terbang(o)
 		end
 		local sebelum = pos
 		for n, b in badan do
-			local q = mundur(n == 1 and JARAK * 1.25 or JARAK)
+			local q = mundur(n == 1 and JARAK * 1.25 or b.jarak)
 			local goyang = V3(sin(t * 7 - n * 0.55), cos(t * 6 - n * 0.5), sin(t * 5 - n * 0.6)) * (0.16 * S * math.min(n / 4, 1))
 			q += goyang
 			b.p.CFrame = hadap(q, sebelum - q, 0) * b.geser
