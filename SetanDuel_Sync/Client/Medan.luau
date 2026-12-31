@@ -26,7 +26,7 @@ end
 
 ------------------------------------------------ tanah untuk arena lain dan lobi: bentuknya lebih sederhana, bahannya berbeda
 local M = Enum.Material
-local LUAS = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config).Lobi.Luas or 0 -- lobi yang melebar; rumus tingginya juga dipakai server/Pelataran
+local LUAS = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config).Lobi.Luas or 0 -- rumput dan bukit mulai di luar tembok lobi
 local LAIN = {
 	Desa = { benih = 1.77, dalam = 35.5, bukit = 92, tinggi = 30, dasar = M.Grass, corak = M.LeafyGrass, basah = M.Ground, jalan = true },
 	Pasar = { benih = 3.14, dalam = 35.5, bukit = 104, tinggi = 26, dasar = M.Ground, corak = M.Grass, basah = M.Mud, jalan = true },

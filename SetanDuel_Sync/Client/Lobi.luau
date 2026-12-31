@@ -566,7 +566,7 @@ if lokasi then
 	terang.CFrame = CFrame.new(dasar + Vector3.new(-1.5, 4, 7))
 	buat("PointLight", { Color = Color3.fromRGB(255, 236, 214), Range = 14, Brightness = 1.7, Shadows = false, Parent = terang })
 	terang.Parent = lokasi
-	local t = buat("ProximityPrompt", { Name = "GantiArwah", ActionText = "Buka Wardrobe", ObjectText = "Altar Arwah", HoldDuration = 0, MaxActivationDistance = 11, RequiresLineOfSight = false, Parent = letakAltar })
+	local t = buat("ProximityPrompt", { Name = "GantiArwah", ActionText = "Buka Wardrobe", ObjectText = "Altar Arwah", HoldDuration = 0, MaxActivationDistance = 15, RequiresLineOfSight = false, Parent = letakAltar })
 	t.Triggered:Connect(function()
 		aksi.lemari()
 	end)

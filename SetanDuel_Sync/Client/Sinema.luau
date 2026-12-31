@@ -51,6 +51,9 @@ function Sinema.mulai(o, now)
 		lantai = o.pusat.Y, pusat = o.pusat, radius = Config.Umum.RadiusArena + 1, a = a, b = b, benda = {}, sisi = V3(pinggir.X, 0, pinggir.Z).Magnitude > Config.Umum.RadiusArena - 2 and -1 or 1,
 		ha = tinggiBadan(nama), hb = tinggiBadan(o.karakter[3 - o.oleh]),
 	}
+	local g = K.Serangan.Sinema
+	local P = K.PentalUlti or g.Pental or Config.Ultimate.Pental
+	o.pental = o.jatuh and P.Jauh > 0 and { dari = g.Kena[#g.Kena] + (P.Dari or 0), lama = P.Lama or 0.6 } or nil
 	kini = o
 	Sinema.aktif = true
 	o.gerak:pindah(o.cf[o.saya])
@@ -81,8 +84,18 @@ function Sinema.langkah(now) -- tiap frame
 	end
 	if now >= kini.sampai - 0.12 then
 		Sinema.batal(true)
-	elseif kini.panggung then
-		kini.panggung.langkah(math.max(now - kini.t0, 0))
+	else
+		local t = math.max(now - kini.t0, 0)
+		local p = kini.pental
+		if p and t > p.dari then -- terlempar: cepat di awal, lalu terseret pelan sampai berhenti
+			local u = math.clamp((t - p.dari) / p.lama, 0, 1)
+			local i = 3 - kini.oleh
+			kini.wujud[i]:letakkan(kini.cf[i]:Lerp(kini.jatuh, 1 - (1 - u) ^ 2.6))
+			kini.terlempar = true
+		end
+		if kini.panggung then
+			kini.panggung.langkah(t)
+		end
 	end
 end
 
@@ -93,6 +106,9 @@ function Sinema.batal(tuntas) -- aman dipanggil kapan saja; tuntas = selesai den
 	end
 	kini = nil
 	Sinema.aktif = false
+	if tuntas and o.terlempar and o.saya == 3 - o.oleh then
+		o.gerak:pindah(o.jatuh) -- badanku sendiri bangun di tempat jatuhnya; badan bot dipindah server
+	end
 	for _, w in o.wujud do
 		w:letakkan(nil)
 	end
@@ -102,7 +118,8 @@ function Sinema.batal(tuntas) -- aman dipanggil kapan saja; tuntas = selesai den
 	Kamera.sinema = nil
 	if Kamera.mode == "Sinema" then
 		Kamera.mode = "Laga"
-		local ke = o.cf[3 - o.saya].Position - o.cf[o.saya].Position
+		local letakAkhir = { [o.oleh] = o.cf[o.oleh], [3 - o.oleh] = o.terlempar and o.jatuh or o.cf[3 - o.oleh] }
+		local ke = letakAkhir[3 - o.saya].Position - letakAkhir[o.saya].Position
 		Kamera.yaw = math.atan2(-ke.X, -ke.Z)
 		Kamera.lembut = tuntas and 0.8 or 0.4
 	end

@@ -106,6 +106,9 @@ function Laga:_kabar(nama, data)
 	if nama == "Muncul" or nama == "Sinema" or (nama == "Ronde" and data.fase == "Siap") then
 		self.pindahSah = os.clock() + 1.2 -- petarung memang dipindahkan oleh permainan
 	end
+	if nama == "Ronde" and data.fase == "Siap" then
+		self.usaiSinema = nil
+	end
 	if nama == "Ronde" and data.fase == "Siap" and data.ronde > 1 then
 		-- kembali ke titik awal; pemain memindahkan badannya sendiri, bot dipindah server
 		data.awal = { self:_awal(1), self:_awal(2) }
@@ -131,6 +134,8 @@ function Laga:_kabar(nama, data)
 		end
 	elseif nama == "Sinema" then
 		data.cf = self:_letakSinema(data.oleh, data.jarak)
+		data.jatuh = self:_letakJatuh(data.oleh, data.cf)
+		self.usaiSinema = { t = data.sampai - 0.12, i = 3 - data.oleh, cf = data.jatuh }
 		for i, g in self.gerak do -- bot dipindah server; pemain memindahkan badannya sendiri
 			g:pindah(data.cf[i])
 		end
@@ -170,6 +175,19 @@ function Laga:_kabar(nama, data)
 			self:bubar()
 		end)
 	end
+end
+
+-- tempat korban bangun setelah terpental: lurus menjauhi penyerangnya, berhenti sebelum tepi arena
+function Laga:_letakJatuh(oleh, cf)
+	local K = Config.Karakter[self.peserta[oleh].karakter]
+	local jauh = (K.PentalUlti or K.Serangan.Sinema.Pental or Config.Ultimate.Pental).Jauh
+	local b = cf[3 - oleh]
+	local ke = -b.LookVector
+	local p = Vector3.new(b.X - self.pusat.X, 0, b.Z - self.pusat.Z)
+	local R = Config.Umum.RadiusArena - Config.Umum.JarakPagar - 1
+	local d = p:Dot(ke) -- jarak ke lingkaran arena sepanjang arah lemparannya
+	local batas = -d + math.sqrt(math.max(d * d - p:Dot(p) + R * R, 0))
+	return b + ke * math.clamp(jauh, 0, math.max(batas, 0))
 end
 
 -- letak kedua petarung selama adegan penutup: berhadapan pas sejauh jarak gerakannya, dan cukup jauh dari pagar supaya kamera leluasa
@@ -284,6 +302,14 @@ function Laga:_langkah(dt)
 	local duel = self.duel
 	if not duel or self.mati then
 		return
+	end
+	local U = self.usaiSinema
+	if U and now >= U.t then -- adegannya selesai: korban bangun di tempat jatuhnya
+		self.usaiSinema = nil
+		self.pindahSah = os.clock() + 1.2
+		if self.gerak[U.i] then
+			self.gerak[U.i]:pindah(U.cf)
+		end
 	end
 	self:_periksaPosisi(dt)
 	for i, bot in self.bot do

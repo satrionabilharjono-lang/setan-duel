@@ -275,6 +275,9 @@ function Wujud:letakkan(cf) -- cf = kunci di letak ini (tanpa bergeser pelan); k
 	self.paksa = cf
 	if cf then
 		self:_tempatkan()
+		if self.akarGeser then -- _tempatkan menaruh akar mesh kembali tegak di lantai; pasang lagi pose terbangnya
+			self.akar.CFrame = self.dasar * self.akarGeser
+		end
 		self.posLama = self.pos
 	end
 end
@@ -359,8 +362,15 @@ function Wujud:langkah(dt)
 		end
 	end
 	local hasil = self.gerak:langkah(dt, lokal, dt > 0 and dy / dt or 0, luar)
+	-- Badan satu mesh bertulang (Tung Tung): sebagian kulit lengan dan kakinya terikat ke akar mesh, bukan ke tulang. Kalau hanya tulang
+	-- pinggangnya yang terbang, kulit itu tertinggal di lantai dan memanjang. Jadi akar mesh-nya yang dipindah, pinggangnya diam terhadap akar.
+	local pinggang = self.sendi.LowerTorso
+	self.akarGeser = pinggang and pinggang.rot and not luar and hasil.LowerTorso or nil
+	if self.akarGeser then
+		self.akar.CFrame = self.dasar * self.akarGeser
+	end
 	for j, s in self.sendi do
-		local T = hasil[j]
+		local T = self.akarGeser and j == "LowerTorso" and CFrame.identity or hasil[j]
 		if s.rot then
 			T = CFrame.new(s.inv * T.Position) * (s.inv * T.Rotation * s.rot)
 		end

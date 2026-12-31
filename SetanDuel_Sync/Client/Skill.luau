@@ -860,7 +860,7 @@ function Skill:langkah(dt)
 		local T = Skill.Pentungan
 		local lokal = w.gerak:letak("RightHand") * CF(0, -self.genggam, 0) * SUDUT(rad(-90), 0, 0)
 		if self.tulang then
-			self.tulang.Transform = self.balik * (lokal * CF(T.Geser) * SUDUT(rad(T.Putar.X), rad(T.Putar.Y), rad(T.Putar.Z)))
+			self.tulang.Transform = self.balik * (w.akarGeser and w.akarGeser:Inverse() or CFrame.identity) * (lokal * CF(T.Geser) * SUDUT(rad(T.Putar.X), rad(T.Putar.Y), rad(T.Putar.Z)))
 		else
 			self.pentung.CFrame = w.dasar * lokal * CF(0, 1, 0)
 		end

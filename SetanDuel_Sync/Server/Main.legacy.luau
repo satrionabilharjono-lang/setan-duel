@@ -30,7 +30,6 @@ do
 		end
 	end
 end
-require(ServerScriptService.Server.Pelataran).bangun(workspace:FindFirstChild(Config.Lobi.Folder)) -- memperluas lobi
 Badan.siapkanGrup()
 
 local remotes = Instance.new("Folder")

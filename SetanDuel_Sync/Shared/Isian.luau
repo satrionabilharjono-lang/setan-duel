@@ -239,7 +239,7 @@ Isian.SuaraKarakter = {
 		Kalah = "", -- dia kalah (suara terakhir)
 		Diam = "", -- badannya diketuk pelan
 		Ketuk = "", -- [2] khas TungTung: bunyi "TUNG" kentongan dari badannya
-		Sahur = "", -- [1] khas Tung Tung: rekaman "tung tung sahur" di ultimatenya (alam sahur)
+		Sahur = "1388570899803", -- [1] khas Tung Tung: rekaman "tung tung sahur" di ultimatenya (alam sahur)
 	},
 	Ustadz = {
 		Masuk = "", -- cahaya fajar terbuka

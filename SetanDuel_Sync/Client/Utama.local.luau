@@ -1357,7 +1357,7 @@ function terima.Sinema(d)
 	end
 	laga.habis = d.habis
 	laga.prediksi = nil
-	Sinema.mulai({ saya = laga.saya, oleh = d.oleh, t0 = d.t0, sampai = d.sampai, cf = d.cf, karakter = laga.karakter, wujud = laga.wujud, pusat = laga.pusat, gerak = laga.gerak }, jamServer())
+	Sinema.mulai({ saya = laga.saya, oleh = d.oleh, t0 = d.t0, sampai = d.sampai, cf = d.cf, jatuh = d.jatuh, karakter = laga.karakter, wujud = laga.wujud, pusat = laga.pusat, gerak = laga.gerak }, jamServer())
 end
 
 function terima.Ulang(d)

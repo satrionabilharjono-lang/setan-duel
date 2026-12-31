@@ -1,7 +1,7 @@
 --!nonstrict
 --[[
 	LEGENDA — isi panggung Paket Legenda di lobi: karakter dan skin yang didapat berdiri hidup di sana, dengan harga dan tombol belinya.
-	Panggungnya dibangun server (Pelataran). Isi paketnya dibaca dari Config.Gamepass.Legenda.Karakter.
+	Panggungnya ada di Workspace > Lobi > PanggungLegenda; karakter berdiri di tiap part TempatLegenda (atribut Karakter = namanya). Isi paketnya dibaca dari Config.Gamepass.Legenda.Karakter.
 ]]
 local Players = game:GetService("Players")
 local MarketplaceService = game:GetService("MarketplaceService")
