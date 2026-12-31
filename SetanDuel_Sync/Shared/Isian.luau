@@ -174,6 +174,7 @@ Isian.SuaraKarakter = {
 		Jeritan = "", -- [2] khas Kuntilanak: menerkam ke arah kamera (adegan masuk)
 		LeherPatah = "", -- khas Kuntilanak: kepala menoleh patah (adegan masuk)
 		Melayang = "", -- khas Kuntilanak: kabut dan kain saat turun (adegan masuk)
+		Tawa = "", -- khas Kuntilanak: tertawa di tengah ultimatenya
 	},
 	Genderuwo = {
 		Masuk = "", -- jatuh dari langit
@@ -238,6 +239,7 @@ Isian.SuaraKarakter = {
 		Kalah = "", -- dia kalah (suara terakhir)
 		Diam = "", -- badannya diketuk pelan
 		Ketuk = "", -- [2] khas TungTung: bunyi "TUNG" kentongan dari badannya
+		Sahur = "", -- [1] khas Tung Tung: rekaman "tung tung sahur" di ultimatenya (alam sahur)
 	},
 	Ustadz = {
 		Masuk = "", -- cahaya fajar terbuka
@@ -282,7 +284,7 @@ Isian.SuaraKarakter = {
 		JurusKena = "", -- SANTET, jarum menusuk boneka
 		JurusLuput = "", -- E, meleset
 		Luput = "", -- pukulan ringan atau berat yang meleset
-		Ultimate = "", -- KERIS TERBANG, memanggil keris
+		Ultimate = "102629923062296", -- KERIS TERBANG, memanggil keris
 		UltimateLepas = "", -- R, ayunan merah dilepas
 		UltimateLuput = "", -- R, meleset
 		UltimateKena = "", -- KERIS TERBANG, tiap keris melesat
@@ -304,6 +306,7 @@ Isian.SuaraKarakter = {
 		Asap = "", -- khas Dukun: asap kemenyan mengepul (adegan masuk)
 		KerisMuncul = "", -- khas Dukun: keris-keris muncul (adegan masuk)
 		Tawa = "", -- [2] khas Dukun: tertawa jahat (adegan masuk)
+		Sembur = "", -- [1] khas Dukun: "hoek cuih", meludah tepat sebelum semburan air kembang (klik kanan)
 	},
 	Tuyul = {
 		Masuk = "", -- jongkok menghitung koin
@@ -369,6 +372,9 @@ Isian.SuaraKarakter = {
 		Kalah = "", -- dia kalah (suara terakhir)
 		Diam = "", -- napas pelan saat bersiap
 		Auman = "", -- [2] khas Akang: roh macan putih mengaum
+	},
+	JawaraSlot = { -- skin Akang Rungkad
+		JackpotUlti = "", -- [1] bunyi jackpot yang mengiringi ultimatenya
 	},
 	Zeus = {
 		Masuk = "", -- adegan masuk Zeus

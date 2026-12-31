@@ -18,6 +18,8 @@ local Efek = require(script.Parent.Efek)
 local Wujud = require(script.Parent.Wujud)
 local Perisai = require(script.Parent.Perisai)
 local Panel = require(script.Parent.Panel)
+local Bilah = require(script.Parent.Bilah)
+local LembarPotret = require(script.Parent.Potret)
 local Potret = Wujud.potret
 
 ------------------------------------------------------------------ HUD
@@ -35,9 +37,9 @@ local function aturAtas()
 	local v = cam and cam.ViewportSize or Vector2.new(1280, 720)
 	local lebar = hud.AbsoluteSize.X > 10 and hud.AbsoluteSize.X or v.X
 	local s = math.clamp(math.min(v.X / 1280, v.Y / 720), 0.5, 1.6)
-	skalaAtas.Scale = math.clamp(math.min(s, (lebar / 2 - 178) / (Hemat.aktif and 490 or 566)), 0.36, 1.6)
+	skalaAtas.Scale = math.clamp(math.min(s, (lebar / 2 - 178) / Bilah.luar), 0.36, 1.6)
 	for _, b in bilah do -- nama karakter tetap terbaca di layar kecil; nama pemain (tulisan kecil) disembunyikan
-		b.nama.TextSize = math.clamp(13 / skalaAtas.Scale, 24, 33)
+		b.nama.TextSize = math.clamp(12 / skalaAtas.Scale, 22, 30)
 		b.pemilik.Visible = skalaAtas.Scale >= 0.62
 	end
 end
@@ -46,41 +48,7 @@ local dasar = wadah(hud, 0.5, 1, 0.5, 1, 600, 220)
 local tengah = wadah(hud, 0.5, 0.5, 0.5, 0.29, 1200, 260)
 
 local NS, NK = NumberSequence.new, NumberSequenceKeypoint.new
-local function buatBilah(kiri)
-	local ax = kiri and 1 or 0 -- sisi dekat jam
-	local geser = kiri and -62 or 62
-	local induk = kotak({ Name = kiri and "Kiri" or "Kanan", BackgroundTransparency = 1, AnchorPoint = Vector2.new(ax, 0), Position = UDim2.new(0.5, geser, 0, 34), Size = UDim2.new(0, 426, 0, 74), Parent = atas })
-	local latar = kotak({ BackgroundColor3 = C.malam, BackgroundTransparency = 0.35, Position = UDim2.fromOffset(0, 27), Size = UDim2.new(1, 0, 0, 14), ZIndex = 2, Parent = induk })
-	local bayang = Panel.kuas(induk, "jendela", nil, { z = 0, tembus = 0.45 }) -- hitam yang memudar di belakang bar, supaya terbaca di arena terang
-	bayang.Position, bayang.Size = UDim2.new(0.5, 0, 0, 32), UDim2.new(1, 130, 0, 128)
-	local dalam = kotak({ BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.fromScale(1, 1), Parent = latar })
-	local function isi(warna, z)
-		return kotak({ BackgroundColor3 = warna, AnchorPoint = Vector2.new(ax, 0), Position = UDim2.fromScale(ax, 0), Size = UDim2.fromScale(1, 1), ZIndex = z, Parent = dalam })
-	end
-	local bekas, nyawa = isi(Color3.fromRGB(240, 214, 170), 2), isi(Color3.new(1, 1, 1), 3)
-	buat("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(246, 70, 60)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(196, 26, 32)), ColorSequenceKeypoint.new(1, Color3.fromRGB(116, 10, 20)) }), Parent = nyawa }) -- darah
-	kotak({ BackgroundColor3 = Color3.fromRGB(255, 206, 180), AnchorPoint = Vector2.new(1 - ax, 0), Position = UDim2.fromScale(1 - ax, 0), Size = UDim2.new(0, 3, 1, 0), ZIndex = 2, Parent = nyawa }) -- ujungnya menyala
-	local putih = isi(C.putih, 5)
-	putih.BackgroundTransparency = 1
-	local pLatar = kotak({ BackgroundColor3 = C.malam, BackgroundTransparency = 0.35, Position = UDim2.fromOffset(0, 45), Size = UDim2.new(1, 0, 0, 3), Parent = induk })
-	local postur = kotak({ BackgroundColor3 = C.emas, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(0, 1), Parent = pLatar })
-	local nama = teks({ Text = "", FontFace = JUDULB, TextSize = 24, Position = UDim2.fromOffset(0, -5), Size = UDim2.new(1, 0, 0, 24), TextYAlignment = Enum.TextYAlignment.Bottom, TextXAlignment = kiri and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left, Parent = induk }, { buat("UIStroke", { Color = C.malam, Thickness = 1.5, Transparency = 0.5 }) })
-	local pemilik = teks({ Text = "", TextSize = 15, TextColor3 = C.tulang:Lerp(C.abu, 0.5), Position = UDim2.fromOffset(kiri and 12 or 0, -3), Size = UDim2.new(1, -12, 0, 22), TextXAlignment = kiri and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right, Parent = induk }, { buat("UIStroke", { Color = C.malam, Thickness = 1, Transparency = 0.5 }) })
-	local ronde = {}
-	for k = 1, Config.Umum.RondeMenang do
-		local x = (k - 1) * 22
-		ronde[k] = kotak({ BackgroundColor3 = C.arang, AnchorPoint = Vector2.new(ax, 0.5), Position = UDim2.new(ax, kiri and -(k - 1) * 36 or (k - 1) * 36, 0, 59), Size = UDim2.fromOffset(30, 6), Parent = induk })
-	end
-	-- lambang wajah di ujung luar (PC saja; HP tidak dibuat supaya hemat)
-	local lambang
-	if not Hemat.aktif then
-		local x = kiri and -34 or 34
-		local jendela = buat("CanvasGroup", { BackgroundTransparency = 1, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1 - ax, x, 0, 28), Size = UDim2.fromOffset(84, 84), ZIndex = 3, Parent = induk }, { buat("UICorner", { CornerRadius = UDim.new(1, 0) }), buat("UIGradient", { Rotation = 90, Transparency = NS({ NK(0, 0), NK(0.6, 0), NK(0.95, 1), NK(1, 1) }) }) })
-		lambang = { jendela = jendela }
-	end
-	return { induk = induk, posisi = induk.Position, nyawa = nyawa, bekas = bekas, putih = putih, postur = postur, nama = nama, pemilik = pemilik, ronde = ronde, lambang = lambang }
-end
-bilah[1], bilah[2] = buatBilah(true), buatBilah(false)
+bilah[1], bilah[2] = Bilah.buat(atas, true, -62, 34, Hemat.aktif), Bilah.buat(atas, false, 62, 34, Hemat.aktif)
 aturAtas()
 
 -- wajah karakter di dalam lambang: model 3D diam, digambar sekali
@@ -90,10 +58,18 @@ local function pasangLambang(b, karakter, menghadapKanan)
 		return
 	end
 	L.karakter = karakter
+	if Hemat.aktif then -- HP: satu gambar dari lembar bersama, jauh lebih ringan daripada jendela 3D
+		L.img = L.img or buat("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = L.jendela }, { buat("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+		LembarPotret.pasang(L.img, karakter, 80, 80)
+		return
+	end
 	if L.vp then
 		L.vp:Destroy()
 	end
-	local vp = buat("ViewportFrame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 2, Ambient = Color3.fromRGB(120, 120, 136), LightColor = Color3.fromRGB(255, 240, 220), LightDirection = Vector3.new(0.6, -0.8, 1), Parent = L.jendela })
+	if not L.bulat then -- jendela 3D dipotong bulat dan memudar ke bawah
+		L.bulat = buat("CanvasGroup", { BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = L.jendela }, { buat("UICorner", { CornerRadius = UDim.new(1, 0) }), buat("UIGradient", { Rotation = 90, Transparency = NS({ NK(0, 0), NK(0.7, 0), NK(1, 0.75) }) }) })
+	end
+	local vp = buat("ViewportFrame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 2, Ambient = Color3.fromRGB(120, 120, 136), LightColor = Color3.fromRGB(255, 240, 220), LightDirection = Vector3.new(0.6, -0.8, 1), Parent = L.bulat })
 	L.vp = vp
 	local ok, galat = pcall(function()
 		local m, wajah = Potret(karakter)
@@ -428,7 +404,7 @@ function Layar.gantiPandangan(saya, karakter, nama, f) -- penonton pindah ke sis
 		b.induk.Position = b.posisi + UDim2.fromOffset(k == 1 and -90 or 90, 0)
 		tween(b.induk, 0.35, { Position = b.posisi })
 	end
-	-- wajik ronde ikut bertukar
+	-- bola ronde ikut bertukar
 	for k, r in bilah[1].ronde do
 		local s = bilah[2].ronde[k]
 		r.BackgroundColor3, s.BackgroundColor3 = s.BackgroundColor3, r.BackgroundColor3
@@ -533,8 +509,8 @@ function Layar.status(i, s)
 		for k, r in b.ronde do
 			local isiR = k <= s.menang
 			if isiR and not r:GetAttribute("Menang") and hud.Enabled then -- ronde baru saja dimenangkan
-				r.Size = UDim2.fromOffset(30, 20)
-				tween(r, 0.55, { Size = UDim2.fromOffset(30, 6) }, Enum.EasingStyle.Back)
+				r.Size = UDim2.fromOffset(Bilah.BOLA * 2, Bilah.BOLA * 2)
+				tween(r, 0.55, { Size = UDim2.fromOffset(Bilah.BOLA, Bilah.BOLA) }, Enum.EasingStyle.Back)
 			end
 			r:SetAttribute("Menang", isiR)
 			r.BackgroundColor3 = isiR and C.emas or C.arang

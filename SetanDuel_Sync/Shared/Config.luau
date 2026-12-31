@@ -1241,6 +1241,12 @@ end
 for _, d in { Config.Masuk.Lama, Config.SuaraKarakter, Config.SuaraBawaan, require(script.Parent.RigSpec), require(script.Parent.Pose).Karakter, require(script.Parent.Pose).Pamer } do
 	Config.turun(d)
 end
+do -- suara meludah Dukun sudah diisi: suara sembur bawaannya dimatikan supaya tidak bertumpuk
+	local D = rawget(Config.SuaraKarakter, "Dukun")
+	if type(D) == "table" and (D.Sembur or "") ~= "" and (D.Berat or "") == "" then
+		D.Berat = "diam"
+	end
+end
 setmetatable(Config.SuaraBawaan.JawaraSlot, { __index = Config.SuaraBawaan.Jawara })
 setmetatable(Config.SuaraBawaan.MayorDauf, { __index = Config.SuaraBawaan.Rasdi })
 

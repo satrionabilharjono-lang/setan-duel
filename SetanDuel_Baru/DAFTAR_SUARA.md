@@ -249,6 +249,7 @@ Semua diisi di `ReplicatedStorage > Shared > Config`. Yang kosong (`""`) memakai
 | `Kalah` | dia kalah (suara terakhir) |
 | `Diam` | badannya diketuk pelan |
 | `Ketuk` | khas TungTung: bunyi "TUNG" kentongan dari badannya |
+| `Sahur` | khas TungTung: rekaman "tung tung sahur" di ultimatenya. Kosong = tiap ketukan memakai `Ketuk` |
 
 ### Ustadz (Pak Aji)
 
@@ -321,6 +322,7 @@ Semua diisi di `ReplicatedStorage > Shared > Config`. Yang kosong (`""`) memakai
 | `Asap` | khas Dukun: asap kemenyan mengepul (adegan masuk) |
 | `KerisMuncul` | khas Dukun: keris-keris muncul (adegan masuk) |
 | `Tawa` | khas Dukun: tertawa jahat (adegan masuk) |
+| `Sembur` | khas Dukun: "hoek cuih" tepat sebelum semburan klik kanan. Kalau diisi, suara sembur bawaan mati sendiri |
 
 ### Tuyul
 
@@ -458,3 +460,8 @@ Suara yang tidak diisi memakai suara Mas Rasdi. Khusus dia:
 | `Kokang` | RPG disiapkan |
 | `Roket` | roket ditembakkan |
 | `Ledak` | ranjau atau roket meledak |
+
+### JawaraSlot (skin Akang Rungkad)
+| Slot | Kapan bunyi |
+|---|---|
+| `JackpotUlti` | bunyi jackpot yang mengiringi seluruh adegan ultimatenya |

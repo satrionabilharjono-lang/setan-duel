@@ -281,7 +281,7 @@ Data disimpan dengan **ProfileStore** (yang kamu taruh di Workspace, sekarang di
 
 - Kira-kira 9 kali menang untuk skin 1.200, dan 23 kali menang untuk karakter 3.000.
 - Setelah 10 kemenangan lawan bot dalam sehari, koin dari bot tinggal setengah. Duel di bawah 12 detik tidak dapat koin.
-- Semua angkanya di `Config.Koin`. Harga karakter: `Harga` di `Config.Karakter.Jawara`, `.Zeus`, dan `.Rasdi` (3.000). Mas Rasdi **tidak** termasuk Paket Legenda, karena isi paket itu di Roblox tertulis Akang Akang dan Zeus. Harga skin: `Config.Skin`.
+- Semua angkanya di `Config.Koin`. Harga karakter: `Harga` di `Config.Karakter.Jawara`, dan `.Rasdi` (3.000), `.Zeus` (3.500). Mas Rasdi **tidak** termasuk Paket Legenda, karena isi paket itu di Roblox tertulis Akang Akang dan Zeus. Harga skin: `Config.Skin`.
 - Skin boleh mengganti tekstur saja, ditambah aksesori, atau punya badan sendiri (Model). Semuanya di `ServerStorage > Skin`.
 - Skin tidak menambah kekuatan, hanya tampilan, efek, dan penunjuk.
 
