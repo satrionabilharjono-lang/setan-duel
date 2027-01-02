@@ -152,7 +152,7 @@ Config.GambarBawaan = {
 	Peta_Desa = "119068570234830", Peta_Pasar = "100123382088594", Peta_Candi = "77378059959137", Peta_Hutan = "111660434259710", Peta_Sakit = "83700876093230",
 	Peta_Pantai = "107749037916366", Peta_Kuburan = "79689295291877", Peta_Stasiun = "112786003560772",
 	Ikon_Koin400 = "79985480588891", Ikon_Koin1200 = "88990736454653", Ikon_Koin3200 = "83663730300431", Ikon_Koin8000 = "128686960384330", Ikon_DuaKali = "126310877347615", Ikon_Legenda = "81409340601775",
-	IkonHadiah = "111884010957567", Kartu5 = "102482050329554", Peta_Kost = "125081782414557", -- gambar update Januari 2027
+	IkonHadiah = "111884010957567", Kartu5 = "112058494371737", IkonKoin = "121859810956590", Peta_Kost = "125081782414557", -- gambar update Januari 2027
 	IkonMenu = "122925064398628", IkonBesar1 = "93314470101935", IkonBesar2 = "75930441359996", Kartu1 = "139391363219048", Kartu2 = "133231045794733", Kartu3 = "90473474686574", Kartu4 = "126620805304390", -- lembar ikon menu dan gambar karakter/skin (susunannya ada di client/Potret)
 	Maung = "135220499286929", Cakar = "130476103830763",
 }

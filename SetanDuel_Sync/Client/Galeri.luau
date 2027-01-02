@@ -152,6 +152,7 @@ function Galeri.rak(induk, o)
 		local kolom = math.max(math.floor((W - 10 + 10) / (ideal + 10)), 2)
 		local l = (W - 14 - (kolom - 1) * 10) / kolom
 		local t = kecil and math.min(l * 1.5, 236) or l * 1.52
+		R.lebar = l -- lebar satu kartu, dipakai Lemari untuk menaruh tulisan di sampingnya
 		for i, id in R.tampil do
 			local k = R.semua[id]
 			k.ukur(l, t, kecil)

@@ -10,7 +10,7 @@ return {
 	Koin = {
 		Menang = 55, Kalah = 14, -- lawan pemain asli: 100 dan 25
 		MenangSehari = 10, -- kemenangan yang berkoin tiap hari (ganti jam 00.00 WIB)
-		Latihan = false, -- true = menu Lawan Bot memberi koin lagi seperti dulu
+		Latihan = true, -- menu LATIHAN memberi koin menurut tingkatnya (Config.Koin.MenangBot). false = latihan tanpa koin
 	},
 	-- kesulitan: 0 = Mudah, 0.5 = Sedang, 1 = Sulit. Naik turun sendiri mengikuti hasil tiap pemain
 	Kuat = { Awal = 0.2, Menang = 0.09, MenangTelak = 0.14, Kalah = -0.13, Min = 0, Maks = 1 },

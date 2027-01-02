@@ -5,8 +5,9 @@
 ]]
 return {
 	Login = { -- bolos satu hari = kembali ke hari 1. Setelah hari terakhir, putarannya mulai lagi
-		{ Koin = 50 }, { Koin = 50 }, { Koin = 75 }, { Koin = 75 }, { Koin = 100 }, { Koin = 100 }, { Koin = 300 },
-		{ Koin = 75 }, { Koin = 75 }, { Koin = 100 }, { Koin = 100 }, { Koin = 125 }, { Koin = 150 },
+		-- Gambar (boleh dikosongkan): koin2, koin3, tumpuk1, tumpuk2, kantong1, kantong2, petikoin, petiisi, petiharta
+		{ Koin = 50, Gambar = "koin2" }, { Koin = 50, Gambar = "koin3" }, { Koin = 75, Gambar = "tumpuk1" }, { Koin = 75, Gambar = "tumpuk2" }, { Koin = 100, Gambar = "kantong1" }, { Koin = 100, Gambar = "kantong2" }, { Koin = 300, Gambar = "petiharta" },
+		{ Koin = 75, Gambar = "tumpuk1" }, { Koin = 75, Gambar = "tumpuk2" }, { Koin = 100, Gambar = "kantong1" }, { Koin = 100, Gambar = "kantong2" }, { Koin = 125, Gambar = "petikoin" }, { Koin = 150, Gambar = "petiisi" },
 		{ Karakter = "Buto", Ganti = 1000 }, -- sudah punya: diganti koin
 	} :: { any },
 	-- tiap hari diambil satu dari masing-masing kelompok, sama untuk semua pemain. Latihan dan tutorial tidak dihitung

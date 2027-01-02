@@ -44,7 +44,7 @@ end
 local angkaKoin = teks({ Text = "0", FontFace = JUDULB, TextSize = 38, TextColor3 = C.emas, TextXAlignment = KIRI, Position = UDim2.fromOffset(70, 0), Size = UDim2.new(0, 170, 1, 0), Parent = papanKoin })
 local tambahKoin = teks({ Text = "", FontFace = ISIB, TextSize = 24, TextColor3 = C.tulang, TextXAlignment = Enum.TextXAlignment.Right, Position = UDim2.fromOffset(236, 6), Size = UDim2.fromOffset(180, 28), Parent = papanKoin })
 local rincianKoin = teks({ Text = "", TextSize = 15, TextColor3 = C.tulang:Lerp(C.abu, 0.3), TextXAlignment = Enum.TextXAlignment.Right, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Center, Position = UDim2.fromOffset(164, 32), Size = UDim2.fromOffset(254, 32), Parent = papanKoin })
-local RINGKAS = { ["Menang duel"] = "Menang", ["Menang lawan bot"] = "Menang", ["Ronde dimenangkan"] = "Ronde", ["Menang beruntun"] = "Beruntun", ["Menang pertama hari ini"] = "Pertama hari ini", ["Bonus 2x Koin"] = "2x Koin" }
+local RINGKAS = { ["Menang duel"] = "Menang", ["Menang latihan"] = "Menang", ["Ronde dimenangkan"] = "Ronde", ["Menang beruntun"] = "Beruntun", ["Menang pertama hari ini"] = "Pertama hari ini", ["Bonus 2x Koin"] = "2x Koin" }
 local skalaKoin = buat("UIScale", { Parent = angkaKoin })
 
 local TERANG, KELABU = Color3.fromRGB(124, 124, 127), Color3.fromRGB(56, 56, 58)

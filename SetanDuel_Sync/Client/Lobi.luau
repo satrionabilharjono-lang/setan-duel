@@ -154,15 +154,15 @@ dok("Shop", "SHOP", "peti", 200, C.putih, function()
 end)
 local bProfil = dok("Profile", "PROFILE", "profil", 700, C.putih, function()
 	titikBaru.Visible = false
-	aksi.profil()
+	aksi.profil(Profil.bukuSiap and "Penunggu" or nil)
 end)
 if not HP then
 	dok("Settings", "SETTINGS", "atur", 836, C.putih, function()
 		aksi.setelan()
 	end)
 end
--- hadiah login, misi, kode, dan Buku Penunggu: kiri atas, di bawah tombol Roblox (seberang deretan tombol kanan di HP)
-local titikHadiah
+-- hadiah login dan misi harian: kiri atas, di bawah tombol Roblox (seberang deretan tombol kanan di HP)
+local titikHadiah, titikMisi
 do
 	local b = dok("Hadiah", "HADIAH", "hadiah", 0, C.putih, function()
 		aksi.hadiah()
@@ -178,12 +178,26 @@ do
 		skalaSamping:GetPropertyChangedSignal("Scale"):Connect(ikut)
 		ikut()
 	end
-	b.Parent = wadahKiri
-	b.AnchorPoint, b.Position = V2(0, 0), UDim2.fromOffset(0, 0)
-	titikHadiah = kotak({ Name = "Baru", BackgroundColor3 = C.putih, Visible = false, AnchorPoint = V2(1, 0), Position = UDim2.new(1, -8, 0, 8), Size = UDim2.fromOffset(14, 14), ZIndex = 4, Parent = b }, { sudut(7) })
+	local m = dok("Misi", "MISI", "misi", 0, C.putih, function()
+		aksi.misi()
+	end)
+	local function taruh(o, y)
+		o.Parent = wadahKiri
+		o.AnchorPoint, o.Position = V2(0, 0), UDim2.fromOffset(0, y)
+		return kotak({ Name = "Baru", BackgroundColor3 = C.putih, Visible = false, AnchorPoint = V2(1, 0), Position = UDim2.new(1, -8, 0, 8), Size = UDim2.fromOffset(14, 14), ZIndex = 4, Parent = o }, { sudut(7) })
+	end
+	titikHadiah, titikMisi = taruh(b, 0), taruh(m, HP and 76 or 120)
 end
 function Lobi.tandaHadiah(ya)
 	titikHadiah.Visible = ya
+end
+function Lobi.tandaMisi(ya)
+	titikMisi.Visible = ya
+end
+local bukuSiap = false -- hadiah Penunggu Arena di Profile bisa diambil
+function Lobi.tandaProfil(ya)
+	bukuSiap = ya
+	titikBaru.Visible = ya or Profil.adaBaru == true
 end
 titikBaru = kotak({ Name = "Baru", BackgroundColor3 = C.putih, Visible = false, AnchorPoint = V2(1, 0), Position = UDim2.new(1, -8, 0, 8), Size = UDim2.fromOffset(14, 14), ZIndex = 4, Parent = bProfil }, { sudut(7) })
 -- balon petunjuk: pemain baru sering tidak tahu skin bisa diganti. Hilang begitu Wardrobe pernah dibuka
@@ -989,7 +1003,7 @@ function Lobi.tampil(ya)
 		pesan.TextTransparency, pesan.UIStroke.Transparency = 1, 1
 		diLatihan = true
 		langkahLalu = nil
-		titikBaru.Visible = Profil.adaBaru == true
+		titikBaru.Visible = Profil.adaBaru == true or bukuSiap
 		balon.Visible = not Lemari.pernah and (saya:GetAttribute("Skin") or "") == ""
 		if balon.Visible then
 			balon.BackgroundTransparency = 1

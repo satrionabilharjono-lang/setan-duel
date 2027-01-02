@@ -1,6 +1,6 @@
 --!nonstrict
 --[[
-	KARAKTER: EMAK-EMAK (Ibu Kost) dan skin EMAK MATIC. Semua angkanya di file ini; gerakannya di PoseKost, efeknya di Client > Kost.
+	KARAKTER: EMAK-EMAK (Ibu Kost) dan skin EMAK RACING (ID-nya tetap EmakMatic, jangan diganti). Semua angkanya di file ini; gerakannya di PoseKost, efeknya di Client > Kost.
 	Cara dapat: kode "2027" (Server > ConfigKode). Setelah kode itu habis masa berlakunya, dijual di Toko seharga Harga.
 	Arti tiap angka serangan sama dengan karakter lain, penjelasannya ada di Config.
 ]]
@@ -17,11 +17,11 @@ function M.pasang(Config)
 		Harga = 2000,
 		JualSejak = M.JUAL_SEJAK,
 		TombolKhusus = "KODE 2027",
-		SebelumJual = "GRATIS pakai kode 2027 di menu HADIAH",
+		SebelumJual = "GRATIS pakai kode 2027 di SHOP, tab CODE",
 		Warna = rgb(206, 84, 126),
 		Aura = rgb(198, 70, 236),
 		Redup = rgb(190, 182, 180), -- bunga putih dasternya supaya tidak silau
-		RokDalam = 0.97, -- dasternya tetap utuh saat kakinya melebar
+		TeksturHP = "rbxassetid://73383935370275", -- gambar badan versi ringan untuk HP
 		Lebar = 0.3,
 		Gaya = "Berjalan",
 		Laju = { Maju = 12.7, Mundur = 10.1, Samping = 10.8, Blok = 5.3 },
@@ -51,12 +51,13 @@ function M.pasang(Config)
 	Config.Masuk.Lama.Emak = 3.5
 
 	Config.Skin.EmakMatic = {
-		Untuk = "Emak", Nama = "EMAK MATIC", Harga = 1200, Langka = "Legenda",
+		Untuk = "Emak", Nama = "EMAK RACING", Harga = 1200, Langka = "Legenda",
+		TeksturHP = "rbxassetid://87907506305249", -- gambar badan versi ringan untuk HP
 		JualSejak = 0, -- skin ini dijual sejak awal
 		Julukan = "Sein Kiri, Belok Kanan",
 		Cerita = "Penguasa jalan kampung. Lampu seinnya cuma hiasan, dan kamu yang harus minggir.",
 		Warna = rgb(40, 168, 172), Aura = rgb(255, 176, 46), Redup = rgb(196, 192, 188),
-		Isi = { { "Helm dan kacamata", "Helm bogo, kacamata hitam, daster toska." }, { "Jejak motor matic", "Gulingan dan langkahnya meninggalkan asap knalpot dan lampu sein." } },
+		Isi = { { "Helm balap dan kacamata", "Helm bergaris merah, kacamata hitam, daster toska." }, { "Jejak motor balap", "Gulingan dan langkahnya meninggalkan asap knalpot dan lampu sein." } },
 	}
 	if Config.UrutanSkin then
 		table.insert(Config.UrutanSkin, "EmakMatic")

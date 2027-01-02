@@ -1,6 +1,6 @@
 --!nonstrict
 --[[
-	KOST — semua tampilan khas EMAK-EMAK (dan skin EMAK MATIC) serta BUTO IJO: efek jurus, sapu lidi, sandal terbang,
+	KOST — semua tampilan khas EMAK-EMAK (dan skin EMAK RACING) serta BUTO IJO: efek jurus, sapu lidi, sandal terbang,
 	gelombang tanah, mata merah, adegan masuk, dan suasana ultimate. Hanya tampilan; kena atau tidak tetap diputuskan server.
 	Dipasang sekali oleh Skill (Kost.skill), Adegan (Kost.adegan), dan Panggung (Kost.panggung).
 	Waktu di daftar { p, fungsi(s) }: p = 1 tepat di pukulan ke-1, 2 di pukulan ke-2, dan seterusnya. Gerakannya ada di Shared > PoseKost.

@@ -32,7 +32,7 @@ local function jam() -- jam dunia menurut server, bukan jam HP pemain
 	return workspace:GetServerTimeNow()
 end
 
-local Toko = Panel.baru({ nama = "SetanToko", judul = "SHOP", ikon = "peti", tutup = "Tutup toko", latar = "PanelToko", usang = "Pasar", urut = 12, tab = { { "Unggulan", "FEATURED" }, { "Koleksi", "ALL SKINS" }, { "Karakter", "CHARACTERS" }, { "Koin", "COINS" } } })
+local Toko = Panel.baru({ nama = "SetanToko", judul = "SHOP", ikon = "peti", tutup = "Tutup toko", latar = "PanelToko", usang = "Pasar", urut = 12, tab = { { "Unggulan", "FEATURED" }, { "Koleksi", "ALL SKINS" }, { "Karakter", "CHARACTERS" }, { "Koin", "COINS" }, { "Kode", "CODE" } } })
 Toko.ribuan = ribuan
 local hal = Toko.halaman
 local detail = nil -- id yang sedang dibuka di jendela detail
@@ -303,6 +303,38 @@ local function tataKoin(W, H, kecil)
 	end
 end
 
+------------------------------------------------------------------ CODE: redeem code. Yang memeriksa kodenya server
+local kotakKode = kotak({ Name = "IsianKode", BackgroundTransparency = 1, Parent = hal.Kode })
+Panel.kuas(kotakKode, "kotak", nil, { z = 0, lebih = 8 })
+local gKode = buat("ImageLabel", { BackgroundTransparency = 1, AnchorPoint = V2(0.5, 0.5), ZIndex = 2, Parent = kotakKode })
+Potret.ikon(gKode, "petiharta")
+local tKode = teks({ Text = "REDEEM CODE", FontFace = JUDULB, TextXAlignment = KIRI, ZIndex = 2, Parent = kotakKode })
+local isian = buat("TextBox", { Name = "Kode", Text = "", PlaceholderText = "ketik kode di sini", PlaceholderColor3 = C.abu, ClearTextOnFocus = true, FontFace = ISIB, TextColor3 = C.putih, BackgroundColor3 = C.arang, BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 2, Parent = kotakKode }, { buat("UICorner", { CornerRadius = UDim.new(0, 4) }) })
+local function pakaiKode()
+	isian:ReleaseFocus()
+	kirim("Hadiah", { isi = { aksi = "Kode", kode = string.sub(isian.Text, 1, 40) } })
+end
+isian.FocusLost:Connect(function(enter)
+	if enter then
+		pakaiKode()
+	end
+end)
+local bKode = Panel.tombol(kotakKode, { nama = "PakaiKode", teks = "REDEEM", gaya = "utama", huruf = 20, z = 3, fn = pakaiKode })
+local tKodeKet = teks({ Text = "Kode baru dibagikan lewat video Setan Duel. Huruf besar atau kecil sama saja, dan tiap kode hanya bisa dipakai satu kali.", TextColor3 = Panel.TERANG, TextXAlignment = KIRI, TextYAlignment = ATAS, TextWrapped = true, ZIndex = 2, Parent = kotakKode })
+local function tataKode(W, H, kecil)
+	local w, h = math.min(W - 4, 860), math.min(H - 4, kecil and 220 or 330)
+	kotakKode.Position, kotakKode.Size = UDim2.fromOffset((W - w) / 2, kecil and 2 or math.max((H - h) * 0.3, 0)), UDim2.fromOffset(w, h)
+	local px = math.min(h * 0.92, w * 0.32)
+	gKode.Position, gKode.Size = UDim2.fromOffset(px / 2 + 8, h / 2), UDim2.fromOffset(px, px)
+	local x = px + (kecil and 18 or 30)
+	local l = w - x - (kecil and 16 or 28)
+	tKode.Position, tKode.Size, tKode.TextSize = UDim2.fromOffset(x, kecil and 14 or 30), UDim2.fromOffset(l, kecil and 34 or 48), kecil and 27 or 40
+	local y, t, lb = kecil and 58 or 98, kecil and 48 or 62, kecil and 118 or 166
+	isian.Position, isian.Size, isian.TextSize = UDim2.fromOffset(x, y), UDim2.fromOffset(l - lb - 12, t), kecil and 20 or 26
+	bKode.taruh(x + l - lb, y, lb, t)
+	tKodeKet.Position, tKodeKet.Size, tKodeKet.TextSize = UDim2.fromOffset(x, y + t + (kecil and 10 or 18)), UDim2.fromOffset(l, h - y - t - (kecil and 14 or 30)), kecil and 15 or 19
+end
+
 ------------------------------------------------------------------ DETAIL: satu skin atau karakter, model 3D yang bisa diputar
 local lapis = buat("TextButton", { Name = "Detail", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false, ZIndex = 20, Parent = Toko.papan }, { buat("UIScale", {}) })
 local dasarD = kotak({ Name = "Hitam", BackgroundColor3 = Color3.fromRGB(4, 4, 5), AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 600, 1, 300), ZIndex = -6, Parent = lapis }) -- menutup daftar di belakangnya sampai ke tepi layar
@@ -325,7 +357,12 @@ local dUtama = Panel.tombol(kananD, { nama = "DetailUtama", teks = "", gaya = "u
 	if Milik.punya(detail) then
 		pakai(detail)
 	elseif Config.caraDapat(detail, os.time()) then
-		Toko.saatHadiah(Config.Karakter[detail].Khusus and "Harian" or "Kode")
+		if Config.Karakter[detail].Khusus then
+			Toko.saatHadiah()
+		else
+			Toko.tutupDetail()
+			Toko.bukaTab("Kode")
+		end
 	elseif Milik.koin() < Config.Karakter[detail].Harga then
 		Toko.tutupDetail()
 		Toko.bukaTab("Koin")
@@ -611,6 +648,7 @@ function Toko.saatTata(W, H, kecil)
 	rak.ukur(0, kecil and 54 or 74, W, H - (kecil and 54 or 74), kecil)
 	tataKarakter(W, H, kecil)
 	tataKoin(W, H, kecil)
+	tataKode(W, H, kecil)
 	if detail then
 		tataDetail()
 	end
@@ -650,7 +688,23 @@ function Toko.jawaban(d) -- kabar dari server
 		pesan(d.teks, d.ok)
 	end
 end
-Toko.saatHadiah = function(_) end -- tombol karakter yang didapat dari jendela HADIAH
+Toko.saatHadiah = function() end -- tombol karakter yang didapat dari hadiah login
+function Toko.jawabanKode(d) -- hasil redeem code
+	Efek.suara(d.ok and "Beli" or "Ditolak")
+	if d.ok then
+		isian.Text = ""
+	end
+	if not Toko.terbuka then
+		return
+	elseif d.ok and d.karakter then
+		berhasil(d.karakter)
+	else
+		pesan(d.teks, d.ok)
+		if d.ok then
+			Kilau.kilat(C.kunyit, 0.14, 0.4)
+		end
+	end
+end
 function Toko.rayakan(id) -- karakter dari hadiah login atau kode: layar "BERHASIL!" yang sama dengan pembelian
 	Toko.buka("Karakter")
 	berhasil(id)

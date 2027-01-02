@@ -36,9 +36,6 @@ local function ambilTemplat(nama)
 				end
 			end
 		end
-		if Config.Karakter[nama].RokDalam then
-			Rakit.rokDalam(templat[nama], Config.Karakter[nama].RokDalam)
-		end
 		if wadah then
 			Rakit.tempel(templat[nama], nama, wadah)
 		end
@@ -397,6 +394,9 @@ function Wujud:langkah(dt)
 			T = CFrame.new(s.inv * T.Position) * (s.inv * T.Rotation * s.rot)
 		end
 		s.obj.Transform = T
+		if s.rok then
+			s.rok.Transform = T
+		end
 		self.terakhir[j] = s.obj.Transform
 	end
 	if self.ikut then

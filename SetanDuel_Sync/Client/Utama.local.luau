@@ -38,6 +38,7 @@ local Profil = require(script.Parent.Profil)
 local Play = require(script.Parent.MenuPlay)
 local Tutorial = require(script.Parent.Tutorial)
 local Hadiah = require(script.Parent.Hadiah)
+local Misi = require(script.Parent.Misi)
 local Panel = require(script.Parent.Panel)
 local Lemari = require(script.Parent.Lemari)
 local Potret = require(script.Parent.Potret)
@@ -671,6 +672,7 @@ local function keLobi()
 	Lemari.tampil(false)
 	Play.tutup()
 	Hadiah.tutup()
+	Misi.tutup()
 	Layar.menuUtama.diLobi = true
 	buangTampil("saya")
 	buangTampil("lawan")
@@ -762,7 +764,7 @@ task.spawn(function() -- ditawarkan sekali, begitu pemain baru sampai di lobi da
 		task.wait(0.5)
 	end
 	while pemain:GetAttribute("TawarTutorial") do
-		if tempat == "Lobi" and Lobi.aktif and not laga and not pindah and Pembuka.selesai and not (Toko.terbuka or Profil.terbuka or Play.terbuka or Hadiah.terbuka or Pengaturan.terbuka) then
+		if tempat == "Lobi" and Lobi.aktif and not laga and not pindah and Pembuka.selesai and not (Toko.terbuka or Profil.terbuka or Play.terbuka or Hadiah.terbuka or Misi.terbuka or Pengaturan.terbuka) then
 			task.wait(0.8)
 			if tempat == "Lobi" and not laga and pemain:GetAttribute("TawarTutorial") then
 				Tutorial.tawarkan()
@@ -788,12 +790,12 @@ Play.pasang({
 	end,
 })
 Lobi.pasang({
-	pilihan = Layar.pilihan, bukaMenu = bukaMenu, toko = Toko.buka, profil = Profil.buka, main = Play.buka, hadiah = Hadiah.buka, lemari = keWardrobe, setelan = Pengaturan.buka,
+	pilihan = Layar.pilihan, bukaMenu = bukaMenu, toko = Toko.buka, profil = Profil.buka, main = Play.buka, hadiah = Hadiah.buka, misi = Misi.buka, lemari = keWardrobe, setelan = Pengaturan.buka,
 	kirim = function(a, d)
 		Menu:FireServer(a, d)
 	end,
 	sibuk = function()
-		return pindah or laga ~= nil or Tutorial.terbuka or Toko.terbuka or Profil.terbuka or Play.terbuka or Hadiah.terbuka or Pengaturan.terbuka
+		return pindah or laga ~= nil or Tutorial.terbuka or Toko.terbuka or Profil.terbuka or Play.terbuka or Hadiah.terbuka or Misi.terbuka or Pengaturan.terbuka
 	end,
 })
 Toko.pasang(function(a, d)
@@ -810,12 +812,18 @@ Hadiah.saatRayakan = function(id)
 	Hadiah.tutup()
 	Toko.rayakan(id)
 end
-Toko.saatHadiah = function(tab)
+Misi.saatTanda = Lobi.tandaMisi
+Profil.saatTanda = Lobi.tandaProfil
+Profil.segarBuku()
+Toko.saatHadiah = function()
 	Toko.tutup()
 	if tempat == "Lobi" then
-		Hadiah.buka(tab)
+		Hadiah.buka()
 	end
 end
+Misi.pasang(function(a, d)
+	Menu:FireServer(a, d)
+end)
 Hadiah.pasang(function(a, d)
 	Menu:FireServer(a, d)
 end)
@@ -828,10 +836,10 @@ task.spawn(function() -- hadiah login yang belum diambil: jendelanya terbuka sen
 	end
 	while true do
 		task.wait(0.6)
-		if tempat == "Lobi" and Lobi.aktif and not laga and not pindah and Pembuka.selesai and not pemain:GetAttribute("TawarTutorial") and not (Tutorial.terbuka or Toko.terbuka or Profil.terbuka or Play.terbuka or Hadiah.terbuka or Pengaturan.terbuka) then
+		if tempat == "Lobi" and Lobi.aktif and not laga and not pindah and Pembuka.selesai and not pemain:GetAttribute("TawarTutorial") and not (Tutorial.terbuka or Toko.terbuka or Profil.terbuka or Play.terbuka or Hadiah.terbuka or Misi.terbuka or Pengaturan.terbuka) then
 			task.wait(1)
 			if tempat == "Lobi" and Lobi.aktif and not laga and not pindah and Hadiah.bolehAmbil() and not Lobi.sedangMencari() then
-				Hadiah.buka("Harian")
+				Hadiah.buka()
 			end
 			return
 		end
@@ -915,8 +923,12 @@ function terima.Toko(d)
 		Lemari.kabar(d.teks, d.ok)
 	end
 end
-function terima.Hadiah(d)
-	Hadiah.jawaban(d)
+function terima.Hadiah(d) -- jawaban kembali ke jendela yang memintanya
+	local tujuan = { Login = Hadiah.jawaban, Misi = Misi.jawaban, Kode = Toko.jawabanKode, Buku = Profil.jawabanBuku }
+	local fn = tujuan[d.aksi]
+	if fn then
+		fn(d)
+	end
 end
 function terima.Tawaran(d)
 	Hasil.tawaran(d)
@@ -975,6 +987,7 @@ function terima.Ketemu(d)
 	Profil.tutup()
 	Play.tutup()
 	Hadiah.tutup()
+	Misi.tutup()
 	Pengaturan.tutup()
 	Lobi.ketemu(d)
 	task.delay(d.lama - 0.45, function()
@@ -1031,6 +1044,7 @@ function terima.Laga(d)
 		Profil.tutup()
 		Play.tutup()
 		Hadiah.tutup()
+		Misi.tutup()
 		Lemari.tampil(false)
 		Tutorial.batalTawar()
 		kendali(not d.nonton)

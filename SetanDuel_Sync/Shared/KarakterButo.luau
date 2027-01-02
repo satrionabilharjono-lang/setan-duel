@@ -16,7 +16,7 @@ function M.pasang(Config)
 		Warna = rgb(92, 140, 62),
 		Lebar = 0.55,
 		Aura = rgb(146, 226, 74),
-		RokDalam = 0.97, -- kain polengnya tetap utuh saat kakinya melebar
+		TeksturHP = "rbxassetid://108444443335896", -- gambar badan versi ringan untuk HP
 		Gaya = "Berjalan",
 		Laju = { Maju = 11.6, Mundur = 8.6, Samping = 9.2, Blok = 4.6 },
 		Nilai = { Tenaga = 5, Gesit = 2, Tahan = 5 },

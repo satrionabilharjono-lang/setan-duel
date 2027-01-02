@@ -1,6 +1,7 @@
 --!nonstrict
 -- MILIK — satu-satunya tempat client membaca apa yang dimiliki dan dipakai pemain. Shop, Wardrobe, Profil, dan menu semuanya bertanya ke sini.
 -- Sumbernya atribut yang ditulis server (Kemajuan), jadi client tidak pernah menentukan sendiri.
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
@@ -52,6 +53,28 @@ function Milik.dengar(fn) -- fn() tiap koin, kepemilikan, atau yang dipakai beru
 	for _, n in { "Koin", "Punya", "Skin", "Karakter" } do
 		saya:GetAttributeChangedSignal(n):Connect(fn)
 	end
+end
+-- HARIAN: login, misi, dan Penunggu Arena. Satu atribut JSON dari server (Server > Hadiah)
+local harian, mentah = { hari = 1, boleh = false, misi = {}, buku = {}, bukuAmbil = {}, ganti = 0, sisa = 0 }, nil
+function Milik.harian()
+	local s = saya:GetAttribute("Hadiah")
+	if s and s ~= mentah then
+		mentah = s
+		local ok, t = pcall(function()
+			return HttpService:JSONDecode(s)
+		end)
+		if ok and type(t) == "table" then
+			harian = t
+		end
+	end
+	return harian
+end
+function Milik.sisaHari() -- jam:menit:detik sampai hari berganti (00.00 WIB)
+	local s = math.max(Milik.harian().ganti - DateTime.now().UnixTimestamp, 0)
+	return string.format("%02d:%02d:%02d", s // 3600, s % 3600 // 60, s % 60)
+end
+function Milik.dengarHarian(fn)
+	saya:GetAttributeChangedSignal("Hadiah"):Connect(fn)
 end
 
 return Milik

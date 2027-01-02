@@ -378,7 +378,7 @@ function Gerakan:_bayangan(n)
 			elseif d:IsA("BasePart") then
 				d.CastShadow = false
 				d.CanCollide, d.CanQuery, d.CanTouch = false, false, false
-				if d.Name == "Selubung" or d.Name == "Sabetan" or d.Name == "JejakSenjata" or string.sub(d.Name, 1, 4) == "Alat" then
+				if d.Name == "Selubung" or d.Name == "Sabetan" or d.Name == "JejakSenjata" or string.sub(d.Name, 1, 4) == "Alat" or d.Transparency >= 1 then
 					d.Transparency = 1
 				elseif d.Name ~= "HumanoidRootPart" then
 					d.Material = Enum.Material.ForceField
@@ -402,6 +402,9 @@ function Gerakan:_bayangan(n)
 	for j, s in self.w.sendi do
 		if b.sendi[j] then
 			b.sendi[j].obj.Transform = s.obj.Transform
+			if s.rok and b.sendi[j].rok then
+				b.sendi[j].rok.Transform = s.rok.Transform
+			end
 		end
 	end
 	for _, d in b.bagian do

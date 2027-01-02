@@ -6,6 +6,7 @@
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Penunggu = require(Shared.ConfigPenunggu)
 local A = require(script.Parent.Alat)
 local Efek = require(script.Parent.Efek)
 local Gambar = require(script.Parent.Gambar)
@@ -20,7 +21,7 @@ local EMAS, MERAH, HIJAU = Panel.EMAS, Panel.MERAH, Panel.HIJAU
 local TERANG = C.tulang:Lerp(C.abu, 0.35)
 local saya = Players.LocalPlayer
 local kirim, keLemari = function(_, _) end, function(_) end
-local Profil = Panel.baru({ nama = "SetanProfil", judul = "PROFILE", ikon = "profil", tutup = "Tutup profil", latar = "PanelProfil", usang = "Kuburan", tab = { { "Hiasan", "TITLES & AURA" }, { "Koleksi", "COLLECTION" }, { "Admin", "ADMIN" } } })
+local Profil = Panel.baru({ nama = "SetanProfil", judul = "PROFILE", ikon = "profil", tutup = "Tutup profil", latar = "PanelProfil", usang = "Kuburan", tab = { { "Hiasan", "TITLES & AURA" }, { "Koleksi", "COLLECTION" }, { "Penunggu", "PENUNGGU" }, { "Admin", "ADMIN" } } })
 local papan, halaman = Profil.papan, Profil.halaman
 local pesan = teks({ Name = "PesanProfil", Text = "", FontFace = ISIB, TextSize = 18, TextColor3 = C.kunyit, AnchorPoint = V2(0.5, 1), ZIndex = 6, Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.fromOffset(560, 24), Parent = papan }, { buat("UIStroke", { Color = C.malam, Thickness = 2, Transparency = 0.2 }) })
 local function angka(n)
@@ -49,7 +50,7 @@ do -- isi yang bisa digulir
 	local function gulir(nama, tinggi)
 		return buat("ScrollingFrame", { Name = "Gulir" .. nama, BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), CanvasSize = UDim2.fromOffset(0, tinggi), ScrollBarThickness = 6, ScrollBarImageColor3 = Color3.fromRGB(110, 110, 112), ScrollingDirection = Enum.ScrollingDirection.Y, Parent = halaman[nama] })
 	end
-	halaman.Hiasan, halaman.Admin, halaman.Koleksi = gulir("Hiasan", #Config.Tingkat * 110 + 34), gulir("Admin", 470), gulir("Koleksi", 0)
+	halaman.Hiasan, halaman.Admin, halaman.Koleksi, halaman.Penunggu = gulir("Hiasan", #Config.Tingkat * 110 + 34), gulir("Admin", 470), gulir("Koleksi", 0), gulir("Penunggu", 0)
 end
 -- koleksi: semua karakter dan skin. Menekan satu gambar membukanya di Wardrobe
 local koleksi = {}
@@ -69,6 +70,65 @@ for _, daftar in { Config.Urutan, Config.UrutanSkin } do
 		table.insert(koleksi, { id = id, b = b, g = g, t = t, gembok = gb })
 	end
 end
+
+------------------------------------------------------------------ BUKU PENUNGGU: Penunggu Arena yang pernah dikalahkan, dan hadiahnya
+local lembar, dilihat, bBuku = {}, nil, {}
+local segarBuku
+local rinci = kotak({ Name = "RincianPenunggu", BackgroundTransparency = 1, Parent = halaman.Penunggu })
+Panel.kuas(rinci, "kotak", nil, { z = 0 })
+local tRinci = teks({ Text = "", FontFace = JUDULB, TextXAlignment = KIRI, ZIndex = 2, Parent = rinci })
+local tKisah = teks({ Text = "", TextColor3 = TERANG, TextXAlignment = KIRI, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, ZIndex = 2, Parent = rinci })
+for i, id in Penunggu.Urutan do
+	local P = Penunggu.Daftar[id]
+	local b = buat("TextButton", { Name = "Penunggu" .. id, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, BorderSizePixel = 0, Visible = Config.Karakter[P.Karakter] ~= nil, Parent = halaman.Penunggu })
+	local alas = Panel.kuas(b, "kartu", nil, { z = 0 })
+	local g = buat("ImageLabel", { BackgroundTransparency = 1, AnchorPoint = V2(0.5, 1), Parent = b })
+	local t = teks({ Text = P.Nama, FontFace = ISIB, TextTruncate = Enum.TextTruncate.AtEnd, AnchorPoint = V2(0, 1), Position = UDim2.new(0, 4, 1, -3), ZIndex = 2, Parent = b })
+	b.Activated:Connect(function()
+		Efek.suara("Klik")
+		dilihat = dilihat ~= id and id or nil
+		segarBuku()
+	end)
+	b.MouseEnter:Connect(function()
+		tween(alas, 0.12, { ImageColor3 = Panel.KARTU_SOROT })
+	end)
+	b.MouseLeave:Connect(function()
+		tween(alas, 0.15, { ImageColor3 = dilihat == id and Panel.KARTU_PILIH or Panel.KARTU })
+	end)
+	lembar[i] = { id = id, P = P, b = b, alas = alas, g = g, t = t }
+end
+for i, h in Penunggu.Buku do
+	bBuku[i] = Panel.tombol(rinci, { nama = "AmbilBuku" .. i, teks = "", z = 3, huruf = 15, fn = function()
+		kirim("Hadiah", { isi = { aksi = "Buku", n = i } })
+	end })
+	bBuku[i].h = h
+end
+Profil.saatTanda = function(_) end -- ada hadiah Penunggu yang bisa diambil: titik di tombol PROFILE
+function segarBuku()
+	local data = Milik.harian()
+	local n, bisa = 0, false
+	for _, k in lembar do
+		local ada = (data.buku[k.id] or 0) > 0
+		n += ada and 1 or 0
+		k.g.ImageColor3 = ada and C.putih or Color3.fromRGB(34, 34, 36)
+		k.t.Text, k.t.TextColor3 = ada and k.P.Nama or "???", ada and C.tulang or C.abu
+		k.alas.ImageColor3 = dilihat == k.id and Panel.KARTU_PILIH or Panel.KARTU
+	end
+	local P = dilihat and Penunggu.Daftar[dilihat]
+	local kali = dilihat and data.buku[dilihat] or 0
+	tRinci.Text = not P and n .. " dari " .. #Penunggu.Urutan .. " Penunggu dikalahkan" or kali > 0 and P.Nama or "Belum dikalahkan"
+	tKisah.Text = not P and "Penunggu Arena datang di Quick Play kalau belum ada pemain lain yang mencari lawan. Kemenangan berkoin hari ini: sisa " .. (data.sisa or 0) .. "." or kali > 0 and `{P.Kisah} Dikalahkan {kali} kali.` or "Kalahkan dia dulu untuk membuka ceritanya."
+	for i, b in bBuku do
+		local ambil = data.bukuAmbil[tostring(i)] == true
+		local cukup = n >= b.h.Jumlah
+		b.atur(ambil and `{b.h.Jumlah} PENUNGGU  DIAMBIL` or `{b.h.Jumlah} PENUNGGU  +{b.h.Koin}`, ambil and "pakai" or cukup and "utama" or "mati", ambil or not cukup)
+		bisa = bisa or cukup and not ambil
+	end
+	Profil.bukuSiap = bisa
+	Profil.saatTanda(bisa)
+end
+Profil.segarBuku = segarBuku
+Milik.dengarHarian(segarBuku)
 
 ------------------------------------------------------------------ gelar & aura: satu baris tiap tingkat
 local kartu, tingkat = {}, {}
@@ -296,13 +356,34 @@ function Profil.saatTata(W, H, kecil)
 		k.t.TextSize = math.min(14, (l - 10) / #k.t.Text / 0.54)
 	end
 	halaman.Koleksi.CanvasSize = UDim2.fromOffset(0, math.ceil(#koleksi / kolom) * (t + 8) + 30)
+	-- Penunggu: enam sebaris, rinciannya di atas supaya terlihat di HP tanpa menggulir
+	local tr = kecil and 84 or 128
+	local lb = kecil and 176 or 250
+	rinci.Position, rinci.Size = UDim2.fromOffset(2, 2), UDim2.fromOffset(w - 2, tr)
+	tRinci.Position, tRinci.Size, tRinci.TextSize = UDim2.fromOffset(12, 5), UDim2.fromOffset(w - lb - 34, kecil and 24 or 34), math.min(kecil and 18 or 27, (w - lb - 34) / 15)
+	tKisah.Position, tKisah.Size, tKisah.TextSize = UDim2.fromOffset(12, kecil and 29 or 42), UDim2.fromOffset(w - lb - 34, tr - (kecil and 31 or 48)), kecil and 12 or 17
+	for i, b in bBuku do
+		local tt = (tr - 8) / #bBuku
+		b.taruh(w - lb - 8, 4 + (i - 1) * tt, lb, tt - 3)
+		b.label.TextSize = kecil and 12 or 16
+	end
+	local lp = (w - 5 * 8) / 6
+	local tp = lp * 1.16
+	for i, k in lembar do
+		k.b.Position, k.b.Size = UDim2.fromOffset(2 + (i - 1) % 6 * (lp + 8), tr + 12 + (i - 1) // 6 * (tp + 8)), UDim2.fromOffset(lp, tp)
+		k.g.Position, k.g.Size = UDim2.fromOffset(lp / 2, tp - (kecil and 17 or 22)), UDim2.fromOffset(lp - 8, tp - (kecil and 20 or 28))
+		Potret.pasang(k.g, k.P.Karakter, lp - 8, tp - (kecil and 20 or 28))
+		k.t.Size, k.t.TextSize = UDim2.new(1, -8, 0, kecil and 15 or 20), kecil and 11 or 15
+	end
+	halaman.Penunggu.CanvasSize = UDim2.fromOffset(0, tr + 12 + math.ceil(#lembar / 6) * (tp + 8) + 26)
 end
 function Profil.saatTab()
 	pesan.Text = ""
 	segar()
 end
 function Profil.saatBuka()
-	Profil.adaBaru = false
+	Profil.adaBaru, dilihat = false, nil
+	segarBuku()
 	if Profil.kini == "Admin" and not saya:GetAttribute("Admin") then
 		Profil.bukaTab("Hiasan", true)
 	end
@@ -317,6 +398,12 @@ function Profil.jawaban(d)
 		Efek.suara("Pasang")
 	else
 		Efek.suara("Ditolak")
+	end
+end
+function Profil.jawabanBuku(d)
+	Profil.jawaban(d)
+	if d.ok then
+		Efek.suara("Beli")
 	end
 end
 function Profil.pasang(fn, lemari)

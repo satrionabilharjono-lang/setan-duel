@@ -468,7 +468,7 @@ function Kemajuan.hadiah(p, info)
 		if info.keluar then
 			isi("Lawan menyerah", info.bot and 0 or K.LawanKeluar)
 		elseif info.bot then
-			isi(info.menang and "Menang lawan bot" or "Latihan", (info.menang and K.MenangBot[info.bot] or K.KalahBot) * lelah)
+			isi(info.menang and "Menang latihan" or "Latihan", (info.menang and K.MenangBot[info.bot] or K.KalahBot) * lelah)
 		else
 			isi(info.menang and "Menang duel" or "Ikut bertarung", info.menang and K.MenangPemain or K.KalahPemain)
 		end

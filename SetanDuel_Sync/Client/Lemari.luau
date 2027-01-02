@@ -202,7 +202,7 @@ local function tata()
 		tab.Skins.taruh(x0 + lt + 8, 8, lt, 46)
 		tab.Characters.label.TextSize, tab.Skins.label.TextSize = math.min(17, lt / 8.6), 17
 		jumlah.Visible = false
-		y = 60
+		y = tepiKiri > 0 and 82 or 62 -- di HP berponi tombol Roblox turun lebih jauh
 	else
 		ikon.Visible, judul.Visible, jumlah.Visible = true, true, true
 		local y0 = 66 / s
@@ -217,7 +217,8 @@ local function tata()
 	saring.ukur(x, y, w, ps)
 	rakSkin.ukur(x, y + ps + 12, w + 6, H - y - ps - (kecil and 14 or 24), kecil)
 	rakKarakter.ukur(x, y, w + 6, H - y - (kecil and 6 or 12), kecil)
-	pesanKosong.Position, pesanKosong.Size, pesanKosong.TextSize = UDim2.fromOffset(x + (kecil and 172 or 214), y + ps + 24), UDim2.fromOffset(w - (kecil and 180 or 220), 60), kecil and 16 or 19
+	local lk1 = rakSkin.lebar + (kecil and 18 or 24) -- di kanan kartu pertama
+	pesanKosong.Position, pesanKosong.Size, pesanKosong.TextSize = UDim2.fromOffset(x + lk1, y + ps + 24), UDim2.fromOffset(w - lk1 - 8, 60), kecil and 16 or 19
 	-- kanan
 	local xr = a + lk
 	local wr = W - xr - b

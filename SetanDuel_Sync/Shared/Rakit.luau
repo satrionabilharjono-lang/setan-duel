@@ -217,6 +217,13 @@ function Rakit.templat(nama, sumber)
 			m.Parent = p1
 			p1.Name = j
 		end
+		local rok = model:FindFirstChild("RokLentur")
+		if rok and rok:IsA("BasePart") then
+			local w = Instance.new("Weld")
+			w.C0 = bagian.LowerTorso.CFrame:ToObjectSpace(rok.CFrame)
+			w.Part0, w.Part1 = bagian.LowerTorso, rok
+			w.Parent = rok
+		end
 	end
 
 	-- pengendali animasi (untuk animasi buatan sendiri)
@@ -272,35 +279,6 @@ function Rakit.tempel(model, nama, wadah)
 	end
 end
 
--- ROK DALAM — badan 15 potong: rok yang terbelah di paha digandakan dan ditempel ke pinggul, jadi roknya tetap utuh saat kaki melebar
-function Rakit.rokDalam(model, kecil)
-	local pinggul = model:FindFirstChild("LowerTorso", true)
-	if not (pinggul and pinggul:IsA("BasePart")) then
-		return
-	end
-	for _, n in { "LeftUpperLeg", "RightUpperLeg" } do
-		local paha = model:FindFirstChild(n, true)
-		if paha and paha:IsA("MeshPart") then
-			local p = paha:Clone()
-			for _, d in p:GetDescendants() do
-				if d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Attachment") then
-					d:Destroy()
-				end
-			end
-			p.Name = "RokDalam" .. n
-			p.Size = paha.Size * kecil
-			p.CanCollide, p.CanTouch, p.CanQuery, p.Massless, p.CastShadow = false, false, false, true, false
-			p.CFrame = paha.CFrame
-			p.Anchored = false
-			local w = Instance.new("Weld")
-			w.Part0, w.Part1 = pinggul, p
-			w.C0 = pinggul.CFrame:ToObjectSpace(p.CFrame)
-			w.Parent = p
-			p.Parent = model
-		end
-	end
-end
-
 -- ambil penggerak sendi dari klon templat
 function Rakit.sendi(model)
 	local out = {}
@@ -308,7 +286,13 @@ function Rakit.sendi(model)
 		if d:IsA("Motor6D") then
 			local j = d:GetAttribute("Sendi")
 			if j then
-				out[j] = { obj = d }
+				out[j] = { obj = d, rok = out[j] and out[j].rok }
+			end
+		elseif d:IsA("Bone") and string.sub(d.Name, 1, 4) == "Rok_" then -- KAIN LENTUR: pinggul dan rok satu mesh bertulang, menempel di pinggul dan mengikuti paha
+			local j = string.sub(d.Name, 5)
+			if j ~= "LowerTorso" then
+				out[j] = out[j] or {}
+				out[j].rok = d
 			end
 		elseif d:IsA("Bone") then
 			local r = d:GetAttribute("Diam")

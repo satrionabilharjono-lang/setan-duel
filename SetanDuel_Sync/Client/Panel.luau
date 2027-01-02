@@ -321,7 +321,7 @@ function Panel.baru(o)
 		silang.taruh(w - (kecil and 56 or 66), kecil and 7 or 16, kecil and 46 or 48, kecil and 44 or 48)
 		local lp = kecil and 116 or 140
 		pil.Position, pil.Size = UDim2.fromOffset(w - (kecil and 64 or 78) - lp, kecil and 9 or 20), UDim2.fromOffset(lp, 38)
-		local atas = kecil and 58 or 82
+		local atas = kecil and (rel and 58 or kiri > 0 and 84 or 66) or 82 -- jendela tanpa tab di HP: isinya mulai di bawah tombol Roblox
 		if rel then
 			local n = #o.tab
 			if kecil then -- tab sebaris dengan judul kalau muat, kalau tidak di bawahnya

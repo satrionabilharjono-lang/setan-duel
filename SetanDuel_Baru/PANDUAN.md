@@ -400,8 +400,11 @@ Semua berkasnya ada di folder sync. Ubah angkanya, simpan, lalu coba di Studio s
 | Kode redeem (`2027`, `NEWYEAR`) dan tanggal habisnya | `Server/ConfigKode.luau` |
 | Hadiah login 14 hari, misi harian, bonus Tantang Teman | `Shared/ConfigHadiah.luau` |
 | Koin, batas harian, lama menunggu, dan nama Penunggu Arena | `Shared/ConfigPenunggu.luau` |
+| Koin dari Latihan (`Koin.Latihan`, `true`/`false`) | `Shared/ConfigPenunggu.luau` |
+| Gambar tiap hari hadiah login (`Gambar`, pilihannya tertulis di atas daftarnya) | `Shared/ConfigHadiah.luau` |
 | Harga dan tanggal jual Emak-Emak | `Shared/KarakterEmak.luau` (`JUAL_SEJAK`) |
 
+- Letaknya di game: login harian di HADIAH, misi di tombol MISI, kode di SHOP tab CODE, Penunggu di PROFILE tab PENUNGGU.
 - Menambah kode: salin satu baris di `ConfigKode`, tulis kodenya dengan huruf besar tanpa spasi.
 - Jangan mengganti `Id` misi atau nama karakter. Keduanya tersimpan di data pemain.
 - Tes di Studio memakai data terpisah, jadi kode yang kamu pakai di Studio masih bisa dipakai di game aslinya.

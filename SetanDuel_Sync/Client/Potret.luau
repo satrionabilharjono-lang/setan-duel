@@ -20,6 +20,11 @@ for i, n in { "lemari0", "lemari1", "lemari2", "lemari3", "lemari4", "peti0", "p
 	IKON[n] = Vector2.new((i - 1) % 5 * PX, (i - 1) // 5 * PX)
 end
 IKON.profil0 = IKON.profil
+-- ikon hadiah koin dan gulungan misi: 4 kolom, 256 piksel
+local KOIN = {}
+for i, n in { "koin2", "koin3", "tumpuk1", "tumpuk2", "kantong1", "kantong2", "petikoin", "petiisi", "petiharta", "misi" } do
+	KOIN[n] = Vector2.new((i - 1) % 4 * 256, (i - 1) // 4 * 256)
+end
 -- lembar besar (hanya PC): 9 gambar per lembar, untuk ikon yang terbang ke tengah layar
 local BESAR = {}
 for i, n in { "lemari0", "lemari1", "lemari2", "lemari3", "lemari4", "peti0", "peti1", "peti2", "peti3", "peti4", "profil0", "profil1", "profil2", "profil3", "profil4", "atur", "main", "skin" } do
@@ -58,6 +63,10 @@ function Potret.ikon(img, nama, bingkai, besar) -- bingkai 0-4 untuk ikon yang b
 		img.Image, img.ImageRectOffset, img.ImageRectSize = Gambar.id("IkonHadiah"), Vector2.zero, Vector2.zero
 		return
 	end
+	if KOIN[nama] then
+		img.Image, img.ImageRectOffset, img.ImageRectSize = Gambar.id("IkonKoin"), KOIN[nama], Vector2.new(256, 256)
+		return
+	end
 	img.Image = Gambar.id("IkonMenu")
 	img.ImageRectOffset = IKON[isi]
 	img.ImageRectSize = Vector2.new(PX, PX)
@@ -67,6 +76,7 @@ function Potret.panaskan() -- dimuat diam-diam setelah pemain berada di lobi, su
 	for i = 1, math.ceil(#ISI / (KOLOM * BARIS)) do
 		table.insert(daftar, Gambar.id("Kartu" .. i))
 	end
+	table.insert(daftar, Gambar.id("IkonKoin"))
 	pcall(function()
 		game:GetService("ContentProvider"):PreloadAsync(daftar)
 	end)

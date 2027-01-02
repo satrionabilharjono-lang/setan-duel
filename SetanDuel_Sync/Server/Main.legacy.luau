@@ -471,7 +471,7 @@ Menu.OnServerEvent:Connect(function(p, aksi, data)
 	elseif aksi == "Hadiah" then
 		local teks, ok, karakter = Hadiah.minta(p, data.isi and type(data.isi) == "table" and data.isi or {})
 		if teks then
-			Kabar:FireClient(p, "Hadiah", { teks = teks, ok = ok, karakter = karakter })
+			Kabar:FireClient(p, "Hadiah", { teks = teks, ok = ok, karakter = karakter, aksi = data.isi.aksi })
 		end
 	elseif aksi == "Toko" then
 		if type(data.id) == "string" and type(data.mau) == "string" then

@@ -1,6 +1,6 @@
 --!nonstrict
 --[[
-	PLAY — semua cara mulai bertanding di satu tempat: Quick Play, lawan bot, tantang teman, dan menonton duel.
+	PLAY — semua cara mulai bertanding di satu tempat: Quick Play, latihan lawan bot, tantang teman, dan menonton duel.
 	Memilih karakter dan skin ada di Wardrobe, bukan di sini.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,7 +26,7 @@ local kartu = {}
 local duel -- Folder berisi duel yang sedang berjalan
 for i, u in {
 	{ "Cepat", "QUICK PLAY", "Cari lawan otomatis di server ini.", "cepat" },
-	{ "Bot", "LAWAN BOT", "Latihan tanpa koin. Pilih lawan, tingkat, dan arena.", "bot" },
+	{ "Bot", "LATIHAN", "Pilih lawan, tingkat, dan arena. Makin sulit, koinnya makin banyak.", "bot" },
 	{ "Teman", "TANTANG TEMAN", "Pilih pemain di server ini atau undang teman. Ada bonus koin.", "teman" },
 	{ "Nonton", "SPECTATE", "Tonton duel yang sedang berjalan.", "nonton" },
 } do

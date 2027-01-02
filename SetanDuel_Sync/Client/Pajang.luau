@@ -6,6 +6,7 @@ local Config = require(Shared.Config)
 local Gerak = require(Shared.Gerak)
 local Pose = require(Shared.Pose)
 local RigSpec = require(Shared.RigSpec)
+local Rakit = require(Shared.Rakit)
 local Wujud = require(script.Parent.Wujud)
 local Pajang = {}
 
@@ -26,10 +27,14 @@ function Pajang.baru(vp, nama) -- vp = ViewportFrame -> fungsi langkah(dt, putar
 	for _, d in m:GetDescendants() do -- letak tiap potongan terhadap sendinya (termasuk arah diam tulangnya); di jendela 3D sendi tidak dihitung Roblox
 		if d:IsA("BasePart") and d ~= akar then
 			d.Anchored = true
-			local j = d:GetAttribute("Sendi") or d:GetAttribute("Tulang") or d.Name -- aksesori dan senjata skin mengikuti bagian badan yang disebutkannya
+			local j = d:GetAttribute("Sendi") or d:GetAttribute("Tulang") or d.Name == "RokLentur" and "LowerTorso" or d.Name -- aksesori dan senjata skin mengikuti bagian badan yang disebutkannya
 			local s = spec.Sendi[j]
 			table.insert(bagian, { p = d, j = s and j, cf = (s and CFrame.new(s) * gerak.A[j] or CFrame.identity):Inverse() * akar.CFrame:ToObjectSpace(d.CFrame) })
 		end
+	end
+	local rok = {} -- tulang kain lentur
+	for j, s in Rakit.sendi(m) do
+		rok[j] = s.rok
 	end
 	m.Parent = vp
 	vp.ImageTransparency = 1 -- baru ditampilkan setelah teksturnya selesai dimuat, supaya tidak tampak abu-abu
@@ -71,6 +76,9 @@ function Pajang.baru(vp, nama) -- vp = ViewportFrame -> fungsi langkah(dt, putar
 		local dasar = CFrame.Angles(0, math.pi + putar, 0)
 		for _, b in bagian do
 			b.p.CFrame = dasar * (b.j and gerak:letak(b.j) or CFrame.identity) * b.cf
+		end
+		for j, t in rok do
+			t.Transform = gerak.hasil[j]
 		end
 		kam.CFrame = CFrame.lookAt(Vector3.new(0, tengah + 0.5, tinggi * 2.02), Vector3.new(0, tengah - 0.05, 0))
 	end
