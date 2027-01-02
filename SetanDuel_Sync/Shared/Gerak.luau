@@ -959,12 +959,14 @@ function Gerak:letak(j)
 		local ind = Gerak.Induk[n]
 		cf = cf * CFrame.new(ind and S[n] - S[ind] or S[n]) * (h[n] or I)
 	end
-	return cf * self.A[j]
+	cf = cf * self.A[j]
+	local b = self.besar -- badan sedang membesar (ultimate Emak-Emak)
+	return b and CFrame.new(cf.Position * b) * cf.Rotation or cf
 end
 
 function Gerak:pusat() -- letak pinggang terhadap akar badan, sudah termasuk lompatan dan jalur adegan
 	local t = self.hasil.LowerTorso
-	return t and t.Position or Vector3.zero
+	return t and t.Position * (self.besar or 1) or Vector3.zero
 end
 
 function Gerak:ambilJejak()

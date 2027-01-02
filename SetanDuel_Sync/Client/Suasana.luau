@@ -84,6 +84,15 @@ function Suasana.siapkan(arena, tengah, isi)
 		table.clear(t)
 	end
 	bianglala = nil
+	if isi.Lampu then -- pengali terang lampu arena (Config.Peta), supaya dinding putihnya tidak silau
+		for _, l in arena:GetDescendants() do
+			if l:IsA("PointLight") or l:IsA("SpotLight") then
+				local kuat = l:GetAttribute("Kuat") or l.Brightness
+				l:SetAttribute("Kuat", kuat)
+				l.Brightness = kuat * isi.Lampu
+			end
+		end
+	end
 	local n = 0
 	for _, d in arena:GetDescendants() do
 		if d.Name == "Api" or d.Name == "Tungku" or d.Name == "ApiLentera" or d.Name == "ApiLilin" or d.Name == "IntiLentera" or d.Name == "CahayaCandi" then

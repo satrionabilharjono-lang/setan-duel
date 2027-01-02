@@ -23,6 +23,7 @@ local Panel = require(script.Parent.Panel)
 local Potret = require(script.Parent.Potret)
 local Lemari = require(script.Parent.Lemari)
 local Legenda = require(script.Parent.Legenda)
+local Penunggu = require(Shared.ConfigPenunggu)
 local C, JUDULB, ISIB = A.C, A.JUDULB, A.ISIB
 local buat, kotak, teks, garis, tween, sudut = A.buat, A.kotak, A.teks, A.garis, A.tween, A.sudut
 local V2, NS, NK = Vector2.new, NumberSequence.new, NumberSequenceKeypoint.new
@@ -160,6 +161,30 @@ if not HP then
 		aksi.setelan()
 	end)
 end
+-- hadiah login, misi, kode, dan Buku Penunggu: kiri atas, di bawah tombol Roblox (seberang deretan tombol kanan di HP)
+local titikHadiah
+do
+	local b = dok("Hadiah", "HADIAH", "hadiah", 0, C.putih, function()
+		aksi.hadiah()
+	end)
+	local wadahKiri = A.wadah(hud, 0, 0, 0, 0, 130, 130)
+	wadahKiri.Name = "TombolKiri"
+	wadahKiri.Position = UDim2.fromOffset(HP and 12 or 16, HP and 62 or 70)
+	if HP then
+		local s = table.remove(A.semuaSkala)
+		local function ikut()
+			s.Scale = skalaSamping.Scale
+		end
+		skalaSamping:GetPropertyChangedSignal("Scale"):Connect(ikut)
+		ikut()
+	end
+	b.Parent = wadahKiri
+	b.AnchorPoint, b.Position = V2(0, 0), UDim2.fromOffset(0, 0)
+	titikHadiah = kotak({ Name = "Baru", BackgroundColor3 = C.putih, Visible = false, AnchorPoint = V2(1, 0), Position = UDim2.new(1, -8, 0, 8), Size = UDim2.fromOffset(14, 14), ZIndex = 4, Parent = b }, { sudut(7) })
+end
+function Lobi.tandaHadiah(ya)
+	titikHadiah.Visible = ya
+end
 titikBaru = kotak({ Name = "Baru", BackgroundColor3 = C.putih, Visible = false, AnchorPoint = V2(1, 0), Position = UDim2.new(1, -8, 0, 8), Size = UDim2.fromOffset(14, 14), ZIndex = 4, Parent = bProfil }, { sudut(7) })
 -- balon petunjuk: pemain baru sering tidak tahu skin bisa diganti. Hilang begitu Wardrobe pernah dibuka
 balon = kotak({ Name = "PetunjukSkin", BackgroundColor3 = C.tulang, Visible = false, AnchorPoint = HP and V2(1, 0.5) or V2(0.5, 1), Position = HP and UDim2.new(0, -8, 0, 40) or UDim2.fromOffset(64, -22), Size = UDim2.fromOffset(188, 34), ZIndex = 6, Parent = HP and samping or gerak }, { sudut(3) })
@@ -216,18 +241,18 @@ local bBatal = Panel.tombol(panel, { nama = "BatalCari", teks = "Batal", huruf =
 	Lobi.berhentiCari()
 end })
 bBatal.taruh(438, 46, 100, 38)
-local bBot = Panel.tombol(atas, { nama = "BotDulu", teks = "Belum ada lawan. Main lawan bot dulu", gaya = "utama", huruf = 17, fn = function()
+local bBot = Panel.tombol(atas, { nama = "BotDulu", teks = "Belum ada lawan. Panggil Penunggu Arena", gaya = "utama", huruf = 17, fn = function()
 	local p = mencari and mencari.peta
 	aksi.kirim("Batal", {})
 	Lobi.berhentiCari()
-	aksi.kirim("Bot", { karakter = aksi.pilihan.karakter, tingkat = "Sedang", lawan = "Acak", peta = p or "Acak" })
+	aksi.kirim("Penunggu", { karakter = aksi.pilihan.karakter, peta = p })
 end })
 bBot.b.AnchorPoint, bBot.b.Position, bBot.b.Size = V2(0.5, 0.5), UDim2.new(0.5, 0, 0, 187), UDim2.fromOffset(350, 42)
 bBot.b.Visible = false
-function Lobi.mulaiCari(peta) -- peta kosong = "Main cepat" (arena acak)
+function Lobi.mulaiCari(peta, sabar) -- peta kosong = "Main cepat" (arena acak)
 	local P = peta and Config.Peta[peta]
 	local w = P and A.netral(P.Aura) or C.kunyit
-	mencari = { sejak = os.clock(), peta = peta }
+	mencari = { sejak = os.clock(), peta = peta, sabar = sabar }
 	panel.Visible, bBot.b.Visible = true, false
 	bBatal.b.Visible = peta == nil
 	tCari.Text = P and P.Nama or "MENCARI LAWAN"
@@ -236,6 +261,9 @@ function Lobi.mulaiCari(peta) -- peta kosong = "Main cepat" (arena acak)
 	tween(panel, 0.4, { Position = UDim2.new(0.5, 0, 0, 62) }, Enum.EasingStyle.Back)
 	cepat.atur(peta and "PLAY" or "BATAL CARI", peta and "utama" or "biasa")
 	cepat.label.TextSize = peta and 34 or 24
+end
+function Lobi.sedangMencari()
+	return mencari ~= nil
 end
 function Lobi.berhentiCari()
 	mencari = nil
@@ -281,13 +309,18 @@ function Lobi.ketemu(d)
 	local P = Config.Peta[d.peta]
 	local function isi(s, id, nama, karakter, menang)
 		local K = Config.Karakter[karakter]
-		s.foto.Image = `rbxthumb://type=AvatarHeadShot&id={id}&w=150&h=150`
-		s.nama.Text, s.arwah.Text, s.arwah.TextColor3, s.menang.Text = nama, K.Nama, A.netral(K.Aura):Lerp(C.putih, 0.25), menang .. " menang"
+		if id then
+			s.foto.Image, s.foto.ImageRectOffset, s.foto.ImageRectSize = `rbxthumb://type=AvatarHeadShot&id={id}&w=150&h=150`, V2(0, 0), V2(0, 0)
+		else -- Penunggu Arena memakai gambar karakternya, bukan foto pemain
+			Potret.pasang(s.foto, karakter, 1, 1)
+		end
+		s.nama.Text, s.arwah.Text, s.arwah.TextColor3, s.menang.Text = nama, K.Nama, A.netral(K.Aura):Lerp(C.putih, 0.25), type(menang) == "number" and menang .. " menang" or menang
 		s.g.Position = UDim2.new(0.5, s.kiri and -900 or 900, 0.5, 0)
 		tween(s.g, 0.5, { Position = UDim2.new(0.5, s.kiri and -80 or 80, 0.5, 0) })
 	end
-	isi(sisi[1], saya.UserId, saya.DisplayName, Config.rupa(saya:GetAttribute("Karakter") or aksi.pilihan.karakter, saya:GetAttribute("Skin")), saya:GetAttribute("Menang") or 0)
-	isi(sisi[2], d.id, d.nama, d.karakter, d.menang)
+	tKetemu.Text = d.trial and Penunggu.Trial.Teks or d.penunggu and "PENUNGGU ARENA DATANG" or "LAWAN DITEMUKAN"
+	isi(sisi[1], saya.UserId, saya.DisplayName, d.trial or Config.rupa(saya:GetAttribute("Karakter") or aksi.pilihan.karakter, saya:GetAttribute("Skin")), saya:GetAttribute("Menang") or 0)
+	isi(sisi[2], d.id, d.nama, d.karakter, d.penunggu and Penunggu.Label or d.menang)
 	tArena.Text = "Arena: " .. P.Nama
 	tArena.TextColor3 = A.netral(P.Aura):Lerp(C.putih, 0.3)
 	ketemu.Enabled = true
@@ -941,9 +974,10 @@ RunService.PreRender:Connect(function(dt)
 	if mencari.peta then
 		tKet.Text = "Menunggu lawan" .. titik .. "\nTurun dari lingkaran untuk batal."
 	else
-		tKet.Text = (lain == 0 and "Belum ada pemain lain di server ini" or lain .. " pemain lain di server ini") .. titik .. "\nKamu bebas jalan-jalan sambil menunggu."
+		local sisa = math.ceil((mencari.sabar or lain == 0 and Penunggu.Tunggu.Sendiri or Penunggu.Tunggu.Ramai) - lama)
+		tKet.Text = (lain == 0 and "Belum ada pemain lain di server ini" or lain .. " pemain lain di server ini") .. titik .. (sisa > 0 and "\nKalau kosong, Penunggu Arena datang dalam " .. sisa .. "." or "\nPenunggu Arena sedang menuju ke sini.")
 	end
-	bBot.b.Visible = lama >= Config.Lobi.TawarBot
+	bBot.b.Visible = mencari.peta ~= nil and lama >= Config.Lobi.TawarBot
 end)
 
 ------------------------------------------------------------------ keluar-masuk

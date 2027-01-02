@@ -57,7 +57,7 @@ function Laga.baru(peserta, kabarRemote, saatSelesai, opsi)
 	}, workspace:GetServerTimeNow())
 	for i, p in peserta do
 		if not p.pemain then
-			self.bot[i] = Bot.baru(self.duel, i, p.tingkat)
+			self.bot[i] = Bot.baru(self.duel, i, p.gaya or p.tingkat)
 		end
 	end
 	self.latihan = self.opsi.latihan and Latihan.baru(self) or nil
@@ -142,6 +142,17 @@ function Laga:_kabar(nama, data)
 	elseif nama == "Tamat" and not data.keluar then
 		data.ulang = self:semuaMauUlang()
 	end
+	if nama == "Pukulan" then -- hitungan untuk misi harian
+		self.stat = self.stat or { { Kena = 0, Parry = 0, Ulti = 0, Damage = 0 }, { Kena = 0, Parry = 0, Ulti = 0, Damage = 0 } }
+		local s = self.stat[data.oleh]
+		if data.hasil == "Kena" or data.hasil == "Armor" then
+			s.Kena += 1
+			s.Ulti += data.gerak == "Ultimate" and 1 or 0
+			s.Damage += data.damage or 0
+		elseif data.hasil == "Parry" then
+			self.stat[data.i].Parry += 1
+		end
+	end
 	if nama == "Ronde" and data.skor then
 		self.skor = data.skor
 	end
@@ -154,6 +165,7 @@ function Laga:_kabar(nama, data)
 				kirim.hadiah = self.opsi.hadiah(p.pemain, {
 					menang = data.pemenang == i, bot = self.peserta[3 - i].tingkat, ronde = data.skor and data.skor[i] or 0,
 					lama = os.clock() - self.mulaiPada, keluar = data.keluar and data.pemenang == i, kabur = data.keluar and data.pemenang ~= i,
+					penunggu = self.peserta[3 - i].penunggu, teman = self.opsi.teman, trial = p.trial, karakter = p.karakter, rondeLawan = data.skor and data.skor[3 - i] or 0, stat = self.stat and self.stat[i],
 				})
 			end
 			self.remote:FireClient(p.pemain, nama, kirim)

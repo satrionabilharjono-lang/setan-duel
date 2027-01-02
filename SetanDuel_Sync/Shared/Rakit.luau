@@ -272,6 +272,35 @@ function Rakit.tempel(model, nama, wadah)
 	end
 end
 
+-- ROK DALAM — badan 15 potong: rok yang terbelah di paha digandakan dan ditempel ke pinggul, jadi roknya tetap utuh saat kaki melebar
+function Rakit.rokDalam(model, kecil)
+	local pinggul = model:FindFirstChild("LowerTorso", true)
+	if not (pinggul and pinggul:IsA("BasePart")) then
+		return
+	end
+	for _, n in { "LeftUpperLeg", "RightUpperLeg" } do
+		local paha = model:FindFirstChild(n, true)
+		if paha and paha:IsA("MeshPart") then
+			local p = paha:Clone()
+			for _, d in p:GetDescendants() do
+				if d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Attachment") then
+					d:Destroy()
+				end
+			end
+			p.Name = "RokDalam" .. n
+			p.Size = paha.Size * kecil
+			p.CanCollide, p.CanTouch, p.CanQuery, p.Massless, p.CastShadow = false, false, false, true, false
+			p.CFrame = paha.CFrame
+			p.Anchored = false
+			local w = Instance.new("Weld")
+			w.Part0, w.Part1 = pinggul, p
+			w.C0 = pinggul.CFrame:ToObjectSpace(p.CFrame)
+			w.Parent = p
+			p.Parent = model
+		end
+	end
+end
+
 -- ambil penggerak sendi dari klon templat
 function Rakit.sendi(model)
 	local out = {}

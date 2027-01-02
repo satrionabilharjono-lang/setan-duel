@@ -331,11 +331,11 @@ function Panel.baru(o)
 				end
 				local mulai = x + ti + 8 + #o.judul * 18 + 14
 				local muat = mulai + lt <= w - 64 - (o.koin ~= false and lp or 0) - 14
-				rel.Position = muat and UDim2.fromOffset(mulai, 9) or UDim2.fromOffset(12, 56)
+				rel.Position = muat and UDim2.fromOffset(mulai, 9) or UDim2.fromOffset(x, 56) -- mulai di kanan tombol Roblox: di HP berponi tombolnya turun sampai baris ini
 				local px = 0
 				for _, t in o.tab do
-					local l = muat and #t[2] * 9.4 + 28 or (w - 24 - (n - 1) * 6) / n
-					P.tab[t[1]].Position, P.tab[t[1]].Size, P.tab[t[1]].Tulisan.TextSize = UDim2.fromOffset(px, 0), UDim2.fromOffset(l, 40), 16
+					local l = muat and #t[2] * 9.4 + 28 or (w - x - 12 - (n - 1) * 6) / n
+					P.tab[t[1]].Position, P.tab[t[1]].Size, P.tab[t[1]].Tulisan.TextSize = UDim2.fromOffset(px, 0), UDim2.fromOffset(l, 40), math.min(16, (l - 8) / #t[2] * 1.7)
 					px += l + 6
 				end
 				rel.Size = UDim2.fromOffset(px, 40)

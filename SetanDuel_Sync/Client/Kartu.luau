@@ -40,6 +40,8 @@ local SIKAP = {
 	Rasdi = { Berat = { "sleding", 0 }, Jurus = { "tinta", 1 }, Ultimate = { "rudal", 0 } },
 	MayorDauf = { Berat = { "ranjau", 0 }, Jurus = { "roket", 0 }, Ultimate = { "nuklir", 0 } },
 	JawaraSlot = { Berat = { "koin", 1 }, Jurus = { "tepak", 1 }, Ultimate = { "pesta", 0 } },
+	Emak = { Berat = { "guling", 0 }, Jurus = { "sandal", 0 }, Ultimate = { "sapu", 0 } },
+	Buto = { Berat = { "bahu", 0 }, Jurus = { "hentak", 1 }, Ultimate = { "amuk", 2 } },
 	KuntilanakMerah = { Berat = { "tusuk", 1 }, Jurus = { "mawar", 2 }, Ultimate = { "cakar", 2 } },
 }
 Config.turun(SIKAP)
@@ -517,6 +519,68 @@ function HIAS.tinta(vp) -- gumpalan tinta mengambang di atas telapak, lalu menye
 				b.CFrame = CF(0.05 + cos(a) * r, 0.5 + 0.35 * acak * (i <= 4 and 0.4 or 1.6) + 0.06 * sin(t * 2 + i), 0.35 + sin(a) * r)
 			end
 		end
+	end
+end
+------------------ EMAK-EMAK dan BUTO IJO
+local BIRU, KRIM, DASTER, HIJAU = Color3.fromRGB(58, 98, 188), Color3.fromRGB(238, 230, 212), Color3.fromRGB(150, 40, 66), Color3.fromRGB(98, 146, 66)
+local function sandalJepit() -- tapak di bidang datar, ujungnya ke arah -Z
+	return { { "Lonjong", V3(0.98, 0.16, 2.3), CF(0, 0, 0), BIRU }, { "Lonjong", V3(0.9, 0.12, 2.16), CF(0, 0.1, 0), KRIM }, { BLK, V3(0.09, 0.14, 0.95), CF(-0.2, 0.26, -0.2) * SUDUT(rad(14), rad(-24), 0), BIRU }, { BLK, V3(0.09, 0.14, 0.95), CF(0.2, 0.26, -0.2) * SUDUT(rad(14), rad(24), 0), BIRU } }
+end
+function HIAS.sandal(vp, aura) -- sandal melayang berputar pelan, lalu melesat ke layar
+	local sandal = susun(vp, sandalJepit())
+	local asap = {}
+	for i = 1, 8 do
+		asap[i] = prop(vp, BLA, V3(0.3, 0.3, 0.3), aura:Lerp(Color3.fromRGB(24, 8, 30), i % 2 == 0 and 0.72 or 0.35))
+	end
+	return function(t, s, d)
+		local e = d > 0.03 and 1 - d or 0
+		sandal(CF(0, 0.05 + 0.1 * sin(t * 2) - (1 - s) * 0.8, 1.6 * e) * SUDUT(rad(62), 0, rad(-18 + 8 * sin(t * 1.3))) * SUDUT(0, rad(d > 0.03 and 900 * e or 12 * sin(t)), 0))
+		for i, b in asap do
+			local u = (t * 0.7 + i / 8) % 1
+			local a = i * 2.4
+			b.Size = V3(1, 1, 1) * (0.16 + 0.34 * u)
+			b.CFrame = CF(cos(a) * (0.5 + 0.9 * u), -0.5 + 1.5 * u, -0.5 + 0.3 * sin(a))
+			b.Transparency = s > 0.5 and 0.35 + 0.65 * u or 1
+		end
+	end
+end
+function HIAS.guling(vp) -- kaki bersandal menendang dari putaran daster
+	local kaki = susun(vp, { { SLD, V3(1.9, 0.62, 0.62), CF(0, 0.2, 0.9) * SUDUT(0, rad(90), 0), Color3.fromRGB(196, 142, 104) }, { "Lonjong", V3(0.7, 0.5, 1.3), CF(0, 0.05, -0.5), Color3.fromRGB(196, 142, 104) }, { "Lonjong", V3(0.86, 0.14, 1.8), CF(0, -0.24, -0.4), BIRU }, { SLD, V3(0.9, 1.25, 1.25), CF(0, 0.2, 1.9) * SUDUT(0, rad(90), 0), DASTER } })
+	local putaran = cincinNeon(vp, DASTER, 14)
+	return function(t, s, d)
+		local e = sin(d * pi)
+		kaki(CF(-0.1 + 0.3 * e, -0.15 - (1 - s) * 0.9 + 0.05 * sin(t * 2), 0.7 * e) * SUDUT(rad(-26 - 20 * e), rad(-52 + 22 * e), 0))
+		putaran(CF(-0.1, 0, -0.9) * SUDUT(0, rad(20), t * (d > 0.03 and 9 or 1.2)), 1.25 + 0.2 * e, 0.12, s > 0.6 and 0.15 or 0.75)
+	end
+end
+function HIAS.sapu(vp, aura) -- sapu lidi raksasa di depan sepasang mata merah
+	local isi = { { SLD, V3(2.1, 0.2, 0.2), CF(0, 1.1, 0) * TGK, Color3.fromRGB(128, 86, 48) }, { SLD, V3(0.26, 0.46, 0.46), CF(0, 0.02, 0) * TGK, Color3.fromRGB(196, 40, 48) } }
+	for i = 1, 11 do
+		local x = (i - 6) * 0.075
+		table.insert(isi, { BLK, V3(0.06, 1.5, 0.06), CF(x * 1.7, -0.74, 0.05 * sin(i * 2)) * SUDUT(0, 0, rad(x * 34)), i % 2 == 0 and Color3.fromRGB(214, 176, 102) or Color3.fromRGB(178, 138, 74) })
+	end
+	local sapu = susun(vp, isi)
+	local mata = {}
+	for i = 1, 2 do
+		mata[i] = prop(vp, BLA, V3(0.3, 0.3, 0.3), Color3.fromRGB(255, 34, 26), Enum.Material.Neon)
+	end
+	return function(t, s, d)
+		local e = sin(d * pi)
+		sapu(CF(0.5 - 1.1 * e, 0.05 - (1 - s) * 0.7, 0.5 * e) * SUDUT(0, rad(8 * sin(t)), rad(-32 + 84 * e + 2 * sin(t * 1.7))))
+		for i, b in mata do
+			b.Size = V3(0.34, 0.2 + 0.03 * sin(t * 9), 0.2) * (1 + 0.5 * e)
+			b.CFrame = CF((i - 1.5) * 0.9 - 0.45, 0.75, -1) * SUDUT(0, 0, rad(i == 1 and -18 or 18))
+			b.Transparency = s > 0.85 and 0 or 0.8
+		end
+	end
+end
+function HIAS.bahu(vp, aura) -- bahu besar menabrak
+	local bahu = susun(vp, { { "Lonjong", V3(1.9, 1.7, 1.6), CF(0, 0, 0), HIJAU }, { SLD, V3(1.7, 1.0, 1.0), CF(-0.1, -0.95, 0.2) * TGK, HIJAU }, { SLD, V3(0.34, 1.16, 1.16), CF(-0.05, -0.6, 0.14) * TGK, Color3.fromRGB(226, 170, 62), Enum.Material.Metal }, { "Lonjong", V3(1.2, 1.1, 1.1), CF(1.2, 0.35, -0.5), HIJAU } })
+	local benturan = cincinNeon(vp, aura, 14)
+	return function(t, s, d)
+		local e = sin(d * pi)
+		bahu(CF(0.3 - 0.8 * e, -0.1 - (1 - s) * 0.8 + 0.06 * sin(t * 2), 0.5 * e) * SUDUT(0, rad(-16 + 20 * e), rad(6 + 10 * e)))
+		benturan(CF(-1 - 0.3 * e, 0, 0.3) * SUDUT(0, rad(70), 0), 0.5 + 0.9 * e, 0.1, s > 0.6 and (e > 0.05 and 0 or 0.6) or 1)
 	end
 end
 function HIAS.ranjau(vp)

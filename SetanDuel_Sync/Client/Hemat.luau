@@ -8,7 +8,7 @@ local Hemat = {}
 
 Hemat.aktif = Config.HP.Hemat and UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
-local BAHAN = { Pocong = Enum.Material.Fabric, Kuntilanak = Enum.Material.Plaster, Genderuwo = Enum.Material.Rubber, TungTung = Enum.Material.Wood, Ustadz = Enum.Material.Fabric, Dukun = Enum.Material.Fabric, Tuyul = Enum.Material.Rubber, Jawara = Enum.Material.Fabric, Zeus = Enum.Material.Plaster, Rasdi = Enum.Material.Fabric }
+local BAHAN = { Pocong = Enum.Material.Fabric, Kuntilanak = Enum.Material.Plaster, Genderuwo = Enum.Material.Rubber, TungTung = Enum.Material.Wood, Ustadz = Enum.Material.Fabric, Dukun = Enum.Material.Fabric, Tuyul = Enum.Material.Rubber, Jawara = Enum.Material.Fabric, Zeus = Enum.Material.Plaster, Rasdi = Enum.Material.Fabric, Emak = Enum.Material.Fabric, Buto = Enum.Material.Rubber }
 Config.turun(BAHAN)
 function Hemat.ringan(nama, p) -- gambar versi ringan untuk satu bagian badan (aksesori skin memakai gambar bersama)
 	local w = ReplicatedStorage:FindFirstChild("ModelKarakter")

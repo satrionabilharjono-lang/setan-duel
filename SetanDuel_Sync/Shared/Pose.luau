@@ -1293,4 +1293,7 @@ Pose.Pamer = {
 	MayorDauf = mdHormat,
 }
 
+-- karakter yang gerakannya di file sendiri
+require(script.Parent.PoseKost).pasang(Pose, { dua = dua, lompat = lompat, cermin = cermin, cerminSemua = cerminSemua, korban = korban, rebah = rebah, lemas = lemas, kena = kena })
+
 return Pose

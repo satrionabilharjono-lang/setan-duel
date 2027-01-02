@@ -983,6 +983,7 @@ P.MayorDauf = {
 		{ 0.44, V3(-3.2, 3.0, -7.0), V3(0.2, 4.4, 0), 46 }, { 0.72, V3(-1.6, 3.4, -8.2), V3(0.5, 4.5, 0), 46 }, { 1, V3(-0.3, 3.6, -8.6), V3(1.0, 4.5, 0), 49 },
 	},
 }
+require(script.Parent.Kost).adegan(P)
 Config.turun(P)
 
 ------------------------------------------------------------------ jalur kamera: lengkung mulus, "potong" = ganti sudut seketika

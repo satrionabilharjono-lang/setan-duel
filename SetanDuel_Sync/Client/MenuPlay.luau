@@ -26,8 +26,8 @@ local kartu = {}
 local duel -- Folder berisi duel yang sedang berjalan
 for i, u in {
 	{ "Cepat", "QUICK PLAY", "Cari lawan otomatis di server ini.", "cepat" },
-	{ "Bot", "LAWAN BOT", "Latihan. Pilih lawan, tingkat, dan arena.", "bot" },
-	{ "Teman", "TANTANG TEMAN", "Pilih pemain di server ini atau undang teman.", "teman" },
+	{ "Bot", "LAWAN BOT", "Latihan tanpa koin. Pilih lawan, tingkat, dan arena.", "bot" },
+	{ "Teman", "TANTANG TEMAN", "Pilih pemain di server ini atau undang teman. Ada bonus koin.", "teman" },
 	{ "Nonton", "SPECTATE", "Tonton duel yang sedang berjalan.", "nonton" },
 } do
 	local skala = buat("UIScale", {})

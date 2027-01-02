@@ -36,6 +36,9 @@ local function ambilTemplat(nama)
 				end
 			end
 		end
+		if Config.Karakter[nama].RokDalam then
+			Rakit.rokDalam(templat[nama], Config.Karakter[nama].RokDalam)
+		end
 		if wadah then
 			Rakit.tempel(templat[nama], nama, wadah)
 		end
@@ -74,6 +77,7 @@ function Wujud.baru(nama, root, jauh)
 	self.model.Name = "Wujud" .. nama
 	self.akar = self.model:WaitForChild("HumanoidRootPart")
 	self.sendi = Rakit.sendi(self.model)
+	self.skalaAsal = self.model:GetScale()
 	self.K = Config.Karakter[nama]
 	self.gerak = Gerak.baru(nama, Config.Karakter[nama].Gaya)
 	self.gerak.awan = self.gerak.data.Awan == true -- Zeus dan skin-nya berdiri di atas awan petir
@@ -227,7 +231,7 @@ function Wujud:_tempatkan(dt)
 		self.y, self.vy = p.Y, 0
 	end
 	l = Vector3.new(-math.sin(self.yaw), 0, -math.cos(self.yaw))
-	self.dasar = CFrame.lookAlong(Vector3.new(self.pos.X, self.y - TINGGI - self.spec.Bawah, self.pos.Z), l)
+	self.dasar = CFrame.lookAlong(Vector3.new(self.pos.X, self.y - TINGGI - self.spec.Bawah * (self.besar or 1), self.pos.Z), l)
 	self.akar.CFrame = self.dasar
 	return l
 end
@@ -326,6 +330,20 @@ function Wujud:beku(detik)
 	end
 end
 
+function Wujud:_ukur() -- ukuran badan mengikuti gerakannya (Besar di data pose). Hanya tampilan; jangkauan pukulan tetap hitungan server
+	local a = self.gerak.aksi
+	local f = a and a.kurva.Info.Besar
+	local b = f and f(a.p) or 1
+	if math.abs(b - (self.besar or 1)) < 0.004 then
+		return
+	end
+	self.besar = b ~= 1 and b or nil
+	self.gerak.besar = self.besar
+	self.model:ScaleTo(b * self.skalaAsal)
+	self.dasar = CFrame.new(self.dasar.X, self.y - TINGGI - self.spec.Bawah * b, self.dasar.Z) * self.dasar.Rotation
+	self.akar.CFrame = self.dasar
+end
+
 function Wujud:langkah(dt)
 	if not self.root.Parent then
 		return
@@ -362,6 +380,7 @@ function Wujud:langkah(dt)
 		end
 	end
 	local hasil = self.gerak:langkah(dt, lokal, dt > 0 and dy / dt or 0, luar)
+	self:_ukur()
 	-- Badan satu mesh bertulang (Tung Tung): sebagian kulit lengan dan kakinya terikat ke akar mesh, bukan ke tulang. Kalau hanya tulang
 	-- pinggangnya yang terbang, kulit itu tertinggal di lantai dan memanjang. Jadi akar mesh-nya yang dipindah, pinggangnya diam terhadap akar.
 	local pinggang = self.sendi.LowerTorso
@@ -371,6 +390,9 @@ function Wujud:langkah(dt)
 	end
 	for j, s in self.sendi do
 		local T = self.akarGeser and j == "LowerTorso" and CFrame.identity or hasil[j]
+		if self.besar and j == "LowerTorso" then
+			T = CFrame.new(T.Position * self.besar) * T.Rotation
+		end
 		if s.rot then
 			T = CFrame.new(s.inv * T.Position) * (s.inv * T.Rotation * s.rot)
 		end

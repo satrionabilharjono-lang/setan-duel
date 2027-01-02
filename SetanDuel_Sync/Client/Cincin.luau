@@ -89,6 +89,7 @@ local BUTIR = {
 	Jawara = { 16, 14, 5, 34, rgb(150, 240, 210) }, Zeus = { 18, 16, 4, 52, rgb(130, 196, 255) }, KuntilanakMerah = { 26, 3, 11, 62, rgb(240, 60, 76) },
 	Rasdi = { 14, 16, 11, 0, rgb(255, 120, 110) }, MayorDauf = { 14, 16, 11, 0, rgb(176, 220, 96) },
 	ZeusHades = { 18, 16, 4, 52, rgb(255, 90, 60) }, JawaraSlot = { 14, 12, 12, 0, rgb(255, 200, 74) }, KuntilanakHitam = { 26, 3, 11, 62, rgb(196, 40, 72) }, TuyulNinja = { 13, 13, 13, 45, rgb(236, 70, 78) },
+	Emak = { 15, 16, 9, 20, rgb(226, 108, 190) }, EmakMatic = { 15, 16, 9, 20, rgb(255, 176, 46) }, Buto = { 13, 20, 8, 40, rgb(146, 226, 74) },
 	PocongGosong = { 18, 15, 6, 14, rgb(255, 120, 44) }, PocongRacing = { 18, 10, 10, 0, rgb(255, 150, 50) }, GenderuwoNatal = { 15, 17, 4, 40, rgb(236, 244, 255) }, UstadzSilat = { 16, 8, 8, 45, rgb(255, 92, 64) }, DukunBanaspati = { 20, 9, 3, 90, rgb(255, 130, 50) },
 }
 Config.turun(BUTIR)
@@ -895,7 +896,66 @@ local function jamDinding(kuat)
 		end
 	end
 end
+local function jejakSandal(induk, aura) -- sandal jepit berjejer mengelilingi kartu, lalu berjalan sendiri saat siap
+	local w = wadah(induk)
+	local n, daftar = 10, {}
+	for i = 1, n do
+		local a = (i - 0.5) / n * 2 * pi - pi / 2
+		local r = R + (i % 2 == 0 and 5 or -5)
+		local poros = kotak({ BackgroundTransparency = 1, AnchorPoint = TENGAH, Position = UDim2.fromOffset(T + cos(a) * r, T + sin(a) * r), Size = UDim2.fromOffset(20, 28), Rotation = math.deg(a) + 180, Parent = w })
+		local tapak = batang(poros, 10, 14, 15, 26, 0, C.arang, 0, 8)
+		for k = -1, 1, 2 do
+			batang(poros, 10 + k * 2.6, 9, 2.4, 10, k * -26, rgb(20, 20, 24), 0.1, 1, 3)
+		end
+		daftar[i] = { p = poros, t = tapak, a = a, r = r }
+	end
+	local tik = bertahap(n, function(k)
+		for i, d in daftar do
+			d.t.BackgroundColor3 = i <= k and aura:Lerp(PUTIH, 0.15) or C.arang
+		end
+	end)
+	return function(u, t)
+		tik(u)
+		for i, d in daftar do
+			local x = u >= 1 and math.max(0, sin(t * 7 + i * pi)) * 5 or 0
+			d.p.Position = UDim2.fromOffset(T + cos(d.a) * (d.r + x), T + sin(d.a) * (d.r + x))
+		end
+	end
+end
+local function jeruji(n, panjang, tebal, terang, redup) -- batang mengelilingi kartu yang menyala satu per satu, lalu bergoyang saat siap: lidi sapu atau taring
+	return function(induk, aura)
+		local w = wadah(induk)
+		local daftar = {}
+		for i = 1, n do
+			local a = (i - 0.5) / n * 2 * pi - pi / 2
+			local p = panjang * (0.8 + 0.35 * abs(sin(i * 2.3)))
+			daftar[i] = { o = batang(w, T, T, p, tebal, 0, C.arang, 0, 2, 3), a = a, p = p, warna = (i % 2 == 0 and terang or redup) or aura }
+		end
+		local nyala = 0
+		local tik = bertahap(n, function(k)
+			nyala = k
+			for i, d in daftar do
+				d.o.BackgroundColor3 = i <= k and d.warna or C.arang
+			end
+		end)
+		return function(u, t)
+			tik(u)
+			for i, d in daftar do
+				local r = R - 7 + d.p / 2
+				local g = u >= 1 and sin(t * 6 + i * 0.9) or 0
+				local a = d.a + g * 0.03
+				d.o.Position = UDim2.fromOffset(T + cos(a) * r, T + sin(a) * r)
+				d.o.Rotation = math.deg(a) + g * 6
+				if u >= 1 then
+					d.o.BackgroundColor3 = d.warna:Lerp(aura, 0.5 + 0.5 * sin(t * 4 - i * 0.5))
+				end
+			end
+		end
+	end
+end
 local PILIHAN = {
+	Emak = { Jurus = jejakSandal, Ultimate = jeruji(44, 19, 2.6, rgb(226, 190, 116), rgb(190, 148, 78)) },
+	Buto = { Jurus = jeruji(18, 21, 9, rgb(150, 126, 96), rgb(176, 150, 112)), Ultimate = jeruji(24, 22, 6.5, rgb(238, 226, 196), rgb(126, 184, 84)) },
 	Rasdi = { Jurus = jamDinding(false), Ultimate = jamDinding(true) },
 	JawaraSlot = { Jurus = mesinSlot("7", rgb(214, 24, 36)), Ultimate = mesinSlot("💀", rgb(255, 255, 255)) },
 	Pocong = { Jurus = tali, Ultimate = lilin(rgb(255, 236, 160), rgb(255, 122, 30), rgb(222, 212, 188)) },

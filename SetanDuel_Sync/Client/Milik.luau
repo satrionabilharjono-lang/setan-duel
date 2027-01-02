@@ -12,7 +12,7 @@ local function ada(daftar, id)
 end
 function Milik.punya(id) -- karakter gratis, atau karakter/skin yang sudah didapat
 	local K = Config.Karakter[id]
-	return K ~= nil and (not Config.Skin[id] and not K.Harga or ada("Punya", id))
+	return K ~= nil and (not Config.Skin[id] and not K.Harga and not K.Khusus or ada("Punya", id))
 end
 function Milik.rupa(karakter) -- karakter beserta skin yang sedang dipakai
 	return Config.rupa(karakter, saya:GetAttribute("Skin"))

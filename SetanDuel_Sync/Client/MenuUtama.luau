@@ -214,7 +214,9 @@ do
 			info("Siapa pun yang datang", "Lawan dipilih acak setiap duel.")
 		end
 	end
-	daftarNama(h, isi, 35, 30, "lawan", segar, math.max(6, math.ceil(#isi / 2)))
+	local perKolom = math.max(6, math.ceil(#isi / 2))
+	local jarak = math.min(35, 210 // perKolom) -- karakter bertambah: barisnya merapat, tidak menabrak keterangan di bawahnya
+	daftarNama(h, isi, jarak, math.min(30, jarak - 4), "lawan", segar, perKolom)
 	segar()
 	local tk = {}
 	teks({ Text = "Tingkat", FontFace = ISIB, TextSize = 17, TextColor3 = TERANG, TextXAlignment = KIRI, Position = UDim2.fromOffset(60, 484), Size = UDim2.fromOffset(80, 40), Parent = h })

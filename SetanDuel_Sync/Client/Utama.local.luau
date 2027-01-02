@@ -37,6 +37,7 @@ local Toko = require(script.Parent.Toko)
 local Profil = require(script.Parent.Profil)
 local Play = require(script.Parent.MenuPlay)
 local Tutorial = require(script.Parent.Tutorial)
+local Hadiah = require(script.Parent.Hadiah)
 local Panel = require(script.Parent.Panel)
 local Lemari = require(script.Parent.Lemari)
 local Potret = require(script.Parent.Potret)
@@ -669,6 +670,7 @@ local function keLobi()
 	Layar.menu(false)
 	Lemari.tampil(false)
 	Play.tutup()
+	Hadiah.tutup()
 	Layar.menuUtama.diLobi = true
 	buangTampil("saya")
 	buangTampil("lawan")
@@ -760,7 +762,7 @@ task.spawn(function() -- ditawarkan sekali, begitu pemain baru sampai di lobi da
 		task.wait(0.5)
 	end
 	while pemain:GetAttribute("TawarTutorial") do
-		if tempat == "Lobi" and Lobi.aktif and not laga and not pindah and Pembuka.selesai and not (Toko.terbuka or Profil.terbuka or Play.terbuka or Pengaturan.terbuka) then
+		if tempat == "Lobi" and Lobi.aktif and not laga and not pindah and Pembuka.selesai and not (Toko.terbuka or Profil.terbuka or Play.terbuka or Hadiah.terbuka or Pengaturan.terbuka) then
 			task.wait(0.8)
 			if tempat == "Lobi" and not laga and pemain:GetAttribute("TawarTutorial") then
 				Tutorial.tawarkan()
@@ -786,12 +788,12 @@ Play.pasang({
 	end,
 })
 Lobi.pasang({
-	pilihan = Layar.pilihan, bukaMenu = bukaMenu, toko = Toko.buka, profil = Profil.buka, main = Play.buka, lemari = keWardrobe, setelan = Pengaturan.buka,
+	pilihan = Layar.pilihan, bukaMenu = bukaMenu, toko = Toko.buka, profil = Profil.buka, main = Play.buka, hadiah = Hadiah.buka, lemari = keWardrobe, setelan = Pengaturan.buka,
 	kirim = function(a, d)
 		Menu:FireServer(a, d)
 	end,
 	sibuk = function()
-		return pindah or laga ~= nil or Tutorial.terbuka or Toko.terbuka or Profil.terbuka or Play.terbuka or Pengaturan.terbuka
+		return pindah or laga ~= nil or Tutorial.terbuka or Toko.terbuka or Profil.terbuka or Play.terbuka or Hadiah.terbuka or Pengaturan.terbuka
 	end,
 })
 Toko.pasang(function(a, d)
@@ -802,6 +804,38 @@ Profil.pasang(function(a, d)
 end, function(id)
 	Profil.tutup()
 	keWardrobe(id)
+end)
+Hadiah.saatTanda = Lobi.tandaHadiah
+Hadiah.saatRayakan = function(id)
+	Hadiah.tutup()
+	Toko.rayakan(id)
+end
+Toko.saatHadiah = function(tab)
+	Toko.tutup()
+	if tempat == "Lobi" then
+		Hadiah.buka(tab)
+	end
+end
+Hadiah.pasang(function(a, d)
+	Menu:FireServer(a, d)
+end)
+Hasil.pasangTawaran(function()
+	Menu:FireServer("Tawaran")
+end)
+task.spawn(function() -- hadiah login yang belum diambil: jendelanya terbuka sendiri, sekali tiap masuk game
+	while not (pemain:GetAttribute("DataSiap") and pemain:GetAttribute("Hadiah")) do
+		task.wait(0.5)
+	end
+	while true do
+		task.wait(0.6)
+		if tempat == "Lobi" and Lobi.aktif and not laga and not pindah and Pembuka.selesai and not pemain:GetAttribute("TawarTutorial") and not (Tutorial.terbuka or Toko.terbuka or Profil.terbuka or Play.terbuka or Hadiah.terbuka or Pengaturan.terbuka) then
+			task.wait(1)
+			if tempat == "Lobi" and Lobi.aktif and not laga and not pindah and Hadiah.bolehAmbil() and not Lobi.sedangMencari() then
+				Hadiah.buka("Harian")
+			end
+			return
+		end
+	end
 end)
 Hasil.pasang(function()
 	Menu:FireServer("Ulang")
@@ -881,6 +915,23 @@ function terima.Toko(d)
 		Lemari.kabar(d.teks, d.ok)
 	end
 end
+function terima.Hadiah(d)
+	Hadiah.jawaban(d)
+end
+function terima.Tawaran(d)
+	Hasil.tawaran(d)
+end
+function terima.Mencari(d) -- server memasukkan kembali ke antrean (menunggu pemain yang masih duel)
+	task.spawn(function()
+		local batas = os.clock() + 6
+		while not Lobi.aktif and not laga and os.clock() < batas do
+			task.wait(0.1)
+		end
+		if Lobi.aktif and not laga then
+			Lobi.mulaiCari(nil, d.sabar)
+		end
+	end)
+end
 function terima.Profil(d)
 	Profil.jawaban(d)
 end
@@ -923,6 +974,7 @@ function terima.Ketemu(d)
 	Toko.tutup()
 	Profil.tutup()
 	Play.tutup()
+	Hadiah.tutup()
 	Pengaturan.tutup()
 	Lobi.ketemu(d)
 	task.delay(d.lama - 0.45, function()
@@ -978,6 +1030,7 @@ function terima.Laga(d)
 		Toko.tutup()
 		Profil.tutup()
 		Play.tutup()
+		Hadiah.tutup()
 		Lemari.tampil(false)
 		Tutorial.batalTawar()
 		kendali(not d.nonton)

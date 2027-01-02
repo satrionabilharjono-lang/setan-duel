@@ -16,6 +16,7 @@ local Gambar = require(script.Parent.Gambar)
 local Slot = require(script.Parent.Slot)
 local Kantor = require(script.Parent.Kantor)
 local Rudal = require(script.Parent.Rudal)
+local Kost = require(script.Parent.Kost)
 local Skill = {}
 Skill.__index = Skill
 
@@ -46,7 +47,7 @@ local function polos(induk, bentuk, ukuran, warna, bahan, tembus)
 end
 
 ------------------------------------------------------------------ alat 3D (keris, boneka, jarum)
-local GANTI = { Keris = Color3.fromRGB(150, 152, 162), Boneka = Color3.fromRGB(186, 150, 100), Jarum = Color3.fromRGB(210, 212, 222), Pentungan = Color3.fromRGB(158, 100, 56), Kentongan = Color3.fromRGB(190, 156, 92) }
+local GANTI = { Keris = Color3.fromRGB(150, 152, 162), Boneka = Color3.fromRGB(186, 150, 100), Jarum = Color3.fromRGB(210, 212, 222), Pentungan = Color3.fromRGB(158, 100, 56), Kentongan = Color3.fromRGB(190, 156, 92), SapuLidi = Color3.fromRGB(176, 138, 78), SandalJepit = Color3.fromRGB(70, 110, 190) }
 local function alat(nama, induk, skala)
 	local g = ReplicatedStorage:FindFirstChild("ModelKarakter")
 	g = g and g:FindFirstChild("AlatSkill")
@@ -143,14 +144,14 @@ function Skill:depan()
 	return self.w.dasar.LookVector
 end
 function Skill:lantai()
-	return (self.w.dasar * CF(0, self.w.spec.Bawah + 0.08, 0)).Position
+	return (self.w.dasar * CF(0, self.w.spec.Bawah * (self.w.besar or 1) + 0.08, 0)).Position
 end
 function Skill:badan() -- pinggangnya saat ini, termasuk saat terbang di adegan penutup
 	return self.w.dasar * self.w.gerak:pusat()
 end
 function Skill:tanah() -- lantai tepat di bawah badannya
 	local p = self.w.gerak:pusat()
-	return (self.w.dasar * CF(p.X, self.w.spec.Bawah + 0.08, p.Z)).Position
+	return (self.w.dasar * CF(p.X, self.w.spec.Bawah * (self.w.besar or 1) + 0.08, p.Z)).Position
 end
 function Skill:sasaran() -- dada lawan (atau titik di depan kalau tidak ada lawan)
 	local l = self.w.lawan
@@ -380,6 +381,10 @@ end
 local function lantaiDari(pos) -- letak badan di server -> ketinggian lantai
 	return pos.Y - Config.Badan.UkuranRoot.Y / 2 - Config.Badan.TinggiPinggul
 end
+-- Emak-Emak dan Buto Ijo: seluruh efeknya di Kost.luau
+local KOST = Kost.skill({ alat = alat, lampu = lampu, maju = gelombangMaju, cincin = cincinLantai, spec = AlatSpec, aura = function(id)
+	return (Config.Karakter[id] or Config.Karakter.Emak).Aura
+end })
 function Skill.lempar(d, tinggi)
 	if d.jenis == "Ranjau" then
 		local p = Instance.new("Model")
@@ -437,6 +442,8 @@ function Skill.lempar(d, tinggi)
 				Efek.semburan(pos - arah * 1.4, { tekstur = ASAP, umur = 0.7, laju = 3, sebar = 180, besar = 0.7, akhir = 2, tembus = 0.5, warna = Color3.fromRGB(170, 166, 162), jumlah = 2, jatuh = 1, terang = 0.1, pengaruh = 0.6 })
 			end
 		end
+	elseif KOST.Lempar[d.jenis] then
+		gerak = KOST.Lempar[d.jenis]({ p = p, inti = inti, lampu = l, ekor = ekor, arah = arah, d = d, lantai = lantaiDari(d.pos) + 0.06 })
 	elseif d.jenis == "Petir" then
 		local L = Config.Karakter[d.rupa or "Zeus"].Aura
 		l.Color, l.Brightness, l.Range = L, 6, 20
@@ -485,6 +492,8 @@ function Skill.lemparHabis(d)
 	elseif b.jenis == "Roket" then
 		Rudal.ledakanKecil(pos)
 		Efek.suara("Ledak", pos, d.kena and 1.2 or 0.9, "MayorDauf")
+	elseif KOST.Habis[b.jenis] then
+		KOST.Habis[b.jenis](b, pos, d, lantaiDari(d.pos) + 0.06)
 	elseif b.jenis == "KerisMerah" then
 		Efek.semburan(pos, { umur = 0.4, laju = 18, sebar = 180, besar = 0.4, warna = MERAH.Warna, jumlah = d.kena and 16 or 8 })
 	elseif b.jenis == "Petir" then
@@ -788,6 +797,9 @@ local PICU = {
 
 -- efek khas skin lain: lihat SkillSkin.luau
 local PENUTUP = require(script.Parent.Penutup)({ koin = Skill.koin, kilau = kilauEmas, lampu = lampu, tiang = tiangCahaya, cincin = cincinLantai, maju = gelombangMaju, cakar = bekasCakar, alat = alat, kumpul = kumpul, aliran = aliran })
+for _, id in { "Emak", "Buto" } do
+	PICU[id], PENUTUP.Sinema[id], PENUTUP.Langkah[id] = KOST.Picu[id], KOST.Sinema[id], KOST.Langkah[id]
+end
 for id, daftar in PENUTUP.Sinema do
 	PICU[id] = PICU[id] or {}
 	PICU[id].Sinema = daftar
@@ -1032,6 +1044,9 @@ function Skill.pukul(d, nama, w, kaki, hadap)
 		if d.gerak == "Sinema" then
 			Efek.getar(Config.Rasa.GuncangBerat * (d.akhir and 1.1 or 0.45))
 		end
+		return true
+	elseif nama == "Emak" or nama == "Buto" then
+		KOST.pukul(d)
 		return true
 	elseif nama == "Zeus" then
 		local s = w.skill

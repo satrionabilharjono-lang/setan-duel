@@ -11,6 +11,9 @@ local Laga = require(ServerScriptService.Server.Laga)
 local Lobi = require(ServerScriptService.Server.Lobi)
 local Kemajuan = require(ServerScriptService.Server.Kemajuan)
 local Lencana = require(ServerScriptService.Server.Lencana)
+local Penunggu = require(ServerScriptService.Server.Penunggu)
+local Hadiah = require(ServerScriptService.Server.Hadiah)
+local Catatan = require(ServerScriptService.Server.Catatan)
 
 Players.CharacterAutoLoads = false
 -- Di file, tiap map diletakkan terpisah supaya mudah diedit. Saat game mulai semuanya disatukan di titik (0, 0, 0):
@@ -122,17 +125,26 @@ end
 local function keLobi(p) -- setelah duel: avatar muncul lagi di lobi
 	if p.Parent and not lagaPemain[p] then
 		p:SetAttribute("Duel", nil)
+		Catatan.tempat(p, "Lobi")
 		Lobi.hidupkan(p)
 	end
 end
 
 local mulai
-function mulai(a, b, peta, latihan)
+function mulai(a, b, peta, latihan, teman)
 	for _, q in { a, b } do
 		if q.pemain then
 			Lobi.lepas(q.pemain)
 			Lobi.singkirkan(q.pemain)
 			dipasangkan[q.pemain] = nil
+		end
+	end
+	for i, q in { a, b } do
+		local r = i == 1 and b or a
+		if q.pemain and r.penunggu then -- Zeus pinjaman untuk pemain baru, diperiksa ulang tiap duel
+			q.trial = Penunggu.trial(q.pemain)
+			q.karakter = q.trial or rupaPemain(q.pemain)
+			r.gaya = Penunggu.gaya(q.pemain, r.penunggu)
 		end
 	end
 	local laga
@@ -168,7 +180,7 @@ function mulai(a, b, peta, latihan)
 						return
 					end
 				end
-				mulai({ pemain = a.pemain, karakter = a.karakter, nama = a.nama, tingkat = a.tingkat }, { pemain = b.pemain, karakter = b.karakter, nama = b.nama, tingkat = b.tingkat }, l.peta)
+				mulai({ pemain = a.pemain, karakter = a.karakter, nama = a.nama, tingkat = a.tingkat, penunggu = a.penunggu }, { pemain = b.pemain, karakter = b.karakter, nama = b.nama, tingkat = b.tingkat, penunggu = b.penunggu }, l.peta, nil, teman)
 			end)
 		else
 			for _, p in pulang do
@@ -176,7 +188,12 @@ function mulai(a, b, peta, latihan)
 			end
 		end
 	end, {
-		peta = peta, hadiah = not latihan and Kemajuan.hadiah or nil, latihan = latihan, saatSkor = Lobi.skorDuel,
+		peta = peta, hadiah = not latihan and function(p, info)
+			if not info.kabur then
+				Catatan.selesai(p, info.penunggu and "Penunggu" or info.bot and "Latihan" or "Pemain")
+			end
+			return Kemajuan.hadiah(p, info)
+		end or nil, latihan = latihan, teman = teman, saatSkor = Lobi.skorDuel,
 		saatPulang = function(p, l)
 			if lagaPemain[p] == l then
 				lagaPemain[p] = nil
@@ -188,6 +205,7 @@ function mulai(a, b, peta, latihan)
 		if q.pemain then
 			lagaPemain[q.pemain] = laga
 			q.pemain:SetAttribute("Duel", true)
+			Catatan.tempat(q.pemain, "Duel")
 		end
 	end
 	if not latihan then -- latihan tidak ditampilkan di daftar tonton
@@ -197,7 +215,7 @@ function mulai(a, b, peta, latihan)
 end
 
 -- dua pemain bertemu: keduanya melihat siapa lawannya sebentar, lalu duel dimulai
-local function pasangkan(p, q, peta)
+local function pasangkan(p, q, peta, teman)
 	for _, r in { p, q } do
 		Lobi.lepas(r)
 		batalkan(r)
@@ -211,7 +229,7 @@ local function pasangkan(p, q, peta)
 	kirim(q, p)
 	task.delay(lama, function()
 		if p.Parent and q.Parent and not lagaPemain[p] and not lagaPemain[q] then
-			mulai(peserta(p), peserta(q), peta)
+			mulai(peserta(p), peserta(q), peta, nil, teman)
 			return
 		end
 		for _, r in { p, q } do
@@ -219,6 +237,97 @@ local function pasangkan(p, q, peta)
 			if r.Parent then
 				Kabar:FireClient(r, "KetemuBatal")
 			end
+		end
+	end)
+end
+
+-- Quick Play tidak menemukan pemain asli: Penunggu Arena yang menjadi lawan. Labelnya selalu terlihat
+local function lawanPenunggu(p, peta)
+	if not bebas(p) then
+		return
+	end
+	Lobi.lepas(p)
+	batalkan(p)
+	dipasangkan[p] = true
+	peta = Config.Peta[peta] and peta or Config.UrutanPeta[math.random(#Config.UrutanPeta)]
+	local id, lama = Penunggu.pilih(p), Config.Lobi.JedaMulai
+	local b = Penunggu.peserta(p, id)
+	Kabar:FireClient(p, "Ketemu", { peta = peta, lama = lama, nama = b.nama, penunggu = id, karakter = b.karakter, trial = Penunggu.trial(p) })
+	task.delay(lama, function()
+		if p.Parent and not lagaPemain[p] then
+			mulai(peserta(p), b, peta)
+		else
+			dipasangkan[p] = nil
+		end
+	end)
+end
+
+-- layar hasil setelah melawan Penunggu: tawarkan pemain asli yang sedang mencari lawan, atau yang masih melawan Penunggu-nya sendiri
+local tawaran = {} -- [pemain] = { siapa, jenis = "Lawan" / "Tunggu" }
+local function periksaTawaran()
+	local ada = {}
+	for p, l in lagaPemain do
+		local d = l.duel
+		if p.Parent and not l.mati and d and d.tamat and not d.selesai and (l.peserta[1].penunggu or l.peserta[2].penunggu) and not l:semuaMauUlang() and not dipasangkan[p] then
+			local q = Lobi.sedangMencari(p)
+			local jenis = "Lawan"
+			if not q then
+				jenis = "Tunggu"
+				for r, m in lagaPemain do
+					if r ~= p and r.Parent and m ~= l and m.duel and not m.duel.tamat and (m.peserta[1].penunggu or m.peserta[2].penunggu) then
+						q = r
+						break
+					end
+				end
+			end
+			if q then
+				ada[p] = { siapa = q, jenis = jenis }
+			end
+		end
+	end
+	for p in table.clone(tawaran) do
+		if not ada[p] then
+			tawaran[p] = nil
+			if p.Parent then
+				Kabar:FireClient(p, "Tawaran", {})
+			end
+		end
+	end
+	for p, t in ada do
+		local lama = tawaran[p]
+		if not lama or lama.siapa ~= t.siapa or lama.jenis ~= t.jenis then
+			tawaran[p] = t
+			Kabar:FireClient(p, "Tawaran", { nama = t.siapa.DisplayName, jenis = t.jenis })
+		end
+	end
+end
+local function terimaTawaran(p)
+	local t, l = tawaran[p], lagaPemain[p]
+	if not t or not l or not l.duel or not l.duel.tamat or l.duel.selesai then
+		return
+	end
+	tawaran[p] = nil
+	local q = t.siapa
+	local siap = t.jenis == "Lawan" and q.Parent and bebas(q)
+	if siap then
+		Lobi.lepas(q)
+		dipasangkan[q] = true -- dipesan dulu supaya tidak diambil orang lain
+	end
+	l:pulang(p)
+	task.delay(2.6, function() -- menunggu keduanya berdiri di lobi
+		if siap then
+			dipasangkan[q] = nil
+		end
+		if p.Parent and bebas(p) then
+			if siap and q.Parent and bebas(q) then
+				pasangkan(p, q, Config.UrutanPeta[math.random(#Config.UrutanPeta)])
+			else
+				Lobi.antre(p, Penunggu.isi.Menunggu)
+				Kabar:FireClient(p, "Mencari", { sabar = Penunggu.isi.Menunggu })
+			end
+		elseif siap and q.Parent and bebas(q) then
+			Lobi.antre(q)
+			Kabar:FireClient(q, "Mencari", {})
 		end
 	end)
 end
@@ -284,7 +393,7 @@ local function jawab(p, data)
 						batalkan(lain, u.target.DisplayName .. " sedang duel.")
 					end
 				end
-				pasangkan(penantang, p, Config.UrutanPeta[math.random(#Config.UrutanPeta)])
+				pasangkan(penantang, p, Config.UrutanPeta[math.random(#Config.UrutanPeta)], true)
 			end
 			return
 		end
@@ -326,9 +435,15 @@ Menu.OnServerEvent:Connect(function(p, aksi, data)
 			laga:mauUlang(p)
 		end
 		return
+	elseif aksi == "Tawaran" then
+		terimaTawaran(p)
+		return
 	elseif aksi == "Batal" then
 		Lobi.buangAntre(p)
 		batalkan(p)
+		if not laga then
+			Catatan.tempat(p, "Lobi")
+		end
 		return
 	end
 	if not bebas(p) then
@@ -350,6 +465,14 @@ Menu.OnServerEvent:Connect(function(p, aksi, data)
 	elseif aksi == "Cari" then
 		batalkan(p)
 		Lobi.antre(p)
+		Catatan.tempat(p, "Antrean")
+	elseif aksi == "Penunggu" then -- menunggu di gerbang terlalu lama
+		lawanPenunggu(p, type(data.peta) == "string" and data.peta or nil)
+	elseif aksi == "Hadiah" then
+		local teks, ok, karakter = Hadiah.minta(p, data.isi and type(data.isi) == "table" and data.isi or {})
+		if teks then
+			Kabar:FireClient(p, "Hadiah", { teks = teks, ok = ok, karakter = karakter })
+		end
 	elseif aksi == "Toko" then
 		if type(data.id) == "string" and type(data.mau) == "string" then
 			local teks, ok = Kemajuan.toko(p, data.id, data.mau)
@@ -437,6 +560,13 @@ end)
 
 local function sambut(p)
 	Lencana.beri(p, "Welcome")
+	while p.Parent and not p:GetAttribute("DataSiap") do
+		task.wait(0.2)
+	end
+	local d = p.Parent and Kemajuan.ambil(p)
+	if d then
+		Catatan.mulai(p, Hadiah.siapkan(p, d))
+	end
 end
 Players.PlayerAdded:Connect(sambut)
 for _, p in Players:GetPlayers() do
@@ -444,6 +574,9 @@ for _, p in Players:GetPlayers() do
 end
 
 Players.PlayerRemoving:Connect(function(p)
+	Catatan.keluar(p)
+	Penunggu.lupakan(p)
+	tawaran[p] = nil
 	Lobi.lepas(p)
 	berhentiNonton(p, false)
 	if lagaPemain[p] then
@@ -460,8 +593,9 @@ Players.PlayerRemoving:Connect(function(p)
 	catatanInput[p], catatanMenu[p] = nil, nil
 end)
 
+Hadiah.mulai()
 Lobi.mulai({
-	bebas = bebas, pasangkan = pasangkan,
+	bebas = bebas, pasangkan = pasangkan, penunggu = lawanPenunggu, tawaran = periksaTawaran,
 	kabar = function(p, nama, data)
 		Kabar:FireClient(p, nama, data)
 	end,

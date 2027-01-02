@@ -19,6 +19,8 @@ daftarDuel.Parent = status
 local pijakan = {} -- [peta] = { letak1, letak2 }
 local isi = {} -- [peta] = { pemain1, pemain2, sejak }
 local antre = {} -- { pemain, ... } urut kedatangan
+local antreSejak, antreSabar = {}, {} -- [pemain] = kapan mulai mencari, dan berapa lama mau menunggu pemain asli
+local Penunggu = require(Shared.ConfigPenunggu)
 local dekat = 3.6
 local fungsi -- { bebas = fn(p), pasangkan = fn(a, b, peta), kabar = fn(p, nama, data) }
 local lokasi -- Model Lobi
@@ -93,6 +95,7 @@ function Lobi.buangAntre(p)
 	if i then
 		table.remove(antre, i)
 	end
+	antreSejak[p], antreSabar[p] = nil, nil
 end
 function Lobi.lepas(p) -- pemain meninggalkan semua tempat menunggu
 	Lobi.buangAntre(p)
@@ -104,9 +107,26 @@ function Lobi.lepas(p) -- pemain meninggalkan semua tempat menunggu
 		end
 	end
 end
-function Lobi.antre(p)
+function Lobi.antre(p, sabar) -- sabar = detik menunggu sebelum diberi Penunggu Arena (kosong = aturan biasa)
 	Lobi.lepas(p)
 	table.insert(antre, p)
+	antreSejak[p], antreSabar[p] = os.clock(), sabar
+end
+function Lobi.sedangMencari(kecuali) -- pemain yang menunggu lawan di antrean atau di gerbang -> pemain, arena
+	for _, p in antre do
+		if p ~= kecuali and p.Parent and fungsi.bebas(p) then
+			return p, nil
+		end
+	end
+	for peta, q in isi do
+		for n = 1, 2 do
+			local p = q[n]
+			if p and not q[3 - n] and p ~= kecuali and p.Parent and fungsi.bebas(p) then
+				return p, peta
+			end
+		end
+	end
+	return nil
 end
 function Lobi.diantre(p)
 	return table.find(antre, p) ~= nil
@@ -163,6 +183,7 @@ local function periksa(now)
 	-- "Main cepat": utamakan pemain yang sudah menunggu di sebuah arena, lalu sesama pengantre
 	for i = #antre, 1, -1 do
 		if not antre[i].Parent or not fungsi.bebas(antre[i]) then
+			antreSejak[antre[i]], antreSabar[antre[i]] = nil, nil
 			table.remove(antre, i)
 		end
 	end
@@ -179,6 +200,14 @@ local function periksa(now)
 	while #antre >= 2 do
 		local a, b = table.remove(antre, 1), table.remove(antre, 1)
 		fungsi.pasangkan(a, b, Config.UrutanPeta[math.random(#Config.UrutanPeta)])
+	end
+	if antre[1] then -- tidak ada pemain asli: setelah menunggu sebentar, Penunggu Arena yang melayani
+		local p = antre[1]
+		local batas = antreSabar[p] or #Players:GetPlayers() <= 1 and Penunggu.Tunggu.Sendiri or Penunggu.Tunggu.Ramai
+		if now - (antreSejak[p] or now) >= batas then
+			Lobi.buangAntre(p)
+			fungsi.penunggu(p)
+		end
 	end
 	for peta, q in isi do
 		local c = status:FindFirstChild(peta)
@@ -238,7 +267,7 @@ function Lobi.mulai(f)
 		local a, b = m and m:FindFirstChild("Pijakan1"), m and m:FindFirstChild("Pijakan2")
 		if a and b then
 			pijakan[k] = { a.Position, b.Position }
-		else
+		elseif not Config.Peta[k].TanpaGerbang then
 			warn("[SetanDuel] Pijakan arena " .. k .. " tidak ditemukan di Lobi.")
 		end
 	end
@@ -257,6 +286,9 @@ function Lobi.mulai(f)
 		while true do
 			task.wait(0.2)
 			local ok, galat = pcall(periksa, os.clock())
+			if ok then
+				ok, galat = pcall(fungsi.tawaran)
+			end
 			if not ok then
 				warn("[SetanDuel] Lobi: " .. tostring(galat))
 				task.wait(1)

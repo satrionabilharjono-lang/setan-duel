@@ -11,7 +11,8 @@ local ISI = {
 	"Pocong", "Kuntilanak", "Genderuwo", "TungTung", "Ustadz", "Dukun",
 	"Tuyul", "Jawara", "Zeus", "JawaraSlot", "UstadzSilat", "TuyulNinja",
 	"TungTungPromax", "GenderuwoNatal", "PocongRacing", "ZeusHades", "DukunBanaspati", "PocongGosong",
-	"KuntilanakHitam", "KuntilanakMerah", "Rasdi", "MayorDauf",
+	"KuntilanakHitam", "KuntilanakMerah", "Rasdi", "MayorDauf", "-", "-", -- dua petak terakhir Kartu4 kosong
+	"Emak", "EmakMatic", "Buto",
 }
 -- ikon menu: 5 kolom x 5 baris
 local PX, IKON = 204, {}
@@ -51,6 +52,10 @@ function Potret.ikon(img, nama, bingkai, besar) -- bingkai 0-4 untuk ikon yang b
 	if b then
 		img.Image = Gambar.id("IkonBesar" .. b // 9 + 1)
 		img.ImageRectOffset, img.ImageRectSize = Vector2.new(b % 9 % 3 * 341, b % 9 // 3 * 341), Vector2.new(341, 341)
+		return
+	end
+	if nama == "hadiah" then -- gambar sendiri, di luar lembar ikon
+		img.Image, img.ImageRectOffset, img.ImageRectSize = Gambar.id("IkonHadiah"), Vector2.zero, Vector2.zero
 		return
 	end
 	img.Image = Gambar.id("IkonMenu")

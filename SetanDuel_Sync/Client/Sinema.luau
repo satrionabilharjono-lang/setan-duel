@@ -30,6 +30,7 @@ local function kamera(o)
 	local k = o.sudut
 	k.pa, k.pb = a.dasar * a.gerak:pusat(), b.dasar * b.gerak:pusat()
 	k.kepala = (a.dasar * a.gerak:letak("Head")).Position
+	k.ha = o.tinggi * (a.besar or 1)
 	return o.sorot:letak(math.max(workspace:GetServerTimeNow() - o.t0, 0), k)
 end
 
@@ -47,9 +48,10 @@ function Sinema.mulai(o, now)
 	local ke = V3(b.X - a.X, 0, b.Z - a.Z)
 	ke = ke.Magnitude > 0.1 and ke.Unit or V3(0, 0, -1)
 	local pinggir = (a + b) / 2 + V3(-ke.Z, 0, ke.X) * 12 - o.pusat
+	o.tinggi = tinggiBadan(nama)
 	o.sudut = {
 		lantai = o.pusat.Y, pusat = o.pusat, radius = Config.Umum.RadiusArena + 1, a = a, b = b, benda = {}, sisi = V3(pinggir.X, 0, pinggir.Z).Magnitude > Config.Umum.RadiusArena - 2 and -1 or 1,
-		ha = tinggiBadan(nama), hb = tinggiBadan(o.karakter[3 - o.oleh]),
+		ha = o.tinggi, hb = tinggiBadan(o.karakter[3 - o.oleh]),
 	}
 	local g = K.Serangan.Sinema
 	local P = K.PentalUlti or g.Pental or Config.Ultimate.Pental

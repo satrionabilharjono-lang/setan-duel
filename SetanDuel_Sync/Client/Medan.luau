@@ -35,6 +35,7 @@ local LAIN = {
 	Pantai = { benih = 8.62, dalam = 35.5, bukit = 96, tinggi = 26, dasar = M.Sand, corak = M.Sand, basah = M.Ground, laut = true },
 	Kuburan = { benih = 9.99, dalam = 35.5, bukit = 90, tinggi = 34, dasar = M.Grass, corak = M.LeafyGrass, basah = M.Mud, jalan = true },
 	Stasiun = { benih = 11.36, dalam = 35.5, bukit = 112, tinggi = 30, dasar = M.Ground, corak = M.Grass, basah = M.Mud },
+	Kost = { benih = 12.73, dalam = 35.5, bukit = 116, tinggi = 24, dasar = M.Ground, corak = M.Grass, basah = M.Mud, jalan = true },
 	Lobi = { benih = 7.25, dalam = 50.5 + LUAS, bukit = 72 + LUAS, tinggi = 46, dasar = M.Grass, corak = M.LeafyGrass, basah = M.Ground },
 }
 local LAUT = -1.1 -- tinggi permukaan air di pantai

@@ -391,3 +391,17 @@ ID badge ada di `Config.Badge`. `Welcome` (1267945848219037) diberikan otomatis 
 - HP selalu memakai versi pendek yang ringan. Efek "Sedikit" mematikannya.
 - Tampilan menu hitam putih: latar hitam, tepi memudar, tanpa garis tepi. Bentuknya digambar dari satu lembar gambar, `Halus`, dan foto arena rusak di latar dari `Usang1` dan `Usang2` (di `Config.GambarBawaan`). Warna hanya dipakai di layar duel (nyawa merah, menang kuning, aura karakter), harga di Shop (kuning), dan tanda silang (merah).
 - Kartu di menu PLAY, tombol PLAY, dan tanda silang memakai sapuan cat dari gambar `Cat`.
+
+## 19. Hadiah, kode, dan Penunggu Arena
+Semua berkasnya ada di folder sync. Ubah angkanya, simpan, lalu coba di Studio sebelum publish.
+
+| Mau mengubah | Buka |
+|---|---|
+| Kode redeem (`2027`, `NEWYEAR`) dan tanggal habisnya | `Server/ConfigKode.luau` |
+| Hadiah login 14 hari, misi harian, bonus Tantang Teman | `Shared/ConfigHadiah.luau` |
+| Koin, batas harian, lama menunggu, dan nama Penunggu Arena | `Shared/ConfigPenunggu.luau` |
+| Harga dan tanggal jual Emak-Emak | `Shared/KarakterEmak.luau` (`JUAL_SEJAK`) |
+
+- Menambah kode: salin satu baris di `ConfigKode`, tulis kodenya dengan huruf besar tanpa spasi.
+- Jangan mengganti `Id` misi atau nama karakter. Keduanya tersimpan di data pemain.
+- Tes di Studio memakai data terpisah, jadi kode yang kamu pakai di Studio masih bisa dipakai di game aslinya.

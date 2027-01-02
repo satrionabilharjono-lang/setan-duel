@@ -33,6 +33,15 @@ local BAWAAN = {
 	PassDihitung = {}, -- [gamepass] = true: harganya sudah masuk hitungan Belanja
 	Tutorial = false, -- true = tawaran tutorial sudah dijawab
 	TanpaPapan = false, -- true = jumlah menangnya pernah ditambah admin, jadi tidak ikut papan juara
+	-- update "Ibu Kost Ngamuk" (Januari 2027)
+	Penunggu = { Hari = "", Menang = 0, Kuat = 0.2, Buku = {}, Ambil = {} }, -- menang berkoin hari ini, kesulitan, dan Penunggu yang pernah dikalahkan
+	Login = { Terakhir = 0, Hari = 0 }, -- hadiah login: nomor hari terakhir diambil, dan hari ke berapa
+	Misi = { Hari = 0, Maju = {}, Ambil = {}, Karakter = {} },
+	Kode = {}, -- [kode] = true: sudah dipakai
+	Teman = { Hari = 0, Jumlah = 0 }, -- bonus Tantang Teman yang sudah didapat hari ini
+	DuelSelesai = 0, -- semua duel tuntas lawan pemain atau Penunggu (bukan catatan menang/kalah)
+	Trial = "Belum", -- meminjam Zeus: "Belum", "Selesai", atau "Lewat" (pemain lama)
+	VersiHadiah = 0,
 }
 local diStudio = RunService:IsStudio()
 local mode = "Asli" -- "Asli", "Terpisah" (gudang khusus Studio), atau "Sementara" (hilang saat Play berhenti)
@@ -86,6 +95,7 @@ local function hidup(p)
 	return o and o:IsActive() and o.Data or nil
 end
 Kemajuan.ambil = hidup
+Kemajuan.hariIni = hariIni
 -- simpan beberapa detik setelah data berubah, jadi koin tidak menunggu jadwal berkala. Paling sering 15 detik sekali tiap pemain
 local simpanSegera
 function simpanSegera(p)
@@ -112,7 +122,7 @@ end
 ------------------------------------------------------------------ kepemilikan
 function Kemajuan.punya(p, id)
 	local K = Config.Karakter[id]
-	if K and not Config.Skin[id] and not K.Harga then
+	if K and not Config.Skin[id] and not K.Harga and not K.Khusus then
 		return true -- karakter gratis
 	end
 	local d = hidup(p)
@@ -157,6 +167,14 @@ local function pasangAtribut(p)
 	if s then
 		s.Menang.Value, s.Koin.Value = d.Menang, d.Koin
 	end
+end
+
+function Kemajuan.segar(p) -- data diubah modul lain (Hadiah): tampilkan dan simpan
+	pasangAtribut(p)
+	simpanSegera(p)
+end
+function Kemajuan.duaKali(p)
+	return gamepass[p] ~= nil and gamepass[p].DuaKali == true
 end
 
 ------------------------------------------------------------------ gamepass
@@ -428,6 +446,15 @@ function Kemajuan.hadiah(p, info)
 	if d.Hari ~= hariIni() then
 		d.Hari, d.MenangHari, d.BotHari = hariIni(), 0, 0
 	end
+	if info.bot and Kemajuan.hadiahBot then -- Latihan dan Penunggu Arena: aturannya di server/Penunggu
+		local h = Kemajuan.hadiahBot(p, info, d)
+		if h then
+			Kemajuan.sesudahDuel(p, d, info)
+			pasangAtribut(p)
+			simpanSegera(p)
+			return h
+		end
+	end
 	local baris, menangLama = {}, d.Menang
 	local function isi(teks, koin)
 		koin = math.floor(koin + 0.5)
@@ -464,6 +491,9 @@ function Kemajuan.hadiah(p, info)
 		else
 			d.Kalah += 1
 		end
+	end
+	if Kemajuan.sesudahDuel then -- misi harian dan bonus teman
+		Kemajuan.sesudahDuel(p, d, info, isi)
 	end
 	local jumlah = 0
 	for _, b in baris do
@@ -502,8 +532,12 @@ function Kemajuan.toko(p, id, mau)
 	elseif mau == "beli" then
 		if Kemajuan.punya(p, id) then
 			return barang.Nama .. " sudah kamu miliki.", false
+		elseif barang.Khusus then
+			return barang.Nama .. " hanya didapat dari " .. barang.Khusus .. ".", false
 		elseif not barang.Harga then
 			return nil
+		elseif barang.JualSejak and os.time() < barang.JualSejak then
+			return barang.Nama .. " belum dijual. " .. barang.SebelumJual, false
 		elseif not Rotasi.dijual(id, os.time()) then
 			return barang.Nama .. " sedang tidak ada di etalase.", false
 		elseif d.Koin < barang.Harga then
@@ -596,7 +630,7 @@ function Kemajuan.admin(p, sasaran, aksi, n)
 	elseif aksi == "Buka" or aksi == "Kunci" then
 		local isi = aksi == "Buka" or nil
 		for _, id in Config.Urutan do
-			if Config.Karakter[id].Harga then
+			if Config.Karakter[id].Harga or Config.Karakter[id].Khusus then
 				d.Punya[id] = isi
 			end
 		end

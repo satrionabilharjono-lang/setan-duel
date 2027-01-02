@@ -102,6 +102,7 @@ tombolUlang.Activated:Connect(function()
 		tulisUlang.Text = "Siap"
 		tombolUlang.Kuas.ImageColor3 = TERANG
 		ketUlang.Text = duaPemain and "Menunggu jawaban lawan…" or ""
+		tombolTawaran.Visible = false
 		saatUlang()
 	end
 end)
@@ -111,6 +112,49 @@ function Hasil.mauUlang(saya) -- kabar dari server: seseorang setuju tanding ula
 		ketUlang.Text = mauUlang and "" or "Lawanmu mau tanding ulang"
 		ketUlang.TextColor3 = C.kunyit
 	end
+end
+
+-- setelah melawan Penunggu Arena: ada pemain asli yang sedang mencari lawan
+local tombolTawaran, skalaTawaran, tulisTawaran, lintasTawaran = tombolHasil("LawanPemain", "", 448, 246, true)
+local saatTawaran, tawaran = function() end, nil
+tombolTawaran.MouseEnter:Connect(function()
+	tween(skalaTawaran, 0.18, { Scale = 1.04 }, Enum.EasingStyle.Back)
+	lintasTawaran(0.55)
+	Efek.suara("Sorot")
+end)
+tombolTawaran.MouseLeave:Connect(function()
+	tween(skalaTawaran, 0.18, { Scale = 1 })
+end)
+tombolTawaran.Activated:Connect(function()
+	if tawaran and layar.Enabled and not sudahPulang then
+		sudahPulang, tawaran = true, nil
+		Efek.suara("Klik")
+		tulisTawaran.Text = "Siap"
+		saatTawaran()
+	end
+end)
+local function tampilTawaran() -- tidak muncul sebelum tombol lainnya
+	local ya = tawaran ~= nil and tombolPulang.Visible and not mauUlang
+	if ya then
+		tulisTawaran.Text = tawaran.jenis == "Lawan" and "Lawan " .. tawaran.nama or "Tunggu " .. tawaran.nama
+		tulisTawaran.TextSize = math.min(21, 236 / #tulisTawaran.Text / 0.52)
+		if not tombolTawaran.Visible then
+			skalaTawaran.Scale = 0.7
+			tween(skalaTawaran, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+			Efek.suara("Tantangan")
+		end
+		ketUlang.Text, ketUlang.TextColor3 = tawaran.jenis == "Lawan" and tawaran.nama .. " sedang mencari lawan." or tawaran.nama .. " masih melawan Penunggu-nya. Tunggu di lobi lalu duel?", C.kunyit
+	end
+	tombolTawaran.Visible = ya
+end
+function Hasil.tawaran(d) -- kabar dari server: { nama, jenis }, atau kosong kalau sudah tidak ada
+	tawaran = d.nama and d or nil
+	if not sudahPulang then
+		tampilTawaran()
+	end
+end
+function Hasil.pasangTawaran(fn)
+	saatTawaran = fn
 end
 
 function Hasil.lawanPulang()
@@ -134,6 +178,7 @@ local function munculkanTombol(n)
 			tween(q[2], 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
 		end
 	end
+	tampilTawaran()
 end
 local function hitungKoin(n, h)
 	if n ~= nomor or not layar.Enabled then
@@ -147,7 +192,7 @@ local function hitungKoin(n, h)
 	for _, b in h.rincian do
 		table.insert(r, `{RINGKAS[b[1]] or b[1]} +{b[2]}`)
 	end
-	rincianKoin.Text = #r > 0 and table.concat(r, " · ") or "Duel terlalu singkat, tidak ada koin"
+	rincianKoin.Text = #r > 0 and table.concat(r, " · ") or h.latihan and "Latihan tidak memberi koin" or h.habis and "Batas koin Penunggu hari ini sudah habis" or "Duel terlalu singkat, tidak ada koin"
 	rincianKoin.TextSize = #rincianKoin.Text > 38 and 13 or 15
 	if h.jumlah <= 0 then
 		task.delay(0.3, munculkanTombol, n)
@@ -204,6 +249,7 @@ function Hasil.tampil(d) -- { menang = bool, karakter, nama, angka = {..4}, hadi
 	end
 	mauUlang, duaPemain = false, d.duaPemain == true
 	tombolPulang.Visible, papanKoin.Visible, sudahPulang, lompati = false, false, false, nil
+	tombolTawaran.Visible, tawaran = false, nil
 	tombolUlang.Visible, tombolUlang.Kuas.ImageColor3, tulisUlang.Text, ketUlang.Text = false, KELABU, "Tanding ulang", ""
 	tulisUlang.TextColor3 = C.tulang
 	ketUlang.TextColor3 = C.tulang:Lerp(C.abu, 0.35)
@@ -217,7 +263,7 @@ function Hasil.tampil(d) -- { menang = bool, karakter, nama, angka = {..4}, hadi
 			if n ~= nomor or not layar.Enabled then
 				return
 			end
-			if not mauUlang then
+			if not mauUlang and not tombolTawaran.Visible then
 				ketUlang.Text = `Kembali otomatis dalam {k}`
 			end
 			task.wait(1)

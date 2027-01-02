@@ -18,6 +18,8 @@ local PAKAI = {
 	Rasdi = { Berat = "sleding", Jurus = "tinta", Ultimate = "rudal" },
 	MayorDauf = { Berat = "ranjau", Jurus = "roket", Ultimate = "rudal" },
 	JawaraSlot = { Berat = "koin", Jurus = "gulungan", Ultimate = "zonk" },
+	Emak = { Berat = "guling", Jurus = "sandal", Ultimate = "sapu" },
+	Buto = { Berat = "bahu", Jurus = "belah", Ultimate = "remuk" },
 }
 -- tombol HP: semua karakter punya gambar, jadi tombolnya dikenali dari bentuk, bukan dari membaca tulisan kecil
 local TOMBOL = {
@@ -133,6 +135,60 @@ function G.lembing(w)
 end
 local function petak(w, x, y, l, t, warna, putar, z)
 	return kotak({ BackgroundColor3 = warna, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(l, t), Rotation = putar or 0, ZIndex = z or 1, Parent = w }, { buat("UICorner", { CornerRadius = UDim.new(0.12, 0) }) })
+end
+local DASTER, DAGING = rgb(226, 108, 150), rgb(126, 184, 84)
+function G.guling(w) -- kaki menendang keluar dari putaran
+	for i = 1, 8 do
+		local a = math.rad(-30 + i * 30)
+		bulat(w, 0.42 + math.cos(a) * 0.34, 0.46 + math.sin(a) * 0.34, 0.20, 0.05 + 0.012 * i, DASTER, 0.72 - 0.08 * i, math.deg(a) + 90)
+	end
+	petak(w, 0.60, 0.44, 0.52, 0.20, C.tulang, -24)
+	petak(w, 0.86, 0.30, 0.17, 0.36, DASTER, -24)
+end
+function G.sandal(w) -- sandal jepit yang melesat
+	for i = 1, 3 do
+		petak(w, 0.16 + (i % 2) * 0.05, 0.30 + i * 0.16, 0.24, 0.045, rgb(190, 120, 236), 0)
+	end
+	bulat(w, 0.62, 0.5, 0.46, 0.82, rgb(66, 108, 196), 0, 38)
+	bulat(w, 0.62, 0.5, 0.38, 0.72, C.tulang, 0, 38)
+	petak(w, 0.60, 0.40, 0.075, 0.34, rgb(66, 108, 196), 8, 2)
+	petak(w, 0.74, 0.50, 0.075, 0.34, rgb(66, 108, 196), 68, 2)
+end
+function G.sapu(w) -- sapu lidi raksasa dan sepasang mata merah
+	petak(w, 0.66, 0.30, 0.10, 0.60, rgb(150, 104, 58), 40)
+	petak(w, 0.46, 0.53, 0.22, 0.10, MERAH, 40, 3)
+	for i = -3, 3 do
+		petak(w, 0.30 + i * 0.045, 0.73 + i * 0.038, 0.05, 0.44, i % 2 == 0 and rgb(222, 184, 108) or rgb(190, 148, 78), 40 + i * 5, 2)
+	end
+end
+function G.bahu(w) -- badan besar menabrak ke kanan
+	for i = 1, 3 do
+		petak(w, 0.13, 0.28 + i * 0.16, 0.20 + (i % 2) * 0.06, 0.05, C.tulang, 0)
+	end
+	bulat(w, 0.44, 0.66, 0.46, 0.50, DAGING)
+	bulat(w, 0.60, 0.46, 0.42, 0.40, DAGING)
+	bulat(w, 0.50, 0.26, 0.28, 0.28, DAGING)
+	petak(w, 0.90, 0.46, 0.05, 0.56, EMAS, 0)
+	petak(w, 0.94, 0.24, 0.05, 0.22, EMAS, 40)
+	petak(w, 0.94, 0.68, 0.05, 0.22, EMAS, -40)
+end
+function G.belah(w) -- tinju menghantam, tanah terbelah lurus ke depan
+	petak(w, 0.24, 0.34, 0.30, 0.34, DAGING, 0)
+	petak(w, 0.24, 0.16, 0.22, 0.20, DAGING, 0)
+	zigzag(w, { { 0.10, 0.66 }, { 0.34, 0.60 }, { 0.52, 0.70 }, { 0.74, 0.60 }, { 0.94, 0.68 } }, 0.075, EMAS)
+	for i = 0, 2 do
+		petak(w, 0.46 + i * 0.21, 0.50 - i * 0.07, 0.13, 0.22 + i * 0.09, rgb(150, 128, 100), 16)
+	end
+	petak(w, 0.5, 0.86, 0.92, 0.13, rgb(120, 100, 78), 0)
+end
+function G.remuk(w) -- lawan dijunjung di atas kepala
+	petak(w, 0.5, 0.18, 0.86, 0.15, C.tulang, 0)
+	bulat(w, 0.90, 0.18, 0.19, 0.19, C.tulang)
+	petak(w, 0.28, 0.40, 0.11, 0.40, DAGING, -10)
+	petak(w, 0.72, 0.40, 0.11, 0.40, DAGING, 10)
+	bulat(w, 0.5, 0.47, 0.25, 0.27, DAGING)
+	petak(w, 0.5, 0.76, 0.48, 0.36, DAGING, 0)
+	petak(w, 0.5, 0.90, 0.50, 0.11, EMAS, 0)
 end
 function G.sleding(w) -- sepatu meluncur dengan garis gerak
 	petak(w, 0.60, 0.30, 0.24, 0.5, C.tulang, 24)

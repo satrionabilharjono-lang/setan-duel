@@ -210,6 +210,13 @@ return function(B) -- B = alat bantu dari Skill.luau
 			Sinema = { { 1, function(s) B.cakar(s:sasaran(), PUTIH, 4.8) end }, { 2, function(s) B.cakar(s:sasaran(), PUTIH, 4.8, true) end }, { 3, function(s) B.cakar(s:sasaran(), s.K.Aura:Lerp(PUTIH, 0.4), 5.6) end }, { 4, function(s) B.cakar(s:sasaran(), PUTIH, 5, true) end }, { 4.5, function(s) asap(s:badan(), rgb(40, 38, 50), 12, 1.3, 10) end }, { 4.99, function(s) B.cakar(s:sasaran(), s.K.Aura:Lerp(PUTIH, 0.4), 8) end } },
 			Menang = { { 0.3, function(s) asap(kaki(s), rgb(60, 58, 70), 12, 1.2, 8) end } },
 		},
+		EmakMatic = { -- motor matic: asap knalpot, lampu sein berkedip, lampu depan
+			Berat = { { 0.24, function(s) asap(kaki(s), rgb(176, 176, 182), 10, 1.1, 10) end }, { 0.5, function(s) asap(kaki(s), rgb(176, 176, 182), 8, 1, 9); B.lampu(s:sendi("LeftHand").Position, rgb(255, 168, 40), 6, 12, 0.22) end }, { 0.98, function(s) asap(kaki(s), rgb(176, 176, 182), 10, 1.2, 12) end } },
+			Jurus = { { 0.5, function(s) B.lampu(s:sendi("LeftHand").Position, rgb(255, 168, 40), 6, 12, 0.18) end }, { 0.7, function(s) B.lampu(s:sendi("LeftHand").Position, rgb(255, 168, 40), 6, 12, 0.18) end } },
+			Ultimate = { { 0.5, function(s) asap(kaki(s), rgb(176, 176, 182), 14, 1.3, 12) end }, { 0.96, function(s) B.lampu(s:sasaran(), rgb(255, 244, 206), 8, 22, 0.3) end } },
+			Sinema = { { 1, function(s) asap(s:tanah() + V3(0, 1, 0), rgb(176, 176, 182), 12, 1.8, 16) end }, { 3.98, function(s) B.lampu(s:sasaran(), rgb(255, 244, 206), 12, 40, 0.4); asap(s:tanah() + V3(0, 1, 0), rgb(176, 176, 182), 16, 2, 20) end } },
+			Menang = { { 0.5, function(s) asap(kaki(s), rgb(176, 176, 182), 12, 1.2, 8) end } },
+		},
 		TungTungPromax = {
 			Berat = { { 0.98, function(s) B.kilau(s:lantai() + s:depan() * 3 + V3(0, 0.6, 0), 18, 18) end } },
 			Jurus = { { 0.98, function(s) B.kilau(s:lantai() + s:depan() * 3 + V3(0, 0.6, 0), 12, 15) end }, { 1.98, function(s) B.kilau(s:lantai() + s:depan() * 3 + V3(0, 0.6, 0), 12, 15) end }, { 2.98, function(s) B.kilau(s:lantai() + s:depan() * 3 + V3(0, 0.6, 0), 26, 22); B.tiang(s:lantai() + s:depan() * 3, EMAS, 0.5) end } },

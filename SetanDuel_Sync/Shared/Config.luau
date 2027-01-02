@@ -55,8 +55,11 @@ Config.Peta = {
 		Cahaya = { Ambient = Color3.fromRGB(94, 100, 124), OutdoorAmbient = Color3.fromRGB(88, 96, 128), Tint = Color3.fromRGB(238, 242, 255), Kabut = Color3.fromRGB(84, 94, 124), Peluruhan = Color3.fromRGB(20, 22, 40), Tebal = 0.42 } },
 	Stasiun = { Nama = "STASIUN MATI", Folder = "ArenaStasiun", Aura = Color3.fromRGB(255, 122, 78), Kelelawar = true,
 		Cahaya = { Ambient = Color3.fromRGB(112, 100, 100), OutdoorAmbient = Color3.fromRGB(104, 94, 104), Tint = Color3.fromRGB(255, 244, 232), Kabut = Color3.fromRGB(118, 100, 98), Peluruhan = Color3.fromRGB(42, 26, 26), Tebal = 0.37 } },
+	-- TanpaGerbang = tidak punya gerbang di lobi; didapat lewat Main Cepat, lawan bot, dan tantang teman
+	Kost = { Nama = "KOS-KOSAN", Folder = "ArenaKost", Aura = Color3.fromRGB(255, 176, 96), Kelelawar = true, TanpaGerbang = true, Lampu = 0.62,
+		Cahaya = { Ambient = Color3.fromRGB(114, 102, 110), OutdoorAmbient = Color3.fromRGB(106, 94, 114), Tint = Color3.fromRGB(255, 244, 234), Kabut = Color3.fromRGB(112, 92, 112), Peluruhan = Color3.fromRGB(44, 26, 40), Tebal = 0.35 } },
 }
-Config.UrutanPeta = { "Desa", "Pasar", "Candi", "Hutan", "Sakit", "Pantai", "Kuburan", "Stasiun" }
+Config.UrutanPeta = { "Desa", "Pasar", "Candi", "Hutan", "Sakit", "Pantai", "Kuburan", "Stasiun", "Kost" }
 
 Config.Lobi = {
 	Folder = "Lobi", Kelelawar = true, Sinar = true, Daun = true,
@@ -149,6 +152,7 @@ Config.GambarBawaan = {
 	Peta_Desa = "119068570234830", Peta_Pasar = "100123382088594", Peta_Candi = "77378059959137", Peta_Hutan = "111660434259710", Peta_Sakit = "83700876093230",
 	Peta_Pantai = "107749037916366", Peta_Kuburan = "79689295291877", Peta_Stasiun = "112786003560772",
 	Ikon_Koin400 = "79985480588891", Ikon_Koin1200 = "88990736454653", Ikon_Koin3200 = "83663730300431", Ikon_Koin8000 = "128686960384330", Ikon_DuaKali = "126310877347615", Ikon_Legenda = "81409340601775",
+	IkonHadiah = "111884010957567", Kartu5 = "102482050329554", Peta_Kost = "125081782414557", -- gambar update Januari 2027
 	IkonMenu = "122925064398628", IkonBesar1 = "93314470101935", IkonBesar2 = "75930441359996", Kartu1 = "139391363219048", Kartu2 = "133231045794733", Kartu3 = "90473474686574", Kartu4 = "126620805304390", -- lembar ikon menu dan gambar karakter/skin (susunannya ada di client/Potret)
 	Maung = "135220499286929", Cakar = "130476103830763",
 }
@@ -1180,6 +1184,11 @@ Config.SuaraBawaan = {
 	},
 }
 
+------------------------------------------------------------------ karakter baru: semua isinya di file sendiri (KarakterEmak, KarakterButo)
+for _, nama in { "KarakterEmak", "KarakterButo" } do
+	require(script.Parent:WaitForChild(nama)).pasang(Config)
+end
+
 ------------------------------------------------------------------ di bawah ini mesin skin, tidak perlu diubah
 -- Skin dibaca seluruh game sebagai karakter turunan: yang tidak ditulis di Config.Skin diambil dari karakter aslinya.
 for id, S in Config.Skin do
@@ -1209,7 +1218,16 @@ function Config.turun(daftar) -- tabel yang kuncinya nama karakter: skin tanpa i
 end
 function Config.langka(id) -- -> { Nama, Warna, Urut }
 	local S = Config.Skin[id]
-	return Config.Langka[S and S.Langka or not S and Config.Karakter[id].Harga and "Legenda" or "Biasa"] or Config.Langka.Biasa
+	return Config.Langka[S and S.Langka or not S and (Config.Karakter[id].Harga or Config.Karakter[id].Khusus) and "Legenda" or "Biasa"] or Config.Langka.Biasa
+end
+function Config.caraDapat(id, kini) -- karakter yang tidak (atau belum) dijual -> tulisan tombolnya, keterangan. nil = bisa dibeli
+	local K = Config.Karakter[id]
+	if K.Khusus then
+		return K.TombolKhusus, K.Nama .. " hanya didapat dari " .. K.Khusus .. "."
+	elseif K.JualSejak and kini < K.JualSejak then
+		return K.TombolKhusus, K.SebelumJual
+	end
+	return nil
 end
 function Config.koleksi(karakter) -- karakter asli + semua skin yang benar-benar ada untuknya
 	local hasil = { karakter }

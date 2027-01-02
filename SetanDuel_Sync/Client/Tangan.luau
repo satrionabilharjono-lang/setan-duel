@@ -26,6 +26,8 @@ Tangan.Bentuk = {
 	Zeus = { Kulit = Color3.fromRGB(222, 172, 136), Tebal = 1.2, Panjang = 1.0, Kuku = 1, Lebar = 1.02, Ujung = "UjungManusia", Manset = "LenganKoko", WarnaManset = Color3.fromRGB(230, 178, 70) },
 	Rasdi = { Kulit = Color3.fromRGB(118, 78, 55), Tebal = 1.1, Panjang = 1.0, Kuku = 1, Lebar = 0.98, Ujung = "UjungManusia", Manset = "LenganKoko", WarnaManset = Color3.fromRGB(236, 238, 244) },
 	MayorDauf = { Kulit = Color3.fromRGB(118, 78, 55), Tebal = 1.1, Panjang = 1.0, Kuku = 1, Lebar = 0.98, Ujung = "UjungManusia", Manset = "LenganKoko", WarnaManset = Color3.fromRGB(92, 104, 64) },
+	Emak = { Kulit = Color3.fromRGB(196, 142, 104), Tebal = 1.14, Panjang = 0.92, Kuku = 1, Lebar = 1.02, Ujung = "UjungManusia" },
+	Buto = { Kulit = Color3.fromRGB(96, 142, 64), Tebal = 1.4, Panjang = 0.98, Kuku = 1.05, Lebar = 1.28 },
 	KuntilanakMerah = { Kulit = Color3.fromRGB(214, 200, 200), Tebal = 0.82, Panjang = 1.16, Kuku = 1.3, Lebar = 0.86, Manset = "Robek", WarnaManset = Color3.fromRGB(150, 18, 30) },
 }
 Config.turun(Tangan.Bentuk)

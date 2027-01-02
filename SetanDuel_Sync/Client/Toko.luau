@@ -150,10 +150,12 @@ saring = Galeri.saring(hal.Koleksi, isiKoleksi)
 
 ------------------------------------------------------------------ CHARACTERS: karakter berbayar
 local besar = {}
-for _, id in Config.Urutan do
+local gulirKarakter = buat("ScrollingFrame", { Name = "Gulir", BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), CanvasSize = UDim2.new(), ScrollBarThickness = 6, ScrollBarImageColor3 = Color3.fromRGB(110, 110, 112), ScrollingDirection = Enum.ScrollingDirection.Y, ElasticBehavior = Enum.ElasticBehavior.WhenScrollable, Parent = hal.Karakter })
+for n = #Config.Urutan, 1, -1 do -- yang terbaru paling depan
+	local id = Config.Urutan[n]
 	local K = Config.Karakter[id]
-	if K.Harga then
-		local f = buat("TextButton", { Name = "Karakter" .. id, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, BorderSizePixel = 0, Parent = hal.Karakter }, { buat("UIScale", {}) })
+	if K.Harga or K.Khusus then
+		local f = buat("TextButton", { Name = "Karakter" .. id, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, BorderSizePixel = 0, Parent = gulirKarakter }, { buat("UIScale", {}) })
 		Panel.kuas(f, "kotak", nil, { z = 0, lebih = 6 })
 		local asap = Panel.kuas(f, "cahaya", C.putih, { z = 1, tembus = 0.84 })
 		asap.Position, asap.Size = UDim2.fromScale(0.24, 0.5), UDim2.fromScale(0.56, 1)
@@ -182,9 +184,11 @@ for _, id in Config.Urutan do
 	end
 end
 local function tataKarakter(W, H, kecil)
-	local l, t = (W - 14 - (#besar - 1) * 12) / #besar, math.min(H - 4, 470)
+	local kolom = math.min(#besar, 3) -- tiga sebaris; baris berikutnya mengintip di bawah supaya ketahuan bisa digeser
+	local l, t = (W - 14 - (kolom - 1) * 12) / kolom, math.min(#besar > kolom and H * 0.9 or H - 4, 470)
+	gulirKarakter.CanvasSize = UDim2.fromOffset(0, math.ceil(#besar / kolom) * (t + 12) + 2)
 	for i, k in besar do
-		k.f.AnchorPoint, k.f.Position, k.f.Size = V2(0.5, 0.5), UDim2.fromOffset(2 + (i - 1) * (l + 12) + l / 2, t / 2 + 2), UDim2.fromOffset(l, t)
+		k.f.AnchorPoint, k.f.Position, k.f.Size = V2(0.5, 0.5), UDim2.fromOffset(2 + (i - 1) % kolom * (l + 12) + l / 2, (i - 1) // kolom * (t + 12) + t / 2 + 2), UDim2.fromOffset(l, t)
 		local lg = l * 0.42
 		k.g.Position, k.g.Size = UDim2.fromOffset(lg / 2 + 4, t - 6), UDim2.fromOffset(lg, t - 16)
 		Potret.pasang(k.g, k.id, lg, t - 16)
@@ -193,7 +197,7 @@ local function tataKarakter(W, H, kecil)
 			k.slogan.AnchorPoint, k.slogan.Position, k.slogan.Size, k.slogan.TextSize = V2(0.5, 0.5), UDim2.fromOffset(lg * 0.56, t * 0.8), UDim2.fromOffset(lg * 1.2, 50), math.min(kecil and 25 or 40, lg / 6.2)
 		end
 		k.nama.Position, k.nama.Size, k.nama.TextSize = UDim2.fromOffset(x, kecil and 8 or 22), UDim2.fromOffset(w, kecil and 32 or 48), math.min(kecil and 28 or 42, w / #k.nama.Text / 0.56)
-		k.julukan.Position, k.julukan.Size, k.julukan.TextSize = UDim2.fromOffset(x, kecil and 40 or 70), UDim2.fromOffset(w, 22), kecil and 15 or 19
+		k.julukan.Position, k.julukan.Size, k.julukan.TextSize = UDim2.fromOffset(x, kecil and 40 or 70), UDim2.fromOffset(w, 22), math.min(kecil and 15 or 19, w / #k.julukan.Text / 0.52)
 		local ty = kecil and 46 or 54
 		for q, b in k.baris do
 			local tb = (t - ty - (kecil and 88 or 126)) / 3
@@ -201,7 +205,8 @@ local function tataKarakter(W, H, kecil)
 		end
 		k.lihat.taruh(x, t - ty - 12, w / 2 - 4, ty)
 		k.beli.taruh(x + w / 2 + 4, t - ty - 12, w / 2 - 4, ty)
-		k.lihat.label.TextSize = kecil and 15 or 17
+		k.lihat.label.TextSize = kecil and 14 or 16
+		k.beli.label.TextSize = k.lihat.label.TextSize
 	end
 end
 
@@ -319,6 +324,8 @@ local dStatus = teks({ Name = "StatusMilik", FontFace = ISIB, TextWrapped = true
 local dUtama = Panel.tombol(kananD, { nama = "DetailUtama", teks = "", gaya = "utama", huruf = 21, fn = function()
 	if Milik.punya(detail) then
 		pakai(detail)
+	elseif Config.caraDapat(detail, os.time()) then
+		Toko.saatHadiah(Config.Karakter[detail].Khusus and "Harian" or "Kode")
 	elseif Milik.koin() < Config.Karakter[detail].Harga then
 		Toko.tutupDetail()
 		Toko.bukaTab("Koin")
@@ -387,6 +394,10 @@ local function segarDetail()
 		if S and not Milik.punya(S.Untuk) then
 			dStatus.Text = "OWNED · butuh karakter " .. Config.Karakter[S.Untuk].Nama .. " untuk memakainya di duel"
 		end
+	elseif Config.caraDapat(detail, os.time()) then -- dari hadiah login atau redeem code
+		local tombolnya, ketnya = Config.caraDapat(detail, os.time())
+		dUtama.atur(tombolnya, "utama")
+		dStatus.Text, dStatus.TextColor3 = "NOT OWNED · " .. ketnya, Panel.EMAS
 	elseif kurang > 0 then
 		dUtama.atur("TAMBAH KOIN", "utama")
 		dStatus.Text, dStatus.TextColor3 = "NOT OWNED · harga " .. ribuan(K.Harga) .. " koin, kurang " .. ribuan(kurang) .. ". Koin didapat dari duel.", Panel.MERAH
@@ -539,7 +550,12 @@ function segar()
 	for _, k in besar do
 		local punya = Milik.punya(k.id)
 		local dipakai = Milik.karakter() == k.id
-		k.beli.atur(punya and (dipakai and "EQUIPPED" or "EQUIP") or ribuan(Config.Karakter[k.id].Harga) .. " KOIN", punya and (dipakai and "pakai" or "hijau") or "harga", punya and dipakai)
+		local khusus = not punya and Config.caraDapat(k.id, os.time())
+		if khusus then
+			k.beli.atur("GET", "utama") -- cara mendapatkannya dijelaskan di jendela PREVIEW
+		else
+			k.beli.atur(punya and (dipakai and "EQUIPPED" or "EQUIP") or ribuan(Config.Karakter[k.id].Harga) .. " KOIN", punya and (dipakai and "pakai" or "hijau") or "harga", punya and dipakai)
+		end
 	end
 	for _, o in robux do
 		if Toko.kini == "Koin" then
@@ -633,6 +649,11 @@ function Toko.jawaban(d) -- kabar dari server
 	if Toko.terbuka then
 		pesan(d.teks, d.ok)
 	end
+end
+Toko.saatHadiah = function(_) end -- tombol karakter yang didapat dari jendela HADIAH
+function Toko.rayakan(id) -- karakter dari hadiah login atau kode: layar "BERHASIL!" yang sama dengan pembelian
+	Toko.buka("Karakter")
+	berhasil(id)
 end
 function Toko.pasang(fn, lemari)
 	kirim, keLemari = fn, lemari

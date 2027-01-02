@@ -11,7 +11,7 @@ end
 
 function Bot.baru(duel, i, tingkat)
 	return setmetatable({
-		duel = duel, i = i, t = Config.Bot.Tingkat[tingkat] or Config.Bot.Tingkat.Sedang,
+		duel = duel, i = i, t = type(tingkat) == "table" and tingkat or Config.Bot.Tingkat[tingkat] or Config.Bot.Tingkat.Sedang, -- tabel = gaya Penunggu Arena
 		nomorLihat = -1, rencana = {}, pikir = 0, putar = 1, gantiPutar = 0, sisaCombo = 0, jarakIdeal = 7,
 	}, Bot)
 end
@@ -125,7 +125,7 @@ function Bot:langkah(now, posSaya, posLawan)
 		if math.random() < 0.25 then
 			self.putar = 0
 		end
-		self.jarakIdeal = acak(5.5, 9.5) - T.Agresif * 2
+		self.jarakIdeal = acak(5.5, 9.5) - T.Agresif * 2 + (T.Jarak or 0)
 	end
 	local ideal = (self.sisaCombo > 0 or l.state == "Pecah" or l.state == "Terpental") and 4.2 or self.jarakIdeal
 	local maju = math.clamp((jarak - ideal) / 3, -1, 1)

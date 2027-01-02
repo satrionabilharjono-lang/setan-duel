@@ -38,6 +38,8 @@ SABET.Jawara = { cakar = { Jurus = 3, Sinema = 3 }, Ringan1 = { { 40, 122, -4, 3
 SABET.Zeus = { Ringan1 = { { 12, 168, -10, 3.5, 1.4, 1.2 } }, Ringan2 = { { 168, 2, 6, 3.6, 1.4, 1.2 } }, Ringan3 = { BELAH }, Sinema = {} }
 SABET.Rasdi = { -- M2 dan E-nya punya efek sendiri, jadi tanpa sabetan
 	Ringan1 = { { 44, 118, -4, 3.3, 1.4, 1.1 } }, Ringan2 = { { 172, 30, -4, 3.1, 1.5, 1.3 } }, Ringan3 = { NAIK }, Berat = {}, Sinema = { { 172, 30, -8, 3.4, 1.4, 1.3 }, { 10, 168, 6, 3.4, 1.4, 1.3 } } }
+SABET.Emak = { Ringan1 = { { 10, 172, -8, 3.3, 1.4, 1.2 } }, Ringan2 = { { 172, 20, 8, 3.3, 1.4, 1.1 } }, Ringan3 = {}, Berat = { { 128, 20, 82, 3.4, 0.8, 1.6 } }, Jurus = {}, Sinema = {} }
+SABET.Buto = { Ringan1 = { { 50, 118, -6, 3.4, 1.5, 2 } }, Ringan2 = { { 130, 62, 6, 3.4, 1.5, 2 } }, Ringan3 = { BELAH }, Berat = {}, Jurus = { { -20, 130, 86, 3.9, 1.3, 2.4 } }, Sinema = {} }
 SABET.Dukun.Sinema, SABET.Ustadz.Sinema = {}, {}
 for _, S in SABET do -- adegan penutup memakai sabetan yang dulu dipakai ultimate; ultimate sendiri memakai jejak merah
 	S.Sinema = S.Sinema or S.Ultimate
@@ -256,6 +258,22 @@ local KHAS = {
 		elak = function(k, a) kepul(k + V3(0, 2, 0), a:Lerp(rgb(60, 6, 12), 0.6), 1.3, 0.6); percik(k + V3(0, 2.6, 0), rgb(226, 20, 44), 18, 9, 0.4) end,
 		langkah = function(k, a) kepul(k + V3(0, 0.3, 0), a:Lerp(rgb(80, 20, 28), 0.5), 0.6, 0.8); percik(k + V3(0, 0.6, 0), rgb(226, 20, 44), 2, 4, 0.3) end,
 	},
+	Emak = {
+		elak = function(k, a) Efek.debu(k + V3(0, 0.3, 0), 1.1); kepul(k + V3(0, 1.2, 0), a:Lerp(rgb(24, 8, 30), 0.6), 1, 0.6); percik(k + V3(0, 1.6, 0), a, 10, 11, 0.28) end,
+		langkah = function(k, _, j) Efek.debu(k, 0.42 * j) end,
+	},
+	EmakMatic = {
+		elak = function(k, a) kepul(k + V3(0, 0.6, 0), rgb(176, 176, 182), 1.5, 0.45); percik(k + V3(0, 1, 0), a, 16, 15, 0.3) end, -- tarik gas
+		langkah = function(k, _, j) kepul(k + V3(0, 0.25, 0), rgb(170, 170, 176), 0.6, 0.66); Efek.debu(k, 0.35 * j) end,
+	},
+	Buto = {
+		elak = function(k, a) Efek.debu(k + V3(0, 0.3, 0), 1.9); Gerakan.retak(k, 2.6, 2.4); percik(k + V3(0, 0.6, 0), a, 10, 13) end,
+		langkah = function(k, _, j)
+			Efek.debu(k, 0.9 * j)
+			Gerakan.retak(k, 1.4, 1.6)
+			Efek.getar(0.18 * j)
+		end,
+	},
 }
 Config.turun(KHAS)
 
@@ -400,7 +418,7 @@ function Gerakan:_bayangan(n)
 end
 function Gerakan:kaki(ikut) -- lantai di bawah badan. ikut = termasuk pergeseran badan di adegan penutup
 	local p = ikut and self.w.gerak:pusat() or Vector3.zero
-	return (self.w.dasar * CF(p.X, self.w.spec.Bawah + 0.05, p.Z)).Position
+	return (self.w.dasar * CF(p.X, self.w.spec.Bawah * (self.w.besar or 1) + 0.05, p.Z)).Position
 end
 function Gerakan:elak(arah)
 	local k = self:kaki()

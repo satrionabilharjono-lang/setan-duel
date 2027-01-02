@@ -19,6 +19,7 @@ local Naga = require(script.Parent.Naga)
 local Rudal = require(script.Parent.Rudal)
 local Slot = require(script.Parent.Slot)
 local Adegan = require(script.Parent.Adegan)
+local Kost = require(script.Parent.Kost)
 local V3, CF, SUDUT, rgb = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB
 local sin, cos, rad, pi = math.sin, math.cos, math.rad, math.pi
 local PUTIH, HITAM = Color3.new(1, 1, 1), Color3.new(0, 0, 0)
@@ -489,6 +490,8 @@ function P.Rasdi(o, c)
 		end
 	end
 end
+
+Kost.panggung(P) -- Emak-Emak: langit ungu dan kerikil yang terangkat
 
 ------------------------------------------------------------------
 function Panggung.mulai(o, ke)
